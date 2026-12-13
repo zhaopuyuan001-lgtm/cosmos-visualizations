@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>恒星的诞生 · 从分子云到太阳系｜宇宙可视化系列 21</title>
+<meta name="description" content="从十开尔文的冷云到八颗行星。转动三维星云，跟随一颗云核坍缩，改变盘中行星的质量，观察引力如何改变周围的物质。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffc483' d='M16 0Q17 15 32 16Q17 17 16 32Q15 17 0 16Q15 15 16 0'/></svg>">
+<style>
+*{box-sizing:border-box}
+:root{--iv:#fff7e8;--gold:#f4c48a;--muted:#b5bac6;--line:#ffffff26;--pad:clamp(20px,3.7vw,76px);color-scheme:dark;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;background:#05070d;color:var(--iv);overflow:hidden;-webkit-font-smoothing:antialiased}
+body,main,#view,#labels,.shade{position:fixed;inset:0;width:100%;height:100%}
+#view{touch-action:none;cursor:grab;outline:none}#view:active{cursor:grabbing}
+#labels,.shade{pointer-events:none}
+.shade{background:linear-gradient(180deg,#03050ad9,transparent 19%,transparent 71%,#030509e6),radial-gradient(ellipse 64% 49% at 0 90%,#06080dd6,transparent)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{border:0;background:none;padding:0;transition:color .16s,background .16s,border-color .16s}
+button:hover,a:hover{color:var(--gold)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+button:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+header,section,aside,footer,.tools,#expand,#openLab{position:fixed}
+header{left:var(--pad);right:var(--pad);top:max(22px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand,nav,.tools,.control,.row,.readout,.labHead,.seg,.label,.timehead,.pace,.meter{display:flex;align-items:center}
+.brand{gap:14px}.emblem{width:43px;height:43px;stroke-width:.88;color:var(--gold)}
+h1,h2,h3,p{margin:0}
+h1{font:600 19px/1.4 "Songti SC","STSong",serif;letter-spacing:.14em}
+.brand small{font-size:10.5px;letter-spacing:.19em;color:#d4d2d1}
+.tools{position:static;gap:18px;color:#d7d8dd}
+.tools button,#openLab,.circle{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;min-height:32px}
+#scale{position:fixed;left:var(--pad);top:96px;color:#dddce1;text-shadow:0 1px 4px #000;pointer-events:none}
+.mono,#scale,.eyebrow,.timehead,.readout b,output,.labHead small,.chartkey{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+#scale{font-size:10.5px;color:#d9dce2;letter-spacing:.05em}
+#ruler{height:6px;border:1px solid #fff9;border-top:none;display:block;margin-top:2px}
+section{left:var(--pad);bottom:154px;width:min(520px,52vw);pointer-events:none;text-shadow:0 2px 14px #02030a}
+.eyebrow{display:flex;align-items:center;gap:13px;color:var(--gold);letter-spacing:.19em;font-size:11px;text-transform:uppercase}
+.eyebrow:before{content:"";height:1px;width:36px;background:currentColor}
+h2{font:500 clamp(35px,3.35vw,65px)/1.3 "Songti SC","STSong",serif;letter-spacing:.065em;margin:10px 0 11px}
+#story{color:#f0f0f2;line-height:1.87;letter-spacing:.03em;max-width:34em;font-size:14px;text-wrap:pretty;min-height:3.74em}
+aside{width:258px;right:var(--pad);top:46%;transform:translateY(-50%);max-height:calc(100% - 270px);overflow:auto;scrollbar-width:thin;background:linear-gradient(115deg,#0d1119b5,#070c15d9);border:1px solid #e2def12e;border-radius:15px;padding:18px 19px 16px;box-shadow:0 10px 42px #0002;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);font-size:12px}
+.labHead,.row,.readout,.timehead{justify-content:space-between;gap:8px}
+.labHead{font-weight:500;font-size:14px;letter-spacing:.09em}
+.labHead button{color:#b8c2cd;width:24px;height:24px}.labHead small{margin-left:auto;color:var(--gold);font-size:10px}
+.labHead svg{width:16px}
+#stats{margin-top:13px}
+.readout{line-height:2.05;color:#bdc3ce}
+.readout b{color:#fff8ee;font-weight:500;font-size:12px}
+#graph{width:100%;height:82px;display:block;margin:3px 0}
+.chartkey{display:flex;justify-content:space-between;color:#c1c5cd;font-size:10px}
+#graphBox{border-block:1px solid var(--line);margin:14px 0;padding:12px 0 9px}
+#graphTitle{color:var(--gold);font-size:11.5px}
+#settings label{display:block;margin:12px 0}
+output{color:var(--gold);font-size:11.5px}
+input[type=range]{width:100%;height:17px;display:block;appearance:none;-webkit-appearance:none;margin:4px 0 0;border:0;background:linear-gradient(to right,var(--gold) var(--p),#ffffff37 var(--p)) center/100% 2px no-repeat;touch-action:pan-y}
+input::-webkit-slider-thumb{appearance:none;width:10px;height:10px;border-radius:50%;background:#f8dcba;box-shadow:0 0 6px #ffc08255}
+input::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#f8dcba;border:0}
+input:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #f7c99827}
+.seg{padding:3px;background:#02040761;border:1px solid #ffffff1f;border-radius:8px;gap:3px}
+.seg button{flex:1;border-radius:5px;min-height:28px;font-size:11.5px;color:#b9c3ce}
+.seg button[aria-pressed=true]{background:#e6c49b26;color:#ffdaad}
+#openLab,#expand{right:var(--pad);top:92px;padding:6px 13px;background:#090d17ba;backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px}
+#expand{opacity:.15;top:22px}#expand:hover,#expand:focus-visible{opacity:1}
+footer{left:var(--pad);right:var(--pad);bottom:max(21px,env(safe-area-inset-bottom))}
+.control{gap:19px}
+#play{height:44px;width:44px;border:1px solid #ffe1baaa;border-radius:50%;background:#efc18717;color:#ffdcab;flex-shrink:0}
+#play:hover{background:#eebe7f38}
+ .timeline{width:100%;position:relative}
+.track{position:relative;margin:0 7px}
+#scrub{position:relative;left:-7px;width:calc(100% + 14px);height:28px;background:none;margin:0;touch-action:none;z-index:1}
+#scrub::-webkit-slider-thumb{width:14px;height:14px;background:#fff2dc;box-shadow:0 0 0 4px #ffbb6528,0 0 16px #ffb74e7d}
+#scrub::-moz-range-thumb{width:14px;height:14px;box-shadow:0 0 0 4px #ffbb6528,0 0 16px #ffb74e7d}
+#rail{position:absolute;inset:13px 0 auto;height:3px;border-radius:4px;background:linear-gradient(to right,#f7c788 var(--pos,0%),#ffffff4d var(--pos,0%));pointer-events:none}
+#rail i{position:absolute;top:-3px;transform:translateX(-50%);height:9px;width:2px;border-radius:2px;background:#b2b6c4;box-shadow:0 0 0 1px #0b0e16}
+#rail i.past{background:var(--gold)}
+nav{margin:-2px 7px 8px;white-space:nowrap}
+nav button{min-width:0;flex:var(--span) 1 0;font-size:13px;letter-spacing:.08em;padding:0 0 7px;color:#c2c6d1;text-shadow:0 1px 4px #080914}
+nav button[aria-current]{color:var(--gold);font-weight:600}
+#peek{position:absolute;bottom:32px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:12px;background:#080e19ed;border:1px solid #ffffff30;border-radius:8px;padding:4px 10px;color:var(--iv);font-variant-numeric:tabular-nums}
+.timehead{font-size:13px;gap:9px;color:#aaaebc;white-space:nowrap}
+#physical{display:block;margin-bottom:5px;color:#ffe1b6;font-size:12px;letter-spacing:.035em}
+#scale{transition:opacity .2s}
+#time{color:#fff4e4;letter-spacing:.03em}
+.pace{gap:19px;font-size:12px;letter-spacing:.04em}
+.pace button[aria-pressed=true]{color:var(--gold)}
+#speed{min-width:38px;font:13px ui-monospace,monospace}
+#gesture{flex:1;text-align:center;font-size:11px;color:#b9bdcc;letter-spacing:.045em}
+#status{font:11px ui-monospace,monospace;color:#b2b9c9;display:inline-block;min-width:45px;text-align:right}
+.pace{margin-left:auto}
+dialog{color:#e8ebf4;border:1px solid #ffffff30;border-radius:16px;background:#0e1420f7;width:min(680px,94vw);max-height:86dvh;padding:0;box-shadow:0 18px 120px #0009}
+dialog::backdrop{background:#0009;backdrop-filter:blur(8px)}
+dialog .row{padding:18px 24px;background:#101724;position:sticky;top:0;border-bottom:1px solid var(--line)}
+dialog article{padding:12px 24px 24px;font-size:13px;line-height:1.85;color:#c1c9d7}
+dialog p{margin:7px 0 12px}dialog b,dialog a,summary{color:var(--gold)}
+dialog a{text-decoration:underline;text-underline-offset:3px}
+summary{cursor:pointer;font-size:14px;letter-spacing:.04em;padding:10px 0}
+details{border-bottom:1px solid var(--line)}
+#oops{position:fixed;inset:25% 12% auto;background:#0a0c16ef;color:#ffdca6;border:1px solid var(--line);padding:24px;white-space:pre-wrap;max-height:65vh;overflow:auto}
+@media(max-width:1100px){
+  :root{--pad:24px}.tools{gap:14px}.tools span{display:none}aside{width:237px} .brand{gap:9px}
+}
+@media(max-width:930px){
+  header{top:16px}
+  #scale,#openLab{top:82px}aside{top:82px;transform:none;max-height:calc(100% - 221px)}
+  .pace{gap:12px}.control{gap:13px}
+}
+@media(max-width:720px),(max-height:610px){
+  :root{--pad:18px}h1{font-size:17px}.brand small{font-size:9px}.emblem{width:34px;height:34px}
+  header{top:max(13px,env(safe-area-inset-top))}
+  .tools{gap:16px}
+  #scale,#openLab{top:max(73px,calc(env(safe-area-inset-top) + 54px))}
+  #scale{font-size:10px}#openLab{font-size:11px;padding:4px 10px}
+  section{bottom:max(125px,calc(env(safe-area-inset-bottom) + 113px));width:calc(100% - 2*var(--pad))}h2{font-size:clamp(24px,7.4vw,30px);margin:7px 0}#story{font-size:12.5px;line-height:1.65}
+  aside{top:auto;bottom:120px;width:min(310px,calc(100vw - 2*var(--pad)));max-height:calc(100dvh - 212px);background:#090f1aef;z-index:2}
+  body.lab section{opacity:0}.eyebrow{font-size:10px}
+  #gesture,#status{display:none}
+  nav{margin:0 5px 7px}nav button{font-size:clamp(9px,2.75vw,12px);letter-spacing:0;min-height:26px;padding:0 0 6px}
+  #physical{font-size:11px}#story{min-height:3.3em}
+  .control{gap:10px}#play{width:34px;height:34px}
+  footer{bottom:max(12px,env(safe-area-inset-bottom))}
+  .pace{gap:11px}.timehead{font-size:11.5px;gap:5px;white-space:nowrap;margin:0}.pace svg{width:16px}
+  .shade{background:linear-gradient(180deg,#03050ae0,transparent 25%,transparent 55%,#030509ed 96%)}
+}
+@media(max-height:610px) and (orientation:landscape){
+  header{top:6px}.brand small,.emblem{display:none}#story{font-size:11px;line-height:1.55;max-width:min(72vw,42em);min-height:0}section .eyebrow{display:none}
+  #scale,#openLab{top:58px}section{bottom:106px}h2{font-size:21px;margin:0 0 3px}aside{bottom:104px;max-height:calc(100% - 158px)}nav{margin-bottom:1px}
+}
+@media(max-width:370px){:root{--pad:12px}.tools{gap:12px}.control{gap:7px}.pace{gap:7px}#story{font-size:12px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="三维场景，拖动旋转，滚轮或双指缩放"></canvas>
+<canvas id="labels"></canvas>
+<div id="ui">
+<div class="shade"></div>
+<header>
+<a class="brand" href="../index.html" title="返回宇宙可视化系列">
+<svg class="emblem" viewBox="-23 -23 46 46"><circle r="17"/><ellipse rx="22" ry="7" transform="rotate(-38)"/><path d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" fill="currentColor"/><circle cx="13" cy="-11" r="2" fill="currentColor"/></svg>
+<div><h1>恒星的诞生</h1><small>从分子云到太阳系</small></div></a>
+
+<div class="tools">
+<button id="explain" aria-label="物理模型与来源" title="物理模型与来源"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21"/></svg><span>原理与来源</span></button>
+<button id="hide" title="纯净画面 H" aria-label="隐藏界面"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<button id="full" title="全屏 F" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</div>
+</header>
+<div id="scale"><span id="physical"></span><span id="scaleText"></span><i id="ruler"></i></div>
+<section><div class="eyebrow" id="chapter"></div><h2 id="headline"></h2><p id="story"></p></section>
+<button id="openLab"><svg viewBox="0 0 24 24"><path d="M3 6H8M12 6H21M3 17H13M17 17H21"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="17" r="2"/></svg>物理实验</button>
+<aside id="lab" hidden>
+<div class="labHead">物理实验<small id="labNo"></small><button id="reset" title="重置当前参数与视角" aria-label="重置当前参数"><svg viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 5 18 M3 4V10H9"/></svg></button>
+<button id="closeLab" title="收起" aria-label="收起物理实验"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
+<div id="stats"></div>
+<div id="graphBox"><div id="graphTitle"></div><canvas id="graph"></canvas><div class="chartkey"><span id="axis0"></span><span id="axis1"></span></div></div>
+<div id="settings"></div>
+<div class="seg"><button id="mode0"></button><button id="mode1"></button></div>
+</aside>
+<footer>
+<div class="timeline">
+  <div class="track">
+    <div id="rail" aria-hidden="true"></div>
+    <input id="scrub" type="range" min="0" max="100000" value="0" aria-label="从分子云到太阳系 · 全程进度">
+    <span id="peek" hidden></span>
+  </div>
+  <nav aria-label="在全程进度上定位"></nav>
+</div>
+<div class="control">
+<button id="play" class="circle" aria-label="暂停" title="播放或暂停 Space"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon"/></svg></button>
+<div class="timehead"><span id="time">00:00</span><span>/</span><span id="duration"></span></div>
+<span id="gesture">拖动旋转　·　滚轮缩放　·　双击复位　·　空格暂停</span>
+<div class="pace">
+<button id="speed" title="播放速度" aria-label="切换播放速度">1×</button>
+<button id="loop" title="切换整片循环" aria-label="切换整片循环"><svg viewBox="0 0 24 24"><path id="loopIcon"/></svg></button>
+<button id="home" class="circle" title="重置视角 R" aria-label="重置视角"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1V6M12 18V23M1 12H6M18 12H23"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+<button id="eco" title="降低分辨率与帧率" aria-pressed="false">省电</button>
+<span id="status"></span>
+</div></div>
+</footer></div>
+<button id="expand" hidden aria-label="显示界面">显示界面</button>
+<div id="oops" hidden role="alert"></div>
+<dialog id="info" aria-labelledby="infoTitle">
+<div class="row"><h3 id="infoTitle">计算方法、观测与近似</h3><form method="dialog"><button aria-label="关闭原理与来源"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button></form></div>
+<article>
+<p>底部进度条表示全片播放时间。拖动可前进或回看，点击刻度下的文字可定位。左上角显示当前模型的物理时间与比例尺。数十万年的坍缩、几十小时的局部碰撞和现代行星轨道各用不同时间尺度。</p>
+<p>云核坍缩和原恒星吸积共用一个物理时钟。其他模型各有初始条件。转场中两种尺度短暂重叠，读数随当前高亮位置更新。浏览器按参数求解并按时刻采样。颜色、背景星场、衍射星芒和镜头曝光用于帮助辨认结构。图中亮度经过映射，请以面板的数值做比较。</p>
+<details><summary>01　分子云中的密度扰动</summary>
+<p>取平均粒子质量 2.33 m<sub>H</sub>，总粒子数密度 10⁴ cm⁻³。按等温声速 cₛ² = kT/(2.33 m<sub>H</sub>) 计算金斯长度 λⱼ = cₛ√(π/Gρ)。金斯质量取直径为 λⱼ 的均匀球质量。自由落体时间 t<sub>ff</sub> = √(3π/32Gρ)。</p>
+<p>对静止均匀介质中的一个平面波，δ″ + (cₛ²k² − 4πGρ)δ = 0。初始振幅 4.1%，初始变化率为零。波长短于 λⱼ 时解为余弦，长于 λⱼ 时解为双曲余弦。振幅增大后线性近似会逐渐失效。</p>
+<p>三维纹理由多尺度随机场生成。等温湍流的经验关系 σ²<sub>ln ρ</sub> = ln(1 + ℳ²/9) 控制起伏幅度。马赫数只调整纹理。把平面波叠加到示意的丝状云上，沿视线积分相对密度与消光。体积光源和尘埃颜色是艺术设定，未求解三维湍流或碎裂。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://pages.astro.umd.edu/~mcmiller/teaching/astr406/lecture16.pdf">金斯判据与自由落体</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1010.3754">Price 等，湍流密度方差</a></p></details>
+<details><summary>02　有压强的自引力坍缩</summary>
+<p>先用四阶龙格–库塔法积分等温 Lane–Emden 方程，在无量纲半径 6.451 处截断，得到临界 Bonnor–Ebert 球。再将密度整体乘以设定倍数 F，并按总质量 1.5 M☉ 确定长度单位。改变温度或 F 会同时改变初始半径。</p>
+<p>用 224 个随流体运动的球壳解 d²r/dt² = −GM(&lt;r)/r² − 4πr² ∂P/∂m。气体等温，外压保持为初始表面压强，时间步长随壳宽和速度调整。压缩时加入人工黏性。读数显示最内一层的平均数密度，曲线下限为 10² cm⁻³。自由落体时间是初始中心密度给出的无压参照。</p>
+<p>球壳半径和内落速度取自计算。速度图由蓝到橙表示由静止到约两倍声速。白点跟随质量壳，短线表示速度大小，椭圆描出球壳截面。消光图中的小尺度纹理不参与动力学计算。未加入磁场、转动和辐射反馈。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/pdf/2005.06472#page=54">恒星形成中的物理过程 · 第 6.4 节</a></p></details>
+<details><summary>03　落入中心的质量去了哪里？</summary>
+<p>同一组方程继续推进。中心吸收边界取初始壳宽的 1/8，默认约 5.74 au。从第一层越过边界的时刻开始计算原恒星吸积，到约 94% 初始物质进入中心为止。用越界质量插值，并在吸积阶段全长的 ±3.5% 邻域内估计平均吸积率，边界处缩短取样窗口。</p>
+<p>恒星质量取累计落入质量的指定比例。剩余物质可能留在盘内或随外流离开，计算中仍计入中心引力。给定恒星半径 R★，以 L<sub>acc</sub> = GM★Ṁ★/R★ 和 v<sub>esc</sub> = √(2GM★/R★) 估算吸积光度和表面逃逸速度。吸积光度按引力能全部辐射估计，未算核聚变和恒星内部演化。</p>
+<p><b>圆化半径</b>　给初始云核附加一个缓慢的刚体自转，以云核外边缘的开普勒角速度 ωₖ 为单位。从已落入的质量反查这层气体起初的半径 r₀。赤道示踪物的比角动量 j = ωr₀²。若耗散能量而保留 j，绕中心质量 M 的圆轨道半径为 j²/(GM)。位置随落入质量更新，虚线画的是这一瞬间的估计值。转动不反馈到球对称解中，未计算磁制动或角动量输运，后续的黏性盘模型独立设定初始条件。</p>
+<p>吸积光度驱动照明。暗带、空腔和喷流的几何形态借鉴韦布望远镜对 L1527 的观测。喷流亮结的移动是示意，不能据此测量气体速度。中心吸收边界内的激波和原恒星形成过程未解析。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://science.nasa.gov/asset/webb/l1527-and-protostar-nircam-image/">韦布望远镜 · L1527</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2004.01342">年轻恒星周围的盘</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/pdf/2005.06472#page=59">吸积光度</a></p></details>
+<details><summary>04　环隙如何形成，怎样与观测比较？</summary>
+<p>盘模型采用一颗 1 M☉ 的恒星和 0.05 M☉ 的盘。初始面密度 Σ ∝ exp(−r/48 au)/r。采用 T = 180 K × (r/au)⁻¹ᐟ²，ν = αcₛ²/Ω。放入三颗等质量、圆轨道固定的假想行星。位置取自金牛座 HL 的 D1、D2、D5 暗环，分别为 13.2、32.3 和 64.2 au。观测暗环也可能有别的成因。</p>
+<p>令 x = √r、y = 4πx³Σ。在 2,048 个网格上，用指数拟合通量的隐式有限体积法解质量输运方程 ∂y/∂t = −∂F/∂x，通量 F = −(3ν/4r) ∂y/∂x + Λy/√(GM★)。行星比力矩 Λ 使用脉冲近似，系数 0.23，截断尺度取局部盘厚、希尔半径、轨道间距三者的最大值。内边界零应力，外边界封闭。环隙深度受网格、力矩近似和温度律影响。忽略迁移、尘气分离及盘自引力。</p>
+<p>“盘面结构”把数值解相对于无行星盘的面密度比映射为明暗，带有示意纹理。“毫米波模型”沿视线积分垂直高斯分布的盘，假设尘气充分混合、无散射，总质量吸收系数取 0.02 cm²/g。主图允许旋转，显示未经望远镜波束卷积的伪彩色图。</p>
+<p><b>观测对照</b>　面板独立计算几何薄盘的长轴剖面。采用 287.2 GHz 的普朗克函数和 Iν = Bν(T)[1 − exp(−κΣ/cos i)]。使用论文中的 140 pc、倾角 46.72°、位置角 138.02° 和 33.5 × 21.1 毫角秒的椭圆高斯波束（位置角 9°）作二维卷积。转动主图不会改变这个固定观测方向。</p>
+<p>比较暗环和相邻亮环在 13.2/20.4 au、64.2/68.8 au 的亮度比。论文报告分别约 0.54 和 0.85。三个轨道半径是输入。亮度比用于检验这组假设，未据此拟合行星质量。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/pdf/1503.02649">ALMA Partnership 2015，表 1、表 2 及图 3</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1705.07528">力矩与环隙深度</a> · <a target="_blank" rel="noopener noreferrer" href="https://iopscience.iop.org/article/10.1086/305277/pdf">黏性盘相似解</a></p></details>
+<details><summary>05　星子如何聚合？</summary>
+<p>局部孤立实验从 128 个等质量岩块开始。初始云团半径 R = 250 km，岩块密度 2 g/cm³，总体积相当于半径 20 km 的实心球。自转单位 ω₀ = √(GM/R³)，初速还含小幅随机运动。改变初始分布可以检查不同随机样本。</p>
+<p>逐对计算牛顿引力，以自适应步长交错推进速度和位置。质心间距小于半径之和时按完全非弹性碰撞合并。半径按体积相加，保留线动量和总角动量，未解析的内部角动量单独记账。忽略碎裂、自转解体、气体阻力和太阳潮汐。岩块表面起伏只用于着色，镜头随聚集过程拉近。</p>
+<p>这里考察引力聚合的一个阶段。星子长成行星还需要更长时间的吸积与碰撞。<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2011.07042">Nesvorný 等，星子形成与角动量</a></p></details>
+<details><summary>06　已知的太阳系</summary>
+<p>按美国国家航空航天局喷气推进实验室（JPL）表 1 的轨道根数和变化率，在 J2000.0 至其后 50 个儒略年之间求解 E − e sin E = M，再旋转到日心黄道坐标系。年份为相对于 J2000.0 的小数年。地球用地月质心近似。此计算用于展示轨道，不用于精密星历。</p>
+<p>日距和轨道按统一长度比例显示。为便于分辨，天体直径、土星环和日晕经过放大。内太阳系视图单独放大前四颗行星。轨道初值来自现代观测拟合，未从局部聚合实验的岩块推算。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">JPL · 行星近似位置与轨道根数</a></p></details>
+<p>pc 为秒差距，au 为天文单位，M☉、R☉、L☉ 分别为太阳质量、半径和光度，M♃ 为木星质量。按 H 隐藏界面，R 重置视角。左右方向键快退或快进 5 秒。播放时最高 45 帧/秒，省电模式最高 20 帧/秒。</p>
+</article>
+</dialog>
+<script id="space" type="x-shader/x-fragment">
+#version 300 es
+precision highp float;
+precision highp sampler3D;
+uniform vec2 res,origin;
+uniform mat3 cam;
+uniform int scene,steps,mode;
+uniform float zoom,t,tick;
+uniform vec4 A,B;
+uniform sampler3D field;
+uniform sampler2D profile;
+out vec4 frag;
+const float PI=3.14159265359;
+float sat(float a){return clamp(a,0.,1.);}
+float sq(float x){return x*x;}
+float g(float x){return exp(-x*x);}
+vec3 hash3(vec2 p){
+ vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);
+ return fract((q.xxy+q.yzz)*q.zyx);
+}
+vec4 noise3(vec3 p){return (textureLod(field,p,0.)-.5)*6.8;}
+vec3 project(vec3 p){return transpose(cam)*p;}
+vec2 rot(vec2 v,float a){return mat2(cos(a),sin(a),-sin(a),cos(a))*v;}
+float spike(vec2 d,float k){
+ d=abs(d);return exp(-d.x*k*350.-d.y*k*16.)+exp(-d.y*k*350.-d.x*k*16.);
+}
+vec3 light(vec2 d,vec3 col,float power){
+ d/=power;
+ float r=length(d);
+ float s=1.5*spike(rot(d,.13),1.)+.32*spike(rot(d,.9154),1.4);
+ return col*(.00023/(.000018+r*r)*exp(-r*4.)+s+.038*g(r*4.))+vec3(3.)*g(r*150.);
+}
+vec3 stars(vec2 uv,float S,float h){
+ vec2 p=uv*S+vec2(17.1,h);
+ vec3 r=hash3(floor(p));
+ vec2 delta=fract(p)-.2-.6*r.xy;
+ float f=length(delta)/S;
+ float lum=pow(r.z,25.);
+ float radius=(.00064+.00112*lum)*max(1.,1000./res.y);
+ float e=step(.71,r.z)*lum*(1.96*g(f/radius)+.05*g(f/(radius*4.5)));
+ return mix(vec3(.46,.67,1.),vec3(1.,.65,.36),r.x)*e;
+}
+vec3 sky(vec2 uv,vec3 view){
+ vec2 st=uv+.28*view.xy;
+ vec3 bg=vec3(.0016,.003,.008);
+ bg+=(stars(st,83.,.3)*.28+stars(st,47.,1.4)*.41+stars(st,22.,2.9))*(scene==0?1.25:(scene>=4?.23:.52));
+ return bg;
+}
+vec4 sampleProfile(float x){
+ float i=clamp(x,0.,1.)*1023.;
+ int j=int(i);
+ return mix(texelFetch(profile,ivec2(j,0),0),texelFetch(profile,ivec2(min(1023,j+1),0),0),fract(i));
+}
+// RGB dust compositing. τ increases in front-to-back order.
+void addLayer(inout vec3 col,inout vec3 tr,vec3 radiance,vec3 depth){
+ vec3 e=exp(-depth);col+=tr*radiance*(1.-e);tr*=e;
+}
+vec3 cloud(vec2 uv,vec3 base,vec3 rd,vec3 bg,float rnd){
+ vec3 c=vec3(0),tr=vec3(1);
+ vec3 s1=project(vec3(-.42,.19,.12)),s2=project(vec3(.55,-.03,-.10)),s3=project(vec3(.83,.45,.04));
+ vec3 f1=light(uv-s1.xy,vec3(.52,.87,1.7),1.54),
+      f2=light(uv-s2.xy,vec3(1.6,.82,.32),1.06),
+      f3=light(uv-s3.xy,vec3(.55,.83,1.),.63);
+ float ds=2.6/float(steps),sum=0.;
+ float seed=dot(base,vec3(.74,-.64,.18));
+ for(int i=0;i<160;i++){
+   if(i>=steps)break;
+   float z=1.30-(float(i)+rnd)*ds;
+   vec3 p=base+rd*z;
+   vec3 q=p;q.xy=rot(q.xy,-.39);
+   // The large-scale Fourier component obeys the linear Jeans dispersion relation.
+   float phase=dot(p,normalize(vec3(-.34,.92,.18)))*A.y;
+   float wave=1.+A.x*cos(phase);
+   vec3 w=noise3(q*.198+vec3(.38,.52,.71)).xyz;
+   vec3 wp=q+vec3(.086,.089,.065)*w;
+   vec4 n=noise3(wp*.38+.47);
+   vec4 u=noise3(wp*1.26+.16*n.yzw*.16);
+   vec4 v=noise3(wp*4.35+.07*u.xyz*.2);
+   float logD=.84*n.x+.43*u.y+.24*v.y;
+   float fil=q.y+.10*sin(q.x*3.6)+.194*w.x+.078*n.y+.026*u.y+.006*v.z;
+   float lane=g(fil*3.45)+.6*g((fil+.50+.21*n.z)*6.2)+.47*g((fil-.65+.1*n.w)*5.8);
+   float mask=g(length(q*vec3(.71,1.24,2.1)))*(1.-smoothstep(.6,1.29,abs(z)));
+   float d=clamp(exp(A.z*logD-.5*A.z*A.z),.01,65.)*wave*mask;
+   vec3 blue=p-vec3(-.42,.19,.12),gold=p-vec3(.55,-.03,-.10);
+   float cold=length(blue),hot=length(gold);
+   float edge=min(cold*1.24,hot)+.097*n.z+.031*u.z+.01*v.x;
+   float shell=g((edge-.41)*10.);
+   float rho=d*(.16+4.35*lane+2.4*shell)*(.06+.94*smoothstep(.28,.46,edge));
+   float dust=abs(fil+.1*n.w+.047*u.z+.017*v.x);
+   float veil=exp(-dust*17.)*smoothstep(.05,.32,q.z)*d;
+   rho+=16.*veil;
+   sum+=rho*ds;
+   if(mode==1)continue;
+   float dd=(1.+.28*u.w+.1*v.w);
+   float lit=exp(-1.25*rho-.50*d-.46*max(0.,n.w));
+   float ridge=exp(-abs(fil)*41.)*4.8+.17;
+   vec3 ice=vec3(.085,.38,.75)*(.35+.65*g(cold*.88))+.025;
+   vec3 fire=mix(vec3(.59,.118,.03),vec3(1.8,.88,.30),sat(.64+.36*n.w));
+   float mid=smoothstep(-.54,.49,p.x-.32*p.y+.26*n.w+.08*u.x);
+   vec3 src=mix(ice,fire,mid)*(.05+shell*.64+ridge*.23+.31*g(q.y*2.));
+   src+=vec3(.038,.12,.27)/(.028+cold*cold)+vec3(.18,.051,.014)/(.024+hot*hot);
+   src*=lit*max(.16,dd)*.74;
+   src+=mix(ice,fire,mid)*1.6*g((dust-.094)*57.)*lit;
+   src*=exp(-veil*3.);
+   src+=vec3(.002,.0022,.004)*(.4+.6*lit);
+   vec3 glow=(vec3(.019,.112,.274)*g(cold*1.95)+vec3(.35,.068,.013)*g(hot*2.33));
+   c+=tr*glow*ds*(.36+.32*d);
+   if(z<=s1.z&&z+ds>s1.z)c+=tr*f1;
+   if(z<=s2.z&&z+ds>s2.z)c+=tr*f2;
+   if(z<=s3.z&&z+ds>s3.z)c+=tr*f3;
+   addLayer(c,tr,src,rho*ds*vec3(1.4,1.78,2.13)*A.w);
+   if(tr.x<.002)break;
+ }
+ if(mode==1){
+    float l=sat(log(1.+sum*2.)*.38);
+    return vec3(.005,.009,.022)+mix(vec3(.06,.36,.68),vec3(1.7,.72,.22),smoothstep(.3,.86,l))*l*l+vec3(.8)*pow(l,10.);
+ }
+ return c+bg*tr;
+}
+// The texture maps Eulerian radius to density, inward speed and initial (mass-shell) radius.
+vec3 core(vec2 uv,vec3 base,vec3 rd,vec3 bg,float rnd){
+ vec3 c=vec3(0),tr=vec3(1);
+ float ds=2.34/float(steps),r2=dot(base,base),sum=0.;
+ for(int i=0;i<160;i++){
+   if(i>=steps)break;
+   float z=1.17-(float(i)+rnd)*ds;
+   vec3 p=base+rd*z;
+   float r=sqrt(r2+z*z);
+   if(r>1.12)continue;
+   vec4 f=sampleProfile(r);
+   vec3 q=p*(f.z/max(r,.0001));
+   vec4 n=noise3(.43+q*.54);
+   vec4 b=noise3(q*2.4+.025*n.xyz);
+   vec4 u=noise3(q*7.6+.05*b.xyz);
+   float variation=exp(1.18*n.y+.53*b.z+.3*u.y-.65);
+   float rho=f.x*variation*2.4*(1.-smoothstep(.82,1.0,f.z+.05*n.y));
+   vec3 col=mix(vec3(.035,.071,.17),vec3(.24,.57,.76),sat(.41+.19*n.w+.15*b.z));
+   float a=length(q.xy+vec2(.64,-.36));
+   col=mix(col,vec3(1.35,.69,.27),g(a*1.46));
+   float surf=smoothstep(.42,.91,f.z+.065*n.x+.022*b.x);
+   float rays=.09+.96*g((f.z-.84-.06*n.w-.023*b.z)*22.);
+   if(mode==1){
+      float speed=f.y;
+      col=mix(vec3(.021,.092,.2),vec3(1.35,.32,.042),sat(speed*.48));
+      col*=.68+.32*cos(6.28318*12.*f.z);
+   }else col*=.002+surf*rays*exp(-1.1*variation)+.003*g(r*6.);
+   addLayer(c,tr,col,rho*ds*vec3(2.55,2.91,3.36));
+   sum+=rho*ds;
+ }
+ return c+tr*(bg+vec3(.036,.091,.162)*g((length(uv)-.84)*3.9));
+}
+// Bipolar cavities and the disk are parameterised. Luminosity and outflow speed come from the 1D solution.
+vec3 protostar(vec2 uv,vec3 base,vec3 rd,vec3 bg,float rnd){
+ vec3 c=vec3(0),tr=vec3(1);
+ float ds=2.8/float(steps),outside=length(uv);
+ for(int i=0;i<160;i++){
+   if(i>=steps)break;
+   float z=1.4-(float(i)+rnd)*ds;
+   vec3 p=base+rd*z;
+   float y=abs(p.y),r=length(p.xz),s=length(p);
+   vec4 n=noise3(p*.51+vec3(.29,.53,.17));
+   vec4 b=noise3(p*1.73+.023*n.xyz);
+   vec4 h=noise3(p*6.32+.016*b.xyz);
+   float N=n.x*.61+.30*b.y+.12*h.x;
+   float edge=r-y*(.53+.24*A.y)-.041-.071*y*(n.z+.45*b.y+.19*h.y);
+   float wall=g(edge/(.016+.048*y));
+   float cone=1.-smoothstep(-.04,.035,edge);
+   float env=g(s*.98)*exp(N-.31);
+   float rim=wall*(.84+.16*cos(89.*y+3.*b.z));
+   float fog=env*(.21+2.25*rim+1.45*smoothstep(.06,.32,edge));
+   float disk=g(p.y/(.014+.108*r))*g(r*2.7)*95.;
+   if(A.z>0.001)disk+=135.*g(p.y/(.004+.075*r))*(1.-smoothstep(.75*A.z,A.z,r));
+   vec3 lobe=mix(vec3(.23,.59,.97),vec3(1.,.35,.078),smoothstep(-.35,.35,p.y+.22*n.w));
+   vec3 source=lobe*(rim*.92+.22*cone+.014+.065*g(edge*4.))*A.x/(.031+2.2*s*s);
+   source*=exp(-.45*env)*(.68+.32*g(N));
+   source+=vec3(.09,.035,.022)*g((p.y+.1)*4.)*g(s*1.7)*A.x;
+   source*=1.-.96*smoothstep(.1,8.,disk);
+   float stream=g(r/(.010+.014*y))*g(y*.85);
+   float knots=pow(.5+.5*cos(33.*y-6.283185*A.w),6.);
+   vec3 jet=vec3(.36,.76,1.2)*(stream*(1.9+13.*knots)+g(r/(.026+.071*y))*.16)*g(y*.94);
+   if(mode==1){
+     source=mix(vec3(.003,.006,.017),vec3(.035,.18,.32),cone)*(.45+.5*wall+.32*env);
+     if(A.z>.001)source+=vec3(1.28,.51,.15)*g(p.y/(.010+.06*r))*g((r-A.z)*130.);
+     jet*=.75;
+   }
+   c+=tr*jet*ds*A.x;
+   if(z<=0.&&z+ds>0.&&mode==0)c+=tr*light(uv,vec3(1.9,1.11,.57),1.94)*A.x*8.;
+   addLayer(c,tr,source,(fog+disk)*ds*vec3(1.12,1.47,1.86));
+ }
+ return c+tr*bg;
+}
+vec3 disc(vec2 uv,vec3 base,vec3 rd,vec3 bg,float rnd){
+ // Integrate a Gaussian vertical column around the line/plane intersection.
+ float slope=abs(rd.y),v=dot(uv,uv),vs=max(.001,slope);
+ float z0=clamp(-base.y/(vs*(rd.y<0.?-1.:1.)),-1.42,1.42);
+ float extent=min(1.62,.205/vs);
+ float ds=2.*extent/float(steps);
+ vec3 c=vec3(0),tr=vec3(1);
+ float through=0.;
+ for(int i=0;i<160;i++){
+   if(i>=steps)break;
+   float z=z0+extent-(float(i)+rnd)*ds;
+   vec3 p=base+rd*z;
+   float r=length(p.xz);
+   if(r>1.48)continue;
+   float H=.003+max(.003,r*pow(max(r,.01),.25)*(mode==1?.046:.030));
+   float h=p.y/H;
+   if(abs(h)>4.5)continue;
+   vec4 f=sampleProfile(r/1.5);
+   vec4 n=noise3(p*vec3(1.8,2.,1.8)+.56);
+   vec4 u=noise3(p*vec3(7.,4.,7.));
+   float theta=atan(p.z,p.x);
+   float az=cos(2.*theta+12.*log(r+.04)+.56*n.x);
+   float fine=1.+.13*az+.055*n.z+.03*u.x;
+   float col=f.x*exp(-.5*h*h)/H*.39894;
+   float sigma=col*max(.4,fine)*ds;
+   vec3 src=mix(vec3(1.25,.47,.16),vec3(.68,.17,.057),smoothstep(.02,.64,r));
+   src=mix(src,vec3(.29,.32,.53),smoothstep(.68,1.31,r));
+   src*=.33*pow(max(.01,r),-.71)*(.94+.10*n.y+.07*u.w);
+   if(mode==1){src=vec3(1.15,.56,.21)*f.y;sigma=col*ds;}
+   sigma*=1.-smoothstep(1.22,1.48,r);if(z>=0.)through+=sigma;
+   addLayer(c,tr,src,sigma*vec3(.82,1.,1.16));
+ }
+ c+=tr*bg;
+ if(mode==0)c+=light(uv,vec3(2.2,1.28,.6),1.1)*2.7*exp(-min(through*.14,10.))+vec3(.35,.143,.036)*g(length(uv)*4.);
+ return c;
+}
+void main(){
+ float rnd=fract(dot(gl_FragCoord.xy,vec2(.754877666,.56984029))+tick*.61803399);
+ vec2 screen=(gl_FragCoord.xy-origin)*2./res.y;
+ vec2 uv=screen/zoom;
+ vec3 rd=cam[2],base=cam*vec3(uv,0.);
+ vec3 bg=sky(screen,rd);
+ vec3 c;
+ if(scene==3&&mode==1)bg=vec3(.0006,.0008,.0015);
+ if(scene==0)c=cloud(uv,base,rd,bg,rnd);
+ else if(scene==1)c=core(uv,base,rd,bg,rnd);
+ else if(scene==2)c=protostar(uv,base,rd,bg,rnd);
+ else if(scene==3)c=disc(uv,base,rd,bg,rnd);
+ else{
+  vec3 u=cam*vec3(screen*.6,.7);
+  vec3 n=noise3(u*.27+.5).xyz;
+  float band=g((u.y+.17*n.x+.43*u.x+.26)*4.1);
+  c=bg+vec3(.012,.014,.025)*band*exp(.48*n.z);
+  if(scene==5)c+=light(uv,vec3(2.1,1.21,.43),.49)*1.9+vec3(.16,.048,.011)*g(length(uv)*8.);
+  else {
+    vec3 dust=noise3(u*.92+.09*n).xyz;
+    float belt=g((u.y+.22*n.x+.47*u.x+.03*dust.y+.07)*3.6);
+    c+=vec3(.086,.038,.022)*belt*exp(.7*dust.x+.5*n.z);
+    c+=light(screen-vec2(-1.37,.34),vec3(1.9,1.23,.7),1.35);
+  }
+ }
+ frag=vec4(clamp(c,0.,20.),1.);
+}
+</script>
+<script id="post" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D image;
+uniform float exposure,opacity;
+uniform vec2 size;
+out vec4 color;
+vec3 blur(float lod){
+ vec2 d=vec2(.50,.24)*exp2(lod)/size;
+ return (textureLod(image,uv+d,lod).rgb+textureLod(image,uv-d,lod).rgb+
+         textureLod(image,uv+vec2(d.y,-d.x),lod).rgb+textureLod(image,uv+vec2(-d.y,d.x),lod).rgb)*.25;
+}
+void main(){
+ vec3 c=textureLod(image,uv,0.).rgb;
+ c=mix(c,textureLod(image,uv,.92).rgb,.12);
+ c+=.115*blur(2.4)+.097*blur(4.2)+.12*blur(6.);
+ float vign=dot(uv-.5,uv-.5);
+ c*=exposure*(1.-1.24*vign);
+ c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
+ float d=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ color=vec4(pow(c,vec3(.4545))+(d-.5)*.012,opacity);
+}</script>
+<script id="rockVert" type="x-shader/x-vertex">#version 300 es
+layout(location=0) in vec4 p;
+layout(location=1) in vec4 attr;
+uniform vec2 res;
+out vec2 q;
+flat out vec4 at;
+flat out float id;
+uniform vec3 sun;
+flat out vec3 sunDir;
+void main(){
+ const vec2 pts[6]=vec2[6](vec2(-1,-1),vec2(1,-1),vec2(1,1),vec2(-1,-1),vec2(1,1),vec2(-1,1));
+ sunDir=normalize(vec3((sun.xy-p.xy)*res*.5,-attr.w*sun.z));
+ q=pts[gl_VertexID]*(p.w==6.?2.4:1.14);id=p.w;at=attr;
+ gl_Position=vec4(p.xy+2.*q*p.z/res,0.,1.);
+}</script>
+<script id="rockFrag" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+precision highp sampler3D;
+in vec2 q;
+flat in vec4 at;
+flat in float id;
+flat in vec3 sunDir;
+uniform sampler3D field;
+out vec4 frag;
+void main(){
+ float r=length(q);
+ vec3 base=at.rgb;
+ if(id==6.){
+   vec2 d=mat2(.94,-.342,.342,.94)*q;
+   float a=length(vec2(d.x,d.y*3.65));
+   if(a>1.29&&a<2.27&&(r>1.||d.y<0.)&&(a<1.89||a>1.98)){
+     frag=vec4(base*(.65+.24*sin(a*71.)+.12*cos(a*177.)),1.);return;
+   }
+ }
+ if(r>1.1)discard;
+ vec3 p=vec3(q,sqrt(max(0.,1.-r*r)));
+ vec4 n=texture(field,p*.56+id*.393);
+ vec3 u=texture(field,p*1.9+id*.174).rgb;
+ vec3 L=id>0.?sunDir:normalize(vec3(-.82,.48,.32));
+ if(id<0.){
+   if(r>.93+.4*(n.x-.5)+.18*(u.x-.5))discard;
+   p=normalize(p+.68*(n.xyz-.5)+.45*(u.xyz-.5));
+   base*=.32+n.w*.76;
+ }else{
+   if(r>1.)discard;
+   if(id==3.)base=mix(vec3(.047,.19,.6),vec3(.29,.43,.13),smoothstep(.46,.52,n.y));
+   if(id==6.||id==5.)base*=.88+.23*cos(26.*p.y+n.x*1.8)+.084*cos(78.*p.y+n.z*4.);
+ }
+ float d=max(0.,dot(p,L));
+ frag=vec4(base*((id>0.?.14:.055)+1.18*d)+vec3(1.,.72,.37)*pow(1.-p.z,3.)*d,1.);
+}</script>
+<script id="physics">
+'use strict';
+const Birth = (() => {
+const {PI,sqrt,exp,log,pow,sin,cos,min,max,abs,cbrt}=Math;
+const G=6.67430e-11, MS=1.3271244e20/G, AU=149597870700, Y=31557600, RS=6.957e8, LS=3.828e26,
+      K=1.380649e-23, MH=1.6735575e-27, mu=2.33, TAU=2*PI, GM=G*MS*Y**2/AU**3;
+const sound=T=>sqrt(K*T/(mu*MH)), ff=rho=>sqrt(3*PI/(32*G*rho))/Y;
+function cloud(T,n,mach){
+  const rho=mu*MH*n*1e6, c=sound(T), length=c*sqrt(PI/G/rho);
+  return {c,ff:ff(rho),length:length/AU,jeans:PI*length**3*rho/6/MS,sigma:sqrt(Math.log1p(mach**2/9))};
+}
+// Isothermal Lane–Emden. psi' = m / xi², m' = xi² exp(-psi).
+function equilibrium(N){
+  const h=6.451/N, rho=new Float64Array(N+1), m=rho.slice(); rho[0]=1;
+  let v=0,u=0;
+  for(let i=1;i<=N;i++){
+    const r=(i-1)*h, s=r+h/2, z=i*h;
+    const a=r?u/(r*r):0, b=r*r*exp(-v);
+    const c=(u+b*h/2)/(s*s), d=s*s*exp(-(v+a*h/2));
+    const e=(u+d*h/2)/(s*s), f=s*s*exp(-(v+c*h/2));
+    const g=z*z*exp(-(v+h*e));
+    v+=h*(a+2*c+2*e+(u+h*f)/(z*z))/6;
+    u+=h*(b+2*d+2*f+g)/6;
+    // Series at the regular origin removes the first-step singularity.
+    if(i===1){v=h*h/6-h**4/120+h**6/1890;u=h**3/3-h**5/30+h**7/315}
+    m[i]=u;rho[i]=exp(-v);
+  }
+  return {m,rho,h};
+}
+// Lagrangian spherical mass shells. Units c_s, l=c_s/(4πGρ_c)^1/2, l c_s²/G.
+// Shell i spans r[i-1]..r[i]. Update moving faces with an adaptive staggered kick and drift.
+function collapse(T=10,F=1.5,N=224,limit=.94){
+  const {m,rho,h}=equilibrium(N), cs=sound(T), mass=1.5;
+  const len=G*MS*mass/(cs*cs*m[N]*F), yr=len/cs/Y, rhoUnit=cs**2/(4*PI*G*len**2);
+  const r=m.map((_,i)=>i*h),v=new Float64Array(N+1),a=v.slice(),P=v.slice(),dm=v.slice(),d=v.slice();
+  for(let i=1;i<=N;i++){m[i]*=F;dm[i]=m[i]-m[i-1]}
+  const frames=[],events=[{t:0,m:0}],sink=h*0.125;
+  let t=0, used=0, steps=0, previous=0, save=0;
+  while(used<N && m[used]/m[N]<limit && t<36 && ++steps<90000){
+    let dt=h*.32;
+    for(let i=used+1;i<=N;i++){
+      const dr=r[i]-r[i-1], dv=v[i]-v[i-1];
+      if(!(dr>0)) throw Error('shell crossing');
+      d[i]=3*dm[i]/(dr*(r[i]**2+r[i]*r[i-1]+r[i-1]**2));
+      P[i]=d[i]*(1+1.5*min(0,dv)**2*(i===used+1 && used?0:1));
+      dt=min(dt,.32*dr/(1+2*abs(dv)));
+    }
+    for(let i=used+1;i<=N;i++){
+      const force=i===N?2*(F*rho[N]-P[i])/dm[i]:2*(P[i+1]-P[i])/(dm[i+1]+dm[i]);
+      a[i]=-m[i]/(r[i]*r[i])-r[i]**2*force;
+      dt=min(dt,.19*sqrt(r[i]/(1e-16+abs(a[i]))));
+    }
+    if((used===0 && r[1]<sink*2.2) || t>=save || used!==frames.at(-1)?.used){
+      frames.push({t:t*yr,used,rad:r.slice(),vel:v.slice(),den:d.slice()});save=t+.018;
+    }
+    for(let i=used+1;i<=N;i++){v[i]+=a[i]*(dt+previous)*.5;r[i]+=v[i]*dt}
+    t+=dt;previous=dt;
+    while(used<N && r[used+1]<=sink){
+      ++used;r[used]=v[used]=d[used]=0;
+      events.push({t:t*yr,m:mass*m[used]/m[N]});
+    }
+  }
+  if(used===0||steps>=90000) throw Error('no infall');
+  return {N,h,frames,events,steps,cs,mass,len:len/AU,yr,rhoUnit,ff:ff(rhoUnit*F),outer:6.451*len/AU,
+          lastFree:frames.findLast(f=>!f.used).t,t0:events[1].t,end:events.at(-1).t,profile:m.map(x=>mass*x/m[N]),sink:sink*len/AU};
+}
+function bracket(A,t){
+  let i=0,j=A.length-1;
+  while(j-i>1){const k=(i+j)>>1;if(A[k].t>t)j=k;else i=k}
+  return [A[i],A[j],max(0,min(1,(t-A[i].t)/(A[j].t-A[i].t)))];
+}
+function accreted(core,t){
+  if(t<=core.t0)return 0;
+  const [a,b,x]=bracket(core.events,t);return a.m+(b.m-a.m)*x;
+}
+// Passive equatorial parcel. Initial rotation is a fraction of the Keplerian rate at the outer edge.
+// Recover the starting radius from enclosed mass, using constant density within each initial shell.
+function circular(core,infall,rotation){
+  if(infall<=0)return {r0:0,j:0,rc:0};
+  let i=1;
+  while(i<core.N && core.profile[i]<infall)i++;
+  const f=(infall-core.profile[i-1])/(core.profile[i]-core.profile[i-1]);
+  const r0=(core.outer/core.N)*cbrt((i-1)**3+f*(i**3-(i-1)**3));
+  const omega=rotation*sqrt(G*MS*core.mass/(core.outer*AU)**3);
+  const j=omega*(r0*AU)**2;
+  return {r0,j,rc:j*j/(G*MS*infall*AU)};
+}
+function proto(core,t,eff=.70,R=3){
+  const w=.035*(core.end-core.t0),lo=max(core.t0,t-w),hi=min(t+w,core.end);
+  const infall=accreted(core,t),m=eff*infall,rate=eff*(accreted(core,hi)-accreted(core,lo))/max(1,hi-lo);
+  const L=G*(MS*m)*(MS*rate/Y)/(R*RS*LS),vesc=sqrt(2*G*m*MS/(R*RS))/1000;
+  return {m,rate,L,vesc,infall};
+}
+
+// Conservative finite volumes, x=√(r/au), y=4π x³ Σ. ν=k r.
+// F=−3k/4 ∂y/∂x + (Λ/√GM) y. Exponentially fitted flux, implicit tridiagonal diffusion.
+// Inner face: zero stress. Outer face: closed. Solar reference star.
+const gaps=[13.2,32.3,64.2];
+function disk(qJ=.24,alpha=.001,N=2048,steps=240,last=400000,Rc=48){
+  const B=24,dx=B/N,k=alpha*sound(180)**2*Y**2/AU**2/sqrt(GM), D=.75*k,
+        q=qJ*.00095459, tnu=Rc/(3*k);
+  const x=new Float64Array(N).map((_,i)=>(i+.5)*dx);
+  const y=x.map(z=>.05*(2*z/Rc)*exp(-z*z/Rc)), left=y.slice(),right=y.slice(),
+        lo=y.slice(),diag=y.slice(),up=y.slice(),tmp=y.slice();
+  const total=y=>y.reduce((s,a)=>s+a*dx,0);
+  const norm=.05/total(y);
+  for(let i=0;i<N;i++){
+    y[i]*=norm;
+    const r=(i+1)**2*dx**2;
+    let ux=0;
+    for(const p of gaps){
+      const H=sound(180/sqrt(p))*Y/AU*sqrt(p**3/GM);
+      const delta=max(abs(r-p),H,p*cbrt(q/3));
+      // Integrate the discontinuous sign over the interval between cell centres.
+      const side=max(-1,min(1,2*((i+1)*dx-sqrt(p))/dx));
+      ux+=.23*q*q*sqrt(GM)/(2*r)*side*(min(r,p)/delta)**4;
+    }
+    const Pe=ux*dx/D;
+    const conductance=Math.abs(Pe)<1e-6 ? D/dx*(1-Pe/2+Pe*Pe/12) : ux/Math.expm1(Pe);
+    left[i]=i===N-1?0:conductance+ux;
+    right[i]=i===N-1?0:-conductance;
+  }
+  const frames=[{t:0,y:y.slice(),m:total(y),ac:0}];
+  let time=0,ac=0;
+  for(let j=1;j<=steps;j++){
+    const t=last*(j/steps)**2, dt=t-time, f=dt/dx;
+    for(let i=0;i<N;i++){
+      lo[i]=i?-f*left[i-1]:0;
+      diag[i]=1+f*(left[i]-(i?right[i-1]:-2*D/dx));
+      up[i]=f*right[i];
+      const w=1/(diag[i]-(i?lo[i]*tmp[i-1]:0));
+      tmp[i]=up[i]*w;
+      y[i]=(y[i]-(i?lo[i]*y[i-1]:0))*w;
+    }
+    for(let i=N-2;i>=0;i--)y[i]-=tmp[i]*y[i+1];
+    ac+=f*2*D*y[0];
+    frames.push({t,y:y.slice(),m:total(y),ac});
+    time=t;
+  }
+  return {N,dx,x,k,tnu,Rc,frames,last};
+}
+// Face-on planck brightness up to a constant factor. Optical depth uses total gas+dust mass.
+function brightness(sigma,r,inc=46.72){
+  const depth=sigma*MS/AU**2*.002/cos(inc*PI/180);
+  return -Math.expm1(-depth)/Math.expm1((6.62607015e-34*287.2e9/K)*sqrt(r)/180);
+}
+// Combined ALMA bands 6+7. Elliptical Gaussian in sky coordinates, then deproject to the disk.
+function beamKernel(n=12){
+  const s=140/1000/sqrt(8*log(2)),angle=(9-138.02)*PI/180,c=cos(46.72*PI/180);
+  let norm=0;const kernel=[];
+  for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){
+    const u=4*i/n,v=4*j/n,w=exp(-.5*(u*u+v*v));
+    if(w<.0001)continue;
+    const a=s*33.5*u,b=s*21.1*v;
+    kernel.push([a*cos(angle)-b*sin(angle),(a*sin(angle)+b*cos(angle))/c,w]);
+    norm+=w;
+  }
+  for(const p of kernel)p[2]/=norm;
+  return kernel;
+}
+function beamCut(I,r,kernel){
+  let sum=0;
+  for(let j=0;j<kernel.length;j++){
+    const k=kernel[j],x=r+k[0];sum+=k[2]*I(sqrt(x*x+k[1]*k[1]));
+  }
+  return sum;
+}
+function density(d,frame,r){
+  const u=sqrt(max(1e-6,r))/d.dx-.5,i=min(d.N-2,max(0,Math.floor(u))),f=max(0,u-i);
+  return (frame.y[i]*(1-f)+frame.y[i+1]*f)/(4*PI*r**1.5);
+}
+// Isolated collapsing cloud of equal-density solids, physical contact radii, no enlarged cross sections.
+// Length=initial cloud radius, time=√(R³/GM), mass=total. Kick-drift-kick + inelastic sticking.
+function rubble(spin=.48, N=128, seed=8127, duration=3.5){
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const R=250000, mass=4*PI/3*2000*20000**3, unit=sqrt(R**3/(G*mass));
+  const b=[],frames=[];
+  const rad=m=>.08*cbrt(m);
+  while(b.length<N){
+    const x=2*random()-1,y=2*random()-1,z=2*random()-1;
+    if(x*x+y*y+z*z>1||b.some(a=>(a.x-x)**2+(a.y-y)**2+(a.z-z)**2<(2*rad(1/N))**2))continue;
+    b.push({id:b.length,x,y,z,u:spin*z+.13*(random()-.5),v:.13*(random()-.5),w:-spin*x+.13*(random()-.5),m:1/N,r:rad(1/N),lx:0,ly:0,lz:0});
+  }
+  for(const k of ['x','y','z','u','v','w']){
+    const avg=b.reduce((s,p)=>s+p[k],0)/N;for(const p of b)p[k]-=avg;
+  }
+  function kick(dt){
+    for(let i=1;i<b.length;i++)for(let j=0;j<i;j++){
+      const p=b[i],s=b[j],x=s.x-p.x,y=s.y-p.y,z=s.z-p.z,r2=x*x+y*y+z*z,
+            f=dt/(r2*sqrt(r2)),a=f*s.m,c=f*p.m;
+      p.u+=a*x;p.v+=a*y;p.w+=a*z;s.u-=c*x;s.v-=c*y;s.w-=c*z;
+    }
+  }
+  function contacts(){
+    let changed;
+    do{
+      changed=false;
+      outer:for(let i=1;i<b.length;i++)for(let j=0;j<i;j++){
+        const p=b[i],s=b[j],x=s.x-p.x,y=s.y-p.y,z=s.z-p.z;
+        if(x*x+y*y+z*z>(p.r+s.r)**2)continue;
+        const m=p.m+s.m,f=p.m*s.m/m;
+        s.lx+=p.lx+f*(y*(s.w-p.w)-z*(s.v-p.v));
+        s.ly+=p.ly+f*(z*(s.u-p.u)-x*(s.w-p.w));
+        s.lz+=p.lz+f*(x*(s.v-p.v)-y*(s.u-p.u));
+        if(p.m>s.m)s.id=p.id;
+        for(const k of ['x','y','z','u','v','w'])s[k]=(s[k]*s.m+p[k]*p.m)/m;
+        s.m=m;s.r=rad(m);b.splice(i,1);changed=true;break outer;
+      }
+    }while(changed);
+  }
+  let t=0,next=0;
+  while(true){
+    if(t>=next || t>=duration){
+      frames.push({t:t*unit/3600,b:b.map(p=>({...p})),big:max(...b.map(p=>p.m))});
+      next+=duration/500;
+    }
+    if(t>=duration)break;
+    let dt=min(.0025,duration-t);
+    for(const p of b)dt=min(dt,.18*p.r/(.001+Math.hypot(p.u,p.v,p.w)));
+    kick(.5*dt);
+    for(const p of b){p.x+=dt*p.u;p.y+=dt*p.v;p.z+=dt*p.w}
+    contacts();kick(.5*dt);t+=dt;
+  }
+  return {frames,unit,R,mass,end:frames.at(-1).t};
+}
+// JPL Table 1, T in Julian centuries from J2000. Earth means the Earth–Moon barycentre.
+const elements=[
+[.38709927,.20563593,7.00497902,252.25032350,77.45779628,48.33076593,.00000037,.00001906,-.00594749,149472.67411175,.16047689,-.12534081],
+[.72333566,.00677672,3.39467605,181.97909950,131.60246718,76.67984255,.00000390,-.00004107,-.00078890,58517.81538729,.00268329,-.27769418],
+[1.00000261,.01671123,-.00001531,100.46457166,102.93768193,0,.00000562,-.00004392,-.01294668,35999.37244981,.32327364,0],
+[1.52371034,.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891,.00001847,.00007882,-.00813131,19140.30268499,.44441088,-.29257343],
+[5.20288700,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-.00011607,-.00013253,-.00183714,3034.74612775,.21252668,.20469106],
+[9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-.00125060,-.00050991,.00193609,1222.49362201,-.41897216,-.28867794],
+[19.18916464,.04725744,.77263783,313.23810451,170.95427630,74.01692503,-.00196176,-.00004397,-.00242939,428.48202785,.40805281,.04240589],
+[30.06992276,.00859048,1.77004347,-55.12002969,44.96476227,131.78422574,.00026291,.00005105,.00035372,218.45945325,-.32241464,-.00508664]];
+function planet(i,year,angle){
+  const row=elements[i],[a,e,I,L,P,O]=row.slice(0,6).map((v,k)=>(v+row[k+6]*(year-2000)/100)*(k<2?1:PI/180)),
+    M=(L-P)%TAU,A=P-O;
+  let E=M;
+  for(let j=0;j<7;j++)E-=(E-e*sin(E)-M)/(1-e*cos(E));
+  E=angle??E;
+  const u=a*(cos(E)-e),v=a*sqrt(1-e*e)*sin(E),X=cos(A)*u-sin(A)*v,Y=sin(A)*u+cos(A)*v;
+  return {x:cos(O)*X-sin(O)*Y*cos(I),y:sin(I)*Y,z:-(sin(O)*X+cos(O)*Y*cos(I)),a,e,M,E,r:Math.hypot(u,v)};
+}
+return {cloud,circular,beamCut,beamKernel,brightness,equilibrium,collapse,proto,accreted,bracket,disk,density,rubble,elements,planet,gaps,G,MS,AU,Y,GM,RS,LS,mu,MH,sound,ff};
+})();
+</script><script>
+window.addEventListener('error',e=>{const n=document.getElementById('oops');n.hidden=false;n.textContent=e.message;});
+'use strict';
+const $=id=>document.getElementById(id);
+const B=Birth, TAU=2*Math.PI, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), mix=(a,b,f)=>a+(b-a)*f;
+const canvas=$('view'), ctx=$('labels').getContext('2d');
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
+if(!gl)throw Error('此设备无法启动 WebGL 2。请在开启硬件加速的浏览器中打开。');
+function program(vs,fs){
+ const p=gl.createProgram();
+ for(const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+   const s=gl.createShader(type);gl.shaderSource(s,code.trim());gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+   gl.attachShader(p,s);gl.deleteShader(s);
+ }
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ const u={p};
+ for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+   const name=gl.getActiveUniform(p,i).name;u[name]=gl.getUniformLocation(p,name);
+ }
+ return u;
+}
+const vert='#version 300 es\nout vec2 uv;void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}';
+const space=program(vert,$('space').textContent),post=program(vert,$('post').textContent);
+const rocks=program($('rockVert').textContent,$('rockFrag').textContent);
+function makeNoise(){
+ // Periodic, multi-octave random field. Independent channels, zero-mean, RMS normalised.
+ const L=128, count=L**3,bytes=new Uint8Array(count*4);
+ let seed=911;
+ const next=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};
+ for(let c=0;c<4;c++){
+   let prev=new Float32Array(1);
+   for(let n=4;n<=L;n*=2){
+     const p=n>>1,m=p-1,zp=p*p,cur=new Float32Array(n**3);
+     let k=0;
+     for(let z=0;z<n;z++)for(let y=0;y<n;y++){
+       const a=(z>>1)*zp,b=(((z+1)>>1)&m)*zp,d=(y>>1)*p,e=(((y+1)>>1)&m)*p;
+       for(let x=0;x<n;x++,k++){
+         const l=x>>1,r=((x+1)>>1)&m;
+         const base=n===4?0:(prev[a+d+l]+prev[a+d+r]+prev[a+e+l]+prev[a+e+r]+prev[b+d+l]+prev[b+d+r]+prev[b+e+l]+prev[b+e+r])*.125;
+         cur[k]=base+(next()+next()+next()-1.5)*Math.pow(4/n,.44);
+       }
+     }
+     prev=cur;
+   }
+   let s=0,s2=0;
+   for(const x of prev){s+=x;s2+=x*x}
+   const mean=s/count,sd=Math.sqrt(s2/count-mean*mean);
+   for(let j=0;j<count;j++)bytes[4*j+c]=Math.round(clamp(.5+(prev[j]-mean)/(6.8*sd))*255);
+ }
+ return bytes;
+}
+function texture(unit,target=gl.TEXTURE_2D,filter=gl.NEAREST){
+ const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(target,tex);
+ gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,filter);
+ if(target===gl.TEXTURE_2D)for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(target,a,gl.CLAMP_TO_EDGE);
+ return tex;
+}
+const noiseTexture=texture(0,gl.TEXTURE_3D,gl.LINEAR);
+gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,128,128,128,0,gl.RGBA,gl.UNSIGNED_BYTE,makeNoise());
+const profile=texture(1),data=new Float32Array(4096);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,1,0,gl.RGBA,gl.FLOAT,data);
+const hdr=!!gl.getExtension('EXT_color_buffer_float');
+const sceneTex=texture(2,gl.TEXTURE_2D,gl.LINEAR),fbo=gl.createFramebuffer();
+const buffer=gl.createBuffer(),vao=gl.createVertexArray();
+gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+for(let j=0;j<2;j++){gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,4,gl.FLOAT,false,32,j*16);gl.vertexAttribDivisor(j,1)}
+gl.bindVertexArray(null);
+let W,H,ox,oy,scale,view,ratio=1,cam,frame=0,dpr,dirty=true;
+function size(){
+ W=innerWidth;H=innerHeight;
+ dpr=Math.min(2,devicePixelRatio);
+ const fine=eco?.74:1,limit=eco?620000:1880000;
+ ratio=Math.min(fine*dpr,Math.sqrt(limit/(W*H)));
+ const w=Math.ceil(W*ratio),h=Math.ceil(H*ratio);
+ canvas.width=w;canvas.height=h;
+ ctx.canvas.width=W*dpr;ctx.canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,sceneTex);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texImage2D(gl.TEXTURE_2D,0,hdr?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,hdr?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,sceneTex,0);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('无法建立渲染缓冲区');
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
+ dirty=true;frame=0;
+}
+// Deterministic camera: scrubbing in reverse retraces the same path.
+// Each pose is [yaw, elevation, roll]. Match the two equatorial planes during the push into the disk.
+function ease(v){v=clamp(v);return v*v*(3-2*v)}
+function lookAt(t){
+ const keys=[
+   [0,0,.09,.01], [18,.27,.14,.03], [32,.42,.25,-.16], [47,.69,.24,.06],
+   [62,.35,.19,.46], [72,.26,.22,.43], [88,.18,.78,-.18], [103,.38,.9,-.29],
+   [119,.55,.53,-.09], [136,.95,.46,.09], [147,.10,.83,.06], [180,.03,.92,.08]
+ ];
+ const i=keys.findIndex(k=>k[0]>=t);
+ if(i<=0)return keys[i===0?0:keys.length-1].slice(1);
+ const a=keys[i-1],b=keys[i],w=ease((t-a[0])/(b[0]-a[0]));
+ return [1,2,3].map(k=>mix(a[k],b[k],w));
+}
+function camera(index,u){
+ const {sin,cos}=Math;
+ const pose=reduced?[chapters[index][8],chapters[index][9],chapters[index][10]]:lookAt(elapsed);
+ const Y=pose[0]+yaw, P=clamp(pose[1]+pitch,-1.56,1.56), R=pose[2];
+ const x=[cos(Y),0,-sin(Y)],y=[-sin(P)*sin(Y),cos(P),-sin(P)*cos(Y)],z=[sin(Y)*cos(P),sin(P),cos(Y)*cos(P)];
+ cam=[...x.map((v,j)=>v*cos(R)+y[j]*sin(R)),...y.map((v,j)=>y[j]*cos(R)-x[j]*sin(R)),...z];
+ const labOpen=!$('lab').hidden&&!$('ui').hidden&&!small.matches;
+ ox=W*.5-(labOpen?Math.min(114,W*.102):0);oy=H*(W<720?.432:.454);
+ const avail=Math.min(H*.72,(W-(labOpen?270:0))*.88);
+ const closeUp=index===4&&!reduced?1.92*ease((u-.12)/.4):0;
+ const into=ease((elapsed-bounds[index]+2.5)/7),out=ease((elapsed-bounds[index+1]+5)/7.5);
+ // Zoom in on the dense core, then the accretion disk. Pull back for the planetary system.
+ const entrance=[1,.64,.51,.44,.51,2.6][index],exit=[1.97,2.46,2.78,2.35,.24,1][index];
+ const travel=reduced?1:mix(entrance,1,into)*mix(1,exit,out);
+ view=[1.48,1.08,1.2,1.14,1.1+closeUp,1.1][index]*travel*zoom*avail/H;
+ scale=view*H/2;
+ // Move from the central star to a patch in the disk, keeping the star out of the clump.
+ if(index===3&&!reduced){
+   const displacement=scale*.55*out;
+   ox-=displacement*cam[0];oy+=displacement*cam[3];
+ }
+}
+function pos(x,y,z){
+ return [ox+scale*(x*cam[0]+y*cam[1]+z*cam[2]),oy-scale*(x*cam[3]+y*cam[4]+z*cam[5]),x*cam[6]+y*cam[7]+z*cam[8]];
+}
+function render({A=[0,0,0,0],B=[0,0,0,0],items=[]},scene,progress,alpha,overlap){
+ const mode=modes[scene];
+ const w=canvas.width,h=canvas.height;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.useProgram(space.p);
+ gl.uniform1i(space.field,0);gl.uniform1i(space.profile,1);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,profile);
+ if(scene===1||scene===3)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,1024,1,gl.RGBA,gl.FLOAT,data);
+ gl.uniform2f(space.res,w,h);gl.uniform2f(space.origin,ox*w/W,(H-oy)*h/H);
+ gl.uniformMatrix3fv(space.cam,false,cam);
+ gl.uniform1i(space.scene,scene);gl.uniform1i(space.mode,mode);gl.uniform1f(space.zoom,view);
+ gl.uniform4fv(space.A,A);gl.uniform4fv(space.B,B);gl.uniform1f(space.t,progress);
+ const steps=eco?56:(!playing&&!dragging&&!scrubbing?154:[96,104,122,72,0,0][scene]);
+ gl.uniform1i(space.steps,overlap && (playing||scrubbing)?Math.max(40,Math.round(steps*.72)):steps);gl.uniform1f(space.tick,0);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(items.length){
+   gl.useProgram(rocks.p);gl.bindVertexArray(vao);
+   gl.uniform3f(rocks.sun,2*ox/W-1,1-2*oy/H,scale*h/H);gl.uniform1i(rocks.field,0);gl.uniform2f(rocks.res,w,h);
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(items.sort((a,b)=>a[7]-b[7]).flat()),gl.DYNAMIC_DRAW);
+   gl.drawArraysInstanced(gl.TRIANGLES,0,6,items.length);gl.bindVertexArray(null);
+ }
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,sceneTex);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.useProgram(post.p);gl.uniform1i(post.image,2);gl.uniform1f(post.exposure,[1.04,1.28,1.22,1.,1.26,1.1][scene]);
+ gl.uniform1f(post.opacity,alpha);
+ if(alpha<1){
+   gl.enable(gl.BLEND);
+   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ }
+ gl.uniform2f(post.size,w,h);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.disable(gl.BLEND);
+}
+// Durations are screen seconds. Only the two stages of the same collapse share a physical clock.
+const chapters=[
+ ['cloud','分子云','Molecular cloud','冷云中的涟漪','一片低温气体里，有些地方比周围更密。引力把更多气体拉向那里，气体的压强又试图把它推开。','尘埃与星光','相对柱密度',24,0,.09,.01],
+ ['collapse','云核坍缩','Gravitational collapse','引力占了上风','这颗云核的质量是太阳的 1.5 倍。气体一层层向内落，中心的密度上升得最快。','冷云消光','内落速度',26,.06,.30,-.23],
+ ['protostar','原恒星','Protostar','尘幕里的第一束光','气体落向原恒星，释放的引力势能变成光和热。光线穿过外流清出的两片空腔，照出沙漏般的轮廓。','散射光','圆化轨道',30,.12,.18,.46],
+ ['disk','原行星盘','Protoplanetary disk','谁在盘中刻下环隙？','气体环绕年轻恒星运行。盘内的黏性让物质重新分布，一部分向内落，另一部分向外扩散。','盘面结构','毫米波模型',32,.14,.77,-.26],
+ ['solids','星子聚合','Planetesimals','岩块开始聚集','镜头进入盘内的一小片区域。128 个岩块相互吸引。它们一旦接触，就在这个简化模型里黏合。','岩块','运动轨迹',26,.35,.43,-.09],
+ ['solar','太阳系','Solar system','行星沿各自的轨道前行','视野拉回整个太阳系。这里用现代观测拟合的轨道根数，计算八颗行星在各个时刻的位置。','八颗行星','内太阳系',42,.04,.89,.09]
+];
+const bounds=[0];
+for(const c of chapters)bounds.push(bounds.at(-1)+c[7]);
+const total=bounds.at(-1);
+let elapsed=0,scrubbing=false;
+const indexAt=s=>s>=total?chapters.length-1:Math.max(0,bounds.findIndex(b=>b>s)-1);
+const fraction=(s,i)=>clamp((s-bounds[i])/chapters[i][7]);
+const halfBlend=2.5;
+function mixAt(seconds){
+ const i=indexAt(seconds);
+ for(let j=1;j<chapters.length;j++){
+   const d=seconds-bounds[j];
+   if(Math.abs(d)<halfBlend)return {from:j-1,to:j,weight:ease((d+halfBlend)/(2*halfBlend))};
+ }
+ return {from:i,to:i,weight:0};
+}
+const bridges=[
+ ['走近一颗致密云核','星云里有一团特别密集的气体。这里的引力足以克服气体压强，坍缩开始了。'],
+ ['原恒星开始吸积','最内层气体首先落向中心。外层还在收缩，中心的原恒星已开始从周围吸积物质。'],
+ ['气体为何会形成盘？','带着角动量落下的气体，失去能量后仍能绕着恒星运动。镜头转向赤道面，看看物质如何分布。'],
+ ['深入盘中的一小片区域','从数十个天文单位缩小到数百公里。接下来用几十小时的局部实验，观察固体如何相互吸引。'],
+ ['从星子到今天的太阳系','星子还要经历漫长的碰撞和吸积，才可能长成行星。这里略过这段演化，转向今天观测到的太阳系。']
+];
+function narration(){
+ const p=params;
+ const extra=[
+   jeans?.ratio<1?'这片扰动的波长超过了金斯长度。压强来不及抹平起伏，密度差逐渐放大。':'这里的扰动波长较短，压强让密度起伏来回振荡。接下来跟随云里另一处足够致密的区域。',
+   '把同一团气体分成 224 层来跟踪。越靠近中心，气体越密集，内外层的下落速度也逐渐拉开。',
+   p.rotation?'赤道上的暗带挡住了部分星光。晚落下的气体来自更远处，携带更多角动量，可以在更大的半径绕行。':'初始自转已经调到零。在这个角动量估算中，气体可以径直落向中心。暗带仍是包层的形态示意。',
+   p.q?'在金牛座 HL 三条暗环的位置放入假想行星。行星引力将附近气体推开，黏性又试图填平环隙。':'行星质量已调到零。盘内还存在黏性输运，但没有行星力矩来持续清空环隙。',
+   '每次碰撞都重新分配质量和动量。自转越快，越多岩块有机会从中心旁边掠过，继续绕行。',
+   mode?'水星离太阳最近。水星绕行数圈的时间里，火星可能还没有走完一圈。':'越靠近太阳，行星绕行一周通常越快。打开物理实验，切到内太阳系，比较水星和火星的运动。'
+ ];
+ const third=[
+   null,null,null,
+   '暗环也可能来自温度和尘埃性质的变化。在毫米波模型里，可以对照观测，检查这组假想行星能解释多少。',
+   null,'从冷云到行星系统，引力让物质聚集，角动量让一部分物质留在轨道上。同一片云，由此有了中心和环绕它的世界。'
+ ];
+ const i=bounds.findIndex((x,j)=>j>0&&j<6&&Math.abs(elapsed-x)<3.65);
+ if(i>0){
+    let [title,text]=bridges[i-1];
+    if(i===3&&!p.rotation)text='这次云核的初始自转为零。接下来单独设定一个已经形成的气体盘，观察盘内物质的运动。';
+    return [chapters[i-1][1]+'   →   '+chapters[i][1],title,text];
+ }
+ const c=chapters[scene];
+ return [c[2],c[3],progress>.69&&third[scene]?third[scene]:progress>(scene===3?.32:.46)?extra[scene]:c[4]];
+}
+function updateStory(){
+ const [tag,title,copy]=narration();
+ if($('story').textContent===copy)return;
+ const el=$('headline').textContent===title?$('story'):document.querySelector('section');
+ $('chapter').textContent=tag;$('headline').textContent=title;$('story').textContent=copy;
+ el.getAnimations().forEach(a=>a.cancel());
+ if(!scrubbing&&!reduced&&playing)el.animate([{opacity:.15,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'});
+}
+const defaults={T:10,mach:6,wave:.32,factor:1.5,eff:.70,radius:3,rotation:.1,q:.31,alpha:1,spin:.63,seed:8127};
+const params={...defaults};
+const modes=chapters.map(()=>0),beam=B.beamKernel(12);
+const small=matchMedia('(max-width:720px), (max-height:610px)');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let playing=!reduced,eco=false,loop=false,dragging=false,mode=0,scene=0,progress=0,speed=1,
+    pitch=0,yaw=0,zoom=1,particles,core,disc,gas,jeans,chart={},time=0,
+    lastStats=0,fpsTime=0,fpsCount=0;
+const planets=['水星','金星','地球','火星','木星','土星','天王星','海王星'];
+const rgb=[[.53,.46,.40],[.91,.57,.24],[.15,.48,1.],[.94,.27,.1],[.96,.65,.41],[1.,.78,.45],[.26,.74,.84],[.09,.25,.83]];
+const panels=[
+ [['T','云温度',6,30,1,'K'],['wave','扰动波长',.08,.6,.01,'pc'],['mach','湍流马赫数',1,12,.5,'']],
+ [['factor','初始密度倍数',1.15,2.2,.05,'×'],['T','云核温度',6,30,1,'K']],
+ [['eff','进入恒星的比例',.3,.95,.05,''],['radius','原恒星半径',1.5,6,.25,'R☉'],['rotation','初始自转',0,.24,.01,'ωₖ']],
+ [['q','每颗行星的质量',0,.6,.01,'M♃'],['alpha','黏性参数 α',.3,5,.1,'×10⁻³']],
+ [['spin','初始角速度',0,1.2,.01,'ω₀'],['seed','初始分布',8125,8134,1,'']],
+ []
+];
+const names=[['金斯长度','金斯质量','自由落体时间','扰动状态'],['云核半径','中心数密度','最大内落速度','初始中心自由落体时间'],['恒星质量','吸积率','吸积光度','表面逃逸速度','赤道圆化半径'],['剩余盘质量','中心已吸积','D2 面密度比','质量守恒相对误差'],['剩余天体','最大天体半径','最大质量占比','碰撞合并'],['地球日距','木星日距','海王星日距','轨道来源']];
+const F=(x,n=2)=>x.toFixed(n),years=x=>x>=10000?F(x/10000,2)+' 万年':Math.round(x).toLocaleString('zh-CN')+' 年';
+const sci=(x,n=2)=>{if(!x)return '0';const k=Math.floor(Math.log10(Math.abs(x)));return F(x/10**k,n)+'×10'+String(k).split('').map(z=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(z)]).join('')};
+const line=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1)));
+const disp=(T,L)=>{
+ const g=B.cloud(T,1e4,params.mach),ratio=g.length/(206264.806*L);
+ const a=1-ratio*ratio,w=Math.sqrt(Math.abs(a)*4*Math.PI*B.G*B.mu*B.MH*1e10)*B.Y;
+ const end=1.7*g.ff;
+ return {...g,ratio,end,amp:u=>.041*(a>0?Math.cosh(w*end*u):Math.cos(w*end*u))};
+};
+// Cache results by physical inputs. Drawing, rewinding and changing the camera do not re-run solvers.
+function prepare(i){
+ const p=params;
+ const key=[p.T,p.wave,p.mach].join(':');
+ if(i===0&&jeans?.key!==key)jeans={...disp(p.T,p.wave),key};
+ if((i===1||i===2)&&core?.key!==p.T+':'+p.factor){
+   core=B.collapse(p.T,p.factor);core.key=p.T+':'+p.factor;
+ }
+ if(i===3){
+   if(disc?.key!==p.q+':'+p.alpha){disc=B.disk(p.q,p.alpha*.001);disc.key=p.q+':'+p.alpha}
+   if(gas?.key!==p.alpha){gas=B.disk(0,p.alpha*.001);gas.key=p.alpha}
+ }
+ if(i===4&&particles?.key!==p.spin+':'+p.seed){
+   particles=B.rubble(p.spin,128,p.seed);particles.key=p.spin+':'+p.seed;
+ }
+}
+function compute(){
+ prepare(scene);
+ const {from,to}=mixAt(elapsed);
+ if(from!==to)prepare(scene===from?to:from);
+ dirty=true;lastStats=-1000;
+}
+function fill(x){x.style.setProperty('--p',100*(x.value-x.min)/(x.max-x.min)+'%')}
+function configure(){
+ const ch=chapters[scene];
+ $('labNo').textContent=ch[1];
+ $('stats').innerHTML=names[scene].map((s,i)=>'<div class="readout"><span>'+s+'</span><b id="value'+i+'"></b></div>').join('');
+ $('settings').replaceChildren();
+ for(const [k,title,min,max,step,unit] of panels[scene]){
+    const label=document.createElement('label');
+    label.innerHTML='<div class="row"><span>'+title+'</span><output></output></div><input type="range" id="set-'+k+'" aria-label="'+title+'" min="'+min+'" max="'+max+'" step="'+step+'">';
+    const input=label.lastElementChild;
+    input.value=params[k];
+    function sync(){
+      const txt=k==='eff'?Math.round(input.value*100)+'%':(k==='seed'?input.value-8124:input.value)+' '+unit;
+      label.querySelector('output').textContent=txt;fill(input);
+    }
+    sync();
+    input.oninput=()=>{params[k]=+input.value;sync();compute();
+      if(k==='rotation'&&!mode){mode=modes[scene]=1;$('mode0').setAttribute('aria-pressed','false');$('mode1').setAttribute('aria-pressed','true')}
+    };
+    $('settings').appendChild(label);
+ }
+ for(const i of [0,1]){
+   const b=$('mode'+i);b.textContent=ch[5+i];
+   b.setAttribute('aria-pressed',mode===i);
+   b.onclick=()=>{modes[scene]=mode=i;dirty=true;lastStats=-1000;configure()};
+ }
+ document.querySelectorAll('nav button').forEach((b,i)=>{if(scene===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ document.querySelectorAll('#rail i').forEach((b,i)=>b.classList.toggle('past',scene>i));
+}
+function setPlaying(v){
+ playing=v;dirty=true;lastStats=-1000;
+ $('playIcon').setAttribute('d',v?'M7 5H10V19H7ZM14 5H17V19H14Z':'M6 4L20 12L6 20Z');
+ $('play').setAttribute('aria-label',v?'暂停':'播放');
+}
+function initial(){
+ yaw=pitch=0;zoom=1;dirty=true;lastStats=-1000;
+}
+const clock=seconds=>[Math.floor(seconds/60),Math.floor(seconds%60)].map(v=>String(v).padStart(2,'0')).join(':');
+function updateTrack(){
+ const f=elapsed/total;
+ $('time').textContent=clock(elapsed);
+ $('scrub').value=Math.round(f*$('scrub').max);
+ $('rail').style.setProperty('--pos',100*f+'%');
+ $('scrub').setAttribute('aria-valuetext',chapters[scene][1]+'，'+clock(elapsed)+' / '+clock(total));
+}
+// The only playhead is elapsed. Progress in each solver is derived, including when seeking backwards.
+function seek(seconds,write=true,force=false){
+ elapsed=clamp(seconds,0,total);
+ const i=indexAt(elapsed);
+ const changed=scene!==i || force;
+ scene=i;progress=fraction(elapsed,i);mode=modes[i];
+ if(changed){
+   configure();compute();
+   if(write&&location.hash!=='#'+chapters[i][0])history.replaceState(null,'','#'+chapters[i][0]);
+ }
+ updateTrack();if(!playing)dirty=true;
+}
+function jump(i,write=true){
+ seek(bounds[i]+(i?4:0),write,true);lastStats=-1000;
+}
+function curveData(title,series,from,to,at,limits,marks=[]){
+ chart={title,series,from,to,at,limits,marks};
+}
+function graph(){
+ const {title,series,from,to,at,limits,marks}=chart,c=$('graph');
+ $('graphTitle').textContent=title;$('axis0').textContent=from;$('axis1').textContent=to;
+ const w=c.clientWidth,h=c.clientHeight;if(!w)return;
+ if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ const lo=limits?.[0]??Math.min(0,...series),hi=limits?.[1]??Math.max(.00001,...series);
+ const X=f=>4+f*(w-8),Y=x=>h-6-(h-12)*clamp((x-lo)/(hi-lo));
+ g.lineWidth=1;g.strokeStyle='#ffffff22';
+ for(let j=0;j<4;j++){const y=6+(h-12)*j/3;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+ for(const j of marks){
+   g.strokeStyle='#a2ddff9c';g.setLineDash([3,3]);g.beginPath();g.moveTo(X(j),2);g.lineTo(X(j),h-2);g.stroke();g.setLineDash([]);
+ }
+ const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#f4b47741');grad.addColorStop(1,'#ffcd8f00');
+ g.beginPath();series.forEach((v,i)=>g.lineTo(X(i/(series.length-1)),Y(v)));
+ g.lineWidth=1.6;g.strokeStyle='#ffcd91';g.stroke();g.lineTo(w-4,h);g.lineTo(4,h);g.fillStyle=grad;g.fill();
+ if(at!=null){
+   const x=X(at),y=Y(series[Math.round(at*(series.length-1))]);
+   g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.strokeStyle='#ffddb570';g.lineWidth=1;g.stroke();
+   g.beginPath();g.arc(x,y,3.1,0,TAU);g.fillStyle='#fff1d4';g.fill();
+ }
+}
+function meter(label,unit){
+ let value=10**Math.floor(Math.log10(92/unit)),px=value*unit;
+ if(px<18){value*=5;px*=5}else if(px<42){value*=2;px*=2}
+ $('scaleText').textContent=Number(value.toPrecision(4)).toLocaleString('en-US',{maximumFractionDigits:6})+' '+label;
+ $('ruler').style.width=px+'px';
+}
+function readings(values,stamp){
+ values.forEach((v,i)=>$('value'+i).textContent=v);
+ $('physical').textContent=stamp;
+ if(!$('lab').hidden)graph();
+}
+function annotate(x,y,text,color='#f9ebcf',offset=10){
+ ctx.font='12px -apple-system, PingFang SC, sans-serif';ctx.textAlign='left';
+ ctx.shadowColor='#030510';ctx.shadowBlur=5;ctx.fillStyle=color;ctx.fillText(text,x+offset,y-6);ctx.shadowBlur=0;
+}
+function sprite(pt,r,id,col){
+ return [pt[0]*2/W-1,1-pt[1]*2/H,r*canvas.height/H,id,...col,pt[2]];
+}
+function path(list,color,lw=1){
+ ctx.beginPath();for(const p of list)ctx.lineTo(p[0],p[1]);ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();
+}
+function physicalTime(i,u){
+ switch(i){
+   case 0:return jeans.end*u;
+   case 1:return core.lastFree*u;
+   case 2:return core.t0+(core.end-core.t0)*u;
+   case 3:return disc.last*u;
+   case 4:return particles.end*u;
+   case 5:return 2000+50*u;
+ }
+}
+function paint(refresh,scene,progress,time){
+ const u=progress,p=params,mode=modes[scene];
+ if(scene===0){
+   const g=jeans;
+   if(refresh){
+     curveData('相对密度扰动 δ · '+F(g.amp(u)*100,1)+'%',line(181,g.amp),'0',years(g.end),u,[-.06,Math.max(.1,g.amp(1))]);
+     meter('pc',scale/.32);
+     readings([F(g.length/206264.806,3)+' pc',F(g.jeans)+' M☉',years(g.ff),g.ratio<1?'引力增长':'声波振荡'],'密度扰动已演化 '+years(time));
+   }
+   return {A:[g.amp(u),TAU*.32/p.wave,g.sigma,1.]};
+ }
+ if(scene===1){
+   const [a,b,h]=B.bracket(core.frames,time),N=core.N;
+   let j=1,vmax=0;
+   const rad=i=>mix(a.rad[i],b.rad[i],h);
+   for(let k=1;k<=N;k++)vmax=Math.max(vmax,-mix(a.vel[k],b.vel[k],h));
+   for(let i=0;i<1024;i++){
+      const r=6.451*i/1023;
+      while(j<N&&rad(j)<r)j++;
+      const f=clamp((r-rad(j-1))/Math.max(1e-8,rad(j)-rad(j-1)));
+      data[i*4]=r<=rad(N)?mix(a.den[j],b.den[j],h):0;
+      data[i*4+1]=-mix(mix(a.vel[j-1],b.vel[j-1],h),mix(a.vel[j],b.vel[j],h),f);
+      data[i*4+2]=(j-1+f)/N;
+   }
+   // Passive tracers attached to the same Lagrangian mass coordinates, not circular orbits.
+   if(mode){
+     for(let i=24;i<=N;i+=36){
+        const r=rad(i)/6.451;
+        path(line(181,z=>pos(r*Math.cos(z*TAU),0,r*Math.sin(z*TAU))),'#bce1ff58');
+     }
+   }
+   if(mode){
+     for(let i=1;i<=900;i++){
+       const j=1+Math.floor(((i*.618033989)%1)*(N-1));
+       const y=2*((i*.414213562)%1)-1,phi=i*2.123477,q=Math.sqrt(1-y*y);
+       const place=r=>pos(q*r*Math.cos(phi),y*r,q*r*Math.sin(phi));
+       const v=-mix(a.vel[j],b.vel[j],h);
+       const r=rad(j)/6.451,pt=place(r);
+       if(pt[2]<0)continue;
+       path([pt,place(Math.min(1,r+.038*v))],'rgba(223,238,255,.58)',1);
+       ctx.fillStyle='#ffe9ca';ctx.fillRect(pt[0]-.75,pt[1]-.75,1.5,1.5);
+     }
+   }
+   if(refresh){
+     const density=core.rhoUnit/(B.mu*B.MH*1e6);
+     curveData('数密度 · log₁₀(n / cm⁻³)',line(220,f=>Math.log10(Math.max(100,data[4*Math.round(1023*f)]*density))),'中心',F(core.outer,0)+' au',null,[2,9]);
+     meter('au',scale/core.outer);
+     readings([Math.round(rad(N)*core.len)+' au',sci(data[0]*density)+' cm⁻³',F(vmax*core.cs/1000)+' km/s',years(core.ff)],'云核开始收缩后 '+years(time));
+   }
+   return {};
+ }
+ if(scene===2){
+   const obj=B.proto(core,time,p.eff,p.radius);
+   const orbit=B.circular(core,obj.infall,p.rotation),ring=orbit.rc/1500;
+   if(mode&&orbit.rc>0){
+     const pts=line(180,f=>pos(ring*Math.cos(f*TAU),0,ring*Math.sin(f*TAU)));
+     ctx.setLineDash([4,4]);path(pts,'#ffe4bc',1.65);ctx.setLineDash([]);
+     const tip=pts.reduce((a,b)=>a[0]>b[0]?a:b);
+     const x=tip[0]+Math.min(50,W*.06),y=tip[1]-32;
+     path([tip,[x,y],[x+8,y]],'#f9e1b5');
+     annotate(x,y,F(orbit.rc,1)+' au','#ffe2ac',9);
+   }
+   if(refresh){
+     curveData('吸积光度 · L☉',line(150,f=>B.proto(core,core.t0+(core.end-core.t0)*f,p.eff,p.radius).L),'0',years(core.end-core.t0),u);
+     meter('au',scale/1500);
+     readings([F(obj.m,3)+' M☉',sci(obj.rate,1)+' M☉/年',F(obj.L,1)+' L☉',F(obj.vesc,0)+' km/s',F(orbit.rc,1)+' au'],'云核开始收缩后 '+years(time));
+   }
+   return {A:[Math.pow(.006+obj.L/75,.52),u,ring,u*13]};
+ }
+ if(scene===3){
+   const [a,b,h]=B.bracket(disc.frames,time),[c,d,l]=B.bracket(gas.frames,time);
+   const sig=r=>mix(B.density(disc,a,r),B.density(disc,b,r),h),reference=r=>mix(B.density(gas,c,r),B.density(gas,d,r),l);
+   const mass=mix(a.m,b.m,h),ac=mix(a.ac,b.ac,h);
+   for(let i=0;i<1024;i++){
+     const r=Math.max(.45,150*i/1023),s=sig(r),T=180/Math.sqrt(r);
+     // 1.0 mm model with κ=0.02 cm²/g of total disk mass. Normalised Planck source function.
+     data[4*i]=mode?s*B.MS/(B.AU**2)*.002:.78*Math.pow(r/40,-.65)*Math.exp((48-r)/61)*s/reference(r);
+     data[4*i+1]=1/Math.expm1(13.783426/T)/3.;
+   }
+   if(refresh){
+     const f=sig(32.3)/reference(32.3);
+     if(mode){
+       const I=line(2401,x=>B.brightness(sig(Math.max(.45,120*x)),Math.max(.45,120*x)));
+       const sample=r=>{const j=Math.floor(r*20);return mix(I[j],I[j+1],r*20-j)};
+       const intensity=r=>B.beamCut(sample,r,beam);
+       const ratio=(a,b)=>F(intensity(a)/intensity(b),2);
+       const labels=['D1 / B1 · 模型','D1 / B1 · 观测','D5 / B5 · 模型','D5 / B5 · 观测'];
+       labels.forEach((v,i)=>$('value'+i).previousElementSibling.textContent=v);
+       curveData('1 mm 长轴亮度 · 含望远镜分辨率',line(220,f=>intensity(5+95*f)),'5 au','100 au',null,null,B.gaps.map(r=>(r-5)/95));
+       meter('au',scale/100);
+       readings([ratio(13.2,20.4),'0.54',ratio(64.2,68.8),'0.85'],'盘演化 '+years(time));
+       return {};
+     }
+     curveData('面密度 / 无行星盘 · 蓝线为输入位置',line(256,h=>sig(1+99*h)/reference(1+99*h)),'1 au','100 au',null,[0,Math.max(1.6,...line(200,f=>sig(1+99*f)/reference(1+99*f)))],B.gaps.map(v=>(v-1)/99));
+     meter('au',scale/100);
+     readings([F(mass,4)+' M☉',F(ac*1000,2)+' ×10⁻³ M☉',F(f*100,2)+'%',sci(Math.abs((mass+ac)/.05-1),1)],'盘演化 '+years(time));
+   }
+   return {};
+ }
+ if(scene===4){
+   const [a,b,h]=B.bracket(particles.frames,time),f=h<1?a:b;
+   const items=[];
+   for(const x of f.b){
+      const y=b.b.find(v=>v.id===x.id)??x;
+      const pt=pos(mix(x.x,y.x,h),mix(x.y,y.y,h),mix(x.z,y.z,h));
+      items.push(sprite(pt,x.r*scale,-x.id-1,[.65,.48,.35]));
+      if(mode){
+        const tail=[];
+        for(let i=Math.max(0,Math.floor(u*500)-40);i<u*500;i+=2){
+          const last=particles.frames[i]?.b.find(v=>v.id===x.id);
+          if(last)tail.push(pos(last.x,last.y,last.z));
+        }
+        path([...tail,pt],'#9fcbfea6');
+      }
+   }
+   if(refresh){
+     curveData('最大天体的质量占比',particles.frames.map(s=>s.big),'0 h',F(particles.end,1)+' h',u,[0,1]);
+     meter('km',scale/250);
+     readings([f.b.length+' 个',F(20*Math.cbrt(f.big))+' km',F(f.big*100,1)+'%',(128-f.b.length)+' 次'],'局部聚合 '+F(time,2)+' 小时');
+   }
+   return {items};
+ }
+ const size=mode?1.84:32.5,items=[],labels=[];
+ for(let i=0;i<(mode?4:8);i++){
+    const project=v=>pos(v.x/size,v.y/size,v.z/size);
+    path(line(257,f=>project(B.planet(i,time,f*TAU))),'#b1c7e578',.85);
+    const pt=project(B.planet(i,time)),r=[3,5,5.2,4,12.4,10.3,7.2,7][i]*(mode?1.65:1)*clamp(W/1000,.62,1.25)*Math.sqrt(zoom);
+    items.push(sprite(pt,(!mode&&i<4)?Math.min(r,scale*.005):r,i+1,rgb[i]));
+    if(mode||i>=4)labels.push([pt,planets[i],r]);
+ }
+ const placed=[];
+ for(const [pt,n,r] of labels){
+   let x=pt[0],y=pt[1],gap=(n==='土星'?2.22:1)*r+6;
+   if(x+gap+42>W)x-=2*gap+40;
+   for(let tries=0;tries<5 && placed.some(p=>Math.abs(x+gap-p[0])<39&&Math.abs(y-p[1])<16);tries++)y-=17;
+   placed.push([x+gap,y]);annotate(x,y,n,'#e9e9f3',gap);
+ }
+ if(refresh){
+   curveData('水星日距 · 一个轨道周期内的变化',line(192,f=>B.planet(0,Math.min(time,2049.759153)+f*.240847).r),time<=2049.759153?'此刻':'末段起点','+ 88 天',clamp((time-2049.759153)/.240847),[.3,.48]);
+   meter('au',scale/size);
+   readings([2,4,7].map(i=>F(B.planet(i,time).r,3)+' au').concat('JPL · 表 1'),'公元 '+F(time,2)+' 年');
+ }
+ return {items};
+}
+
+function present(refresh){
+ const {from,to,weight}=mixAt(elapsed),overlap=from!==to;
+ ctx.clearRect(0,0,W,H);
+ // Both layers are live physical samples. Hold an endpoint only on the far side of its model clock.
+ for(const i of overlap?[from,to]:[from]){
+   const u=fraction(elapsed,i);
+   prepare(i);camera(i,u);
+   ctx.save();ctx.globalAlpha=overlap?(i===from?1-weight:weight):1;
+   const t=physicalTime(i,u);
+   if(i===scene)time=t;
+   const payload=paint(i===scene&&refresh,i,u,t);
+   ctx.restore();
+   render(payload,i,u,i===from?1:weight,overlap);
+ }
+ if(refresh)updateStory();
+ frame++;
+}
+function toggleLab(show){
+ $('lab').hidden=!show;$('openLab').hidden=show;
+ document.body.classList.toggle('lab',show);dirty=true;lastStats=-1000;
+}
+function toggleUI(){
+ $('ui').hidden=!$('ui').hidden;$('expand').hidden=!$('ui').hidden;
+ $('labels').hidden=$('ui').hidden;dirty=true;lastStats=-1000;
+}
+function toggleLoop(){
+ $('loop').setAttribute('aria-pressed',loop);
+ $('loopIcon').setAttribute('d','M3 11V9Q3 5 7 5H20L17 2M20 5L17 8M21 13V15Q21 19 17 19H4L7 22M4 19L7 16');
+ $('loop').title=loop?'整片循环已开启':'整片循环已关闭';
+}
+function togglePlay(){
+ if(!playing&&elapsed>=total)seek(0);
+ setPlaying(!playing);
+}
+function full(){
+ if(document.fullscreenElement)document.exitFullscreen();
+ else document.documentElement.requestFullscreen?.().catch(()=>{if(!$('ui').hidden)toggleUI()});
+}
+$('duration').textContent=clock(total);
+for(const [i,ch] of chapters.entries()){
+ const b=document.createElement('button');b.textContent=ch[1];b.onclick=()=>jump(i);
+ b.style.setProperty('--span',ch[7]);
+ b.title='定位到'+ch[1]+' · '+clock(bounds[i]+(i?4:0));
+ document.querySelector('nav').appendChild(b);
+ if(i){
+   const dot=document.createElement('i');dot.style.left=bounds[i]*100/total+'%';$('rail').appendChild(dot);
+ }
+}
+$('full').hidden=!document.fullscreenEnabled;
+$('play').onclick=togglePlay;
+$('home').onclick=initial;
+$('speed').onclick=()=>{speed=({1:2,2:4,4:.25,.25:.5,.5:1})[speed];$('speed').textContent=speed+'×'};
+$('eco').onclick=()=>{eco=!eco;$('eco').setAttribute('aria-pressed',eco);size()};
+$('loop').onclick=()=>{loop=!loop;toggleLoop()};
+$('hide').onclick=$('expand').onclick=toggleUI;
+$('full').onclick=full;
+$('openLab').onclick=()=>toggleLab(true);
+$('closeLab').onclick=()=>toggleLab(false);
+$('reset').onclick=()=>{
+ for(const [k] of panels[scene])params[k]=defaults[k];
+ modes[scene]=0;initial();seek(elapsed,false,true);
+};
+const scrub=$('scrub');
+function preview(e){
+ const r=$('rail').getBoundingClientRect();
+ const x=clamp(e.clientX-r.left,0,r.width),s=x*total/r.width;
+ const tip=$('peek');
+ tip.textContent=clock(s)+' · '+chapters[indexAt(s)][1];
+ tip.hidden=false;
+ const half=tip.offsetWidth/2;
+ tip.style.left=clamp(x,half,r.width-half)+'px';
+}
+scrub.onpointerdown=e=>{setPlaying(false);scrubbing=true;preview(e)};
+scrub.onpointermove=preview;
+scrub.onpointerleave=()=>{$('peek').hidden=true};
+function releaseScrub(){
+ if(!scrubbing)return;
+ scrubbing=false;$('peek').hidden=true;dirty=true;
+}
+addEventListener('pointerup',releaseScrub);
+addEventListener('pointercancel',releaseScrub);
+addEventListener('blur',releaseScrub);
+scrub.oninput=e=>{setPlaying(false);seek(total*e.target.value/e.target.max)};
+$('explain').onclick=()=>{
+ const d=$('info');if(!d)return;
+ const old=playing;setPlaying(false);
+ d.querySelectorAll('details').forEach((x,i)=>x.open=i===scene);
+ d.showModal();d.scrollTop=0;d.onclose=()=>setPlaying(old);
+};
+$('info')?.addEventListener('click',e=>{if(e.target===$('info'))$('info').close()});
+const pointers=new Map();
+function span(){const [a,b]=pointers.values();return Math.hypot(a[0]-b[0],a[1]-b[1])||1}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);dragging=true};
+canvas.onpointermove=e=>{
+ const old=pointers.get(e.pointerId);if(!old)return;
+ const d=pointers.size===2?span():0;
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(d)zoom=clamp(zoom*span()/d,.42,6);
+ else{
+   yaw-=(e.clientX-old[0])*.005;
+   pitch=clamp(pitch+(e.clientY-old[1])*.005,-1.56,1.56);
+ }
+ dirty=true;lastStats=-1000;
+};
+canvas.onlostpointercapture=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);dragging=pointers.size>0;dirty=true};
+canvas.ondblclick=initial;
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.42,6);dirty=true;lastStats=-1000},{passive:false});
+addEventListener('keydown',e=>{
+ if($('info')?.open||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
+ if(e.code==='KeyH'||(e.code==='Escape'&&$('ui').hidden))toggleUI();
+ if(e.code==='KeyF'&&document.fullscreenEnabled)full();
+ if(e.code==='KeyR')initial();
+ if(e.target.tagName!=='INPUT'||e.target===scrub){
+   if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+     e.preventDefault();
+     setPlaying(false);
+     seek(({Home:0,End:total,ArrowLeft:elapsed-5,ArrowRight:elapsed+5})[e.key]);
+   }
+ }
+});
+addEventListener('resize',size);
+small.addEventListener('change',()=>{if(small.matches)toggleLab(false)});
+function openLink(){jump(Math.max(0,chapters.findIndex(ch=>location.hash==='#'+ch[0])),false)}
+addEventListener('hashchange',openLink);
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setPlaying(false);$('oops').hidden=false;$('oops').textContent='图形渲染中断，恢复后会重新加载。'});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
+let last=0,acc=0;
+document.addEventListener('visibilitychange',()=>{last=0;acc=0;dirty=true});
+function animate(now){
+ requestAnimationFrame(animate);
+ if(document.hidden)return;
+ const dt=last?Math.min(.15,(now-last)/1000):0;last=now;
+ acc+=dt;
+ const interval=1/(eco?20:45);
+ if(!dirty&&(!playing||acc<interval))return;
+ if(playing&&acc>=interval){
+   const next=elapsed+acc*speed;
+   if(next>=total&&!loop){seek(total);setPlaying(false)}
+   else seek(next%total);
+ }
+ acc=0;
+ const refresh=dirty||now-lastStats>68||elapsed===total;
+ present(refresh);
+ if(refresh)lastStats=now;
+ dirty=false;
+ if(playing){
+   fpsCount++;
+   if(now-fpsTime>=1000){
+     $('status').textContent=Math.round(fpsCount*1000/(now-fpsTime))+' fps';
+     fpsCount=0;fpsTime=now;
+   }
+ }else{$('status').textContent='已暂停';fpsCount=0;fpsTime=now}
+}
+toggleLab(false);setPlaying(playing);toggleLoop();
+size();openLink();
+requestAnimationFrame(animate);
+// Warm up the other physical models in idle periods. Reuse their solutions for forward and reverse seeking.
+const idle=window.requestIdleCallback?.bind(window) || (f=>setTimeout(f,90));
+for(const i of [1,3,4])idle(()=>prepare(i));
+</script></body></html>

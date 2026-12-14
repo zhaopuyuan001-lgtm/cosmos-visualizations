@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080c12">
-<meta name="description" content="22 个可以动手操作的天文与物理演示。比较轨道、光路和时间，了解观测记录和物理模型各自能说明什么。">
+<meta name="description" content="23 个可以动手操作的天文与物理演示。比较轨道、光路和时间，了解观测记录和物理模型各自能说明什么。">
 <title>宇宙可视化 · A Computed Universe</title>
 <link rel="icon" href="atlas/orbit.svg">
 <link rel="stylesheet" href="atlas/home.css">
@@ -57,8 +57,17 @@
   <div id="home">
     <section class="showcase" aria-label="精选演示" aria-roledescription="轮播">
       <canvas id="stars" aria-hidden="true"></canvas>
-      <div class="featured active" data-number="22" aria-hidden="false">
-        <div class="scene"><img src="lensing/cover.webp" alt="" fetchpriority="high"></div>
+      <div class="featured active" data-number="23" aria-hidden="false">
+        <div class="scene"><img src="gaia/cover.webp" alt="" fetchpriority="high"></div>
+        <div class="wrap"><div class="intro">
+          <div class="eyebrow"><span>精选演示</span><i></i>星系与宇宙</div>
+          <h2>Gaia 矮星系</h2>
+          <p>模拟约一百亿年前的星系并合，观察银河系的潮汐力如何使矮星系逐渐瓦解。</p>
+          <div class="actions"><a class="start" href="gaia/index.html"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>开始演示</a><button class="secondary guide" data-work="23" aria-haspopup="dialog"><svg class="icon book-open" aria-hidden="true"><use href="#i-book-open"/></svg>观察指南</button></div>
+        </div></div>
+      </div>
+      <div class="featured" data-number="22" aria-hidden="true" inert>
+        <div class="scene"><img src="lensing/cover.webp" alt="" fetchpriority="low"></div>
         <div class="wrap"><div class="intro">
           <div class="eyebrow"><span>精选演示</span><i></i>黑洞与相对论</div>
           <h2>引力透镜</h2>
@@ -104,8 +113,8 @@
       </div>
       <div class="wrap paging">
         <div class="progress"><span id="current">01</span>
-          <div class="ticks"><button aria-label="查看引力透镜" aria-pressed="true"></button><button aria-label="查看土星环的轨道共振" aria-pressed="false"></button><button aria-label="查看恒星与行星系统的形成" aria-pressed="false"></button><button aria-label="查看黑洞吸积盘成像" aria-pressed="false"></button><button aria-label="查看地月系统的潮汐演化" aria-pressed="false"></button></div>
-          <span>05</span></div>
+          <div class="ticks"><button aria-label="查看 Gaia 矮星系" aria-pressed="true"></button><button aria-label="查看引力透镜" aria-pressed="false"></button><button aria-label="查看土星环的轨道共振" aria-pressed="false"></button><button aria-label="查看恒星与行星系统的形成" aria-pressed="false"></button><button aria-label="查看黑洞吸积盘成像" aria-pressed="false"></button><button aria-label="查看地月系统的潮汐演化" aria-pressed="false"></button></div>
+          <span>06</span></div>
         <div class="arrows"><button id="prev" aria-label="上一个精选演示"><svg class="icon chevron-left" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button id="next" aria-label="下一个精选演示"><svg class="icon chevron-right" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
         <span class="sr" id="announcement" aria-live="polite"></span>
       </div>
@@ -113,7 +122,7 @@
     <section class="wrap" id="catalog" aria-label="演示目录">
       <div class="toolbar">
         <div class="filters" role="group" aria-label="主题筛选">
-          <button aria-pressed="true" data-group="">全部 <span>22</span></button>
+          <button aria-pressed="true" data-group="">全部 <span>23</span></button>
           <button aria-pressed="false" data-group="太阳系与轨道">太阳系与轨道</button><button aria-pressed="false" data-group="恒星演化">恒星演化</button><button aria-pressed="false" data-group="黑洞与相对论">黑洞与相对论</button><button aria-pressed="false" data-group="星系与宇宙">星系与宇宙</button><button aria-pressed="false" data-group="粒子物理">粒子物理</button>
         </div>
         <div class="tools">
@@ -180,6 +189,18 @@
           <summary>观察指南</summary>
           <div class="notes"><p>土星的 B 环位于 C 环和 A 环之间。在 B 环外缘，试着关闭土卫一的引力，看看粒子沿半径方向来回移动的幅度怎样变化。这里仅计算卫星引起的振动。环缝边界采用观测值，不随开关改变。</p>
             <h4>分段查看</h4><div class="chapters"><a href="saturn-rings/index.html#shear">差速旋转<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="saturn-rings/index.html#mimas">B 环外缘<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="saturn-rings/index.html#encke">恩克环缝<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="saturn-rings/index.html#keeler">基勒环缝<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-23" data-topic="星系与宇宙" data-tags="Gaia-Sausage-Enceladus GSE 盖亚 矮星系 银河系 星系并合 潮汐瓦解 潮汐尾 恒星晕 银心 速度分布">
+        <a class="entry" href="gaia/index.html">
+          <div class="poster"><img src="gaia/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">23</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>Gaia 矮星系</h3><p>观察潮汐尾如何形成，比较恒星相对银心的速度。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>这个矮星系通常称为 Gaia–Sausage–Enceladus（GSE）。在模拟中，留意矮星系接近银河系中心时，两侧的恒星如何逐渐散开。再看根据 Gaia DR3 星表算出的速度分布，比较恒星朝向和远离银河系中心的运动。仅凭速度无法确定某颗恒星是否来自这个矮星系。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="gaia/index.html#infall">矮星系接近<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gaia/index.html#passage">首次近距离通过<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gaia/index.html#tails">潮汐尾<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gaia/index.html#return">再次接近<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gaia/index.html#mix">恒星散布<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gaia/index.html#gaia">Gaia 星表<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gaia/index.html#halo">速度分组<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
           </div>
         </details>
       </article>

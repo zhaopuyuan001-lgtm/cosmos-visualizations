@@ -119,3 +119,13 @@ WebGL 2 的变换反馈按固定步长推进示踪粒子，三个画质档分别
 - 画面按像素反向追踪，星系源面与深场纹理由程序合成，已嵌入网页。金色前景星系的发光轮廓与质量模型分开设置。只对选定的背景星系施加偏折，其他天体为示意。色调映射和闪光标记不用于测光。封面取自演示本身。
 - [观测估算](lensing/index.html#weigh)使用 [Belokurov 等（2007）](https://arxiv.org/abs/0706.2326)报告的另一套数据。马蹄形亮环的直径约为 10″，前景和背景红移分别为 0.444 和 2.379。圆对称近似给出约 29.5 kpc 的投影半径和约 5.4 × 10¹² 个太阳质量的环内投影质量。这里没有拟合[哈勃图像](https://esahubble.org/images/potw1151a/)。
 - `node lensing/verify.mjs` 核对距离、质量、像位置、临界线、焦散和时延。`python3 lensing/verify_web.py` 使用 Playwright 与 Chrome 核对布局、渲染、交互与时间轴。
+
+## 第二十三作 · Gaia 矮星系
+
+[单文件演示](gaia/index.html)的前段模拟 Gaia–Sausage–Enceladus（GSE）矮星系的潮汐瓦解，后段展示独立的 [Gaia DR3 恒星样本](gaia/index.html#gaia)。[Helmi 等（2018）](https://arxiv.org/abs/1806.06038)结合运动、化学成分与年龄推断这次并合约发生在一百亿年前。[Belokurov 等（2018）](https://arxiv.org/abs/1802.03414)分析了恒星晕中显著的径向运动偏好。演示时间轴不把模型时间换算为精确的宇宙年代。
+
+[轨道计算](gaia/MODEL.md)采用固定的球对称银河势和移动的 Plummer 势。矮星系中心受到动力摩擦，按瞬时潮汐半径估算质量损失。每颗模拟星独立积分 21.6 亿年，步长 50 万年。页面根据设备绘制 6,000、9,000 或 18,000 颗示踪粒子。盘面为程序生成的光度示意，未计算银盘响应。轨道参数用于演示，未对 Gaia 星表做拟合。
+
+[观测数据](gaia/DATA.md)来自 ESA/Gaia/DPAC、[Andrae 等的金属丰度目录](https://doi.org/10.3847/1538-4365/acd53e)和 [Belokurov 汇编的教学数据集](https://doi.org/10.5281/zenodo.23627795)。按距离和测量质量筛选后抽取 20,000 颗贫金属星。图中按绕行速度分组，比较径向速度的离散程度。分组不能确定单颗恒星的起源。模拟粒子与观测记录没有逐一对应关系。
+
+在仓库根目录运行 `node gaia/verify.mjs` 检查轨道、步长收敛和内嵌星表，运行 `python3 gaia/verify_web.py` 检查 Chrome 下的桌面与触屏交互。独立复算需 NumPy、PyArrow 和 Astropy，方法见 [DATA.md](gaia/DATA.md)。

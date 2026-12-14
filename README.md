@@ -1,6 +1,6 @@
 # 宇宙可视化 · A Computed Universe
 
-22 个天文与物理交互演示。可以拖动时间轴、改变观察角度，也可以在实验中调整参数，比较结果。
+23 个天文与物理交互演示。可以拖动时间轴、改变观察角度，也可以在实验中调整参数，比较结果。
 
 **[打开演示首页](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/)**　·　[全部作品](#全部作品)　·　[模型、数据与核验](METHODS.md)　·　[离线运行](#离线运行)
 
@@ -57,6 +57,7 @@
 
 | 编号 | 在线演示 | 观察任务 |
 | :--: | :-- | :-- |
+| 23 | [Gaia 矮星系](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/gaia/index.html) | 在模拟中追踪脱离矮星系的恒星，再查看根据 Gaia DR3 星表算出的恒星速度分布。 |
 | 03 | [银河系与仙女座星系的轨道演化](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/milkomeda/index.html) | 在同一时刻切换两种横向速度，比较两个星系相距多远。 |
 | 14 | [宇宙膨胀与红移](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/expansion/index.html) | 让同一束光在静态和膨胀的空间中传播，比较接收时的波长。 |
 | 02 | [早期宇宙的演化](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/bigbang/index.html) | 沿时间轴追踪温度下降的过程，找出原子核和中性原子形成的先后。 |

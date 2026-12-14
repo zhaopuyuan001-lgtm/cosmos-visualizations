@@ -1,8 +1,322 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040815">
+<meta name="description" content="计算三味中微子振荡、模拟水切伦科夫探测与对照超新星的中微子事件。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%23fcd69f'/><path d='M16 4V16L24 20' fill='none' stroke='%23fcd69f' stroke-width='2'/></svg>">
+<title>中微子振荡与探测</title>
+<style>
+
+:root{color-scheme:dark;--paper:#fffaf0;--gold:#ffdc9e;--low:#c5cfde;--faint:#99a9c1;--line:#b2c6e43a;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif;--num:Georgia,"Times New Roman",serif;--edge:max(4.4vw,env(safe-area-inset-left),env(safe-area-inset-right));--bottom:max(3.2vh,env(safe-area-inset-bottom));--top:max(4.2vh,env(safe-area-inset-top));--foot:116px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#02050d;color:var(--paper);overflow:hidden;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.02em;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit;letter-spacing:inherit;text-decoration:none;touch-action:manipulation}
+button{cursor:pointer;background:none;border:0;white-space:nowrap}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;width:19px;height:19px;flex-shrink:0}
+#universe,#shade{display:block;position:fixed;inset:0;width:100%;height:100%}
+#universe{touch-action:none;cursor:grab}
+#universe:active{cursor:grabbing}
+#shade{pointer-events:none;background:linear-gradient(0deg,#01040dec 0%,#01040dc2 18%,transparent 44%,transparent 77%,#01040d92 100%),radial-gradient(ellipse at 0 80%,#020613ae,transparent 46%),radial-gradient(ellipse at 97% 82%,#020610ad,transparent 32%)}
+header,#readout,footer{position:fixed;left:var(--edge);right:var(--edge)}
+header,.brand,.tools,.tools button,#readout,.controls,.controls button,nav,.choices,.jump{display:flex;align-items:center}
+header,#readout{justify-content:space-between;pointer-events:none}
+header{top:var(--top);z-index:2}
+.brand,.tools,#metric{pointer-events:auto}
+.brand{font:600 clamp(18px,1.4vw,27px)/1.25 var(--serif);letter-spacing:.12em;text-shadow:0 1px 8px #000;gap:13px}
+.brand svg{width:41px;height:41px;stroke-width:1.4;color:var(--gold)}
+.brand small{display:block;color:var(--gold);font:600 9px/1.2 Menlo,monospace;letter-spacing:.22em;margin-top:6px}
+.tools{gap:9px}
+.tools button{border:1px solid var(--line);border-radius:30px;background:#060a15a8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);height:38px;gap:8px;font-size:12px;padding:0 17px;letter-spacing:.07em}
+.tools svg{color:var(--gold);width:16px;height:16px}
+.tools .round{width:38px;padding:0;justify-content:center}
+.tools .round svg{color:inherit;width:18px;height:18px}
+.tools button:hover,.choices button:hover,.jump button:hover{border-color:var(--gold)}
+#date{position:fixed;top:calc(var(--top) + 10vh + 23px);left:var(--edge);pointer-events:none}
+#date,#readout{filter:drop-shadow(0px 2px 5px #0009);text-shadow:0 1px 14px #000,0 1px 4px #000}
+#date span,#variable{display:block;color:var(--low);font-size:12px;letter-spacing:.14em}
+#date strong,#metric strong{display:block;font:normal clamp(29px,2.55vw,48px)/1.3 var(--num);color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#date small,#axis{font-size:12px;color:var(--low);letter-spacing:.04em}
+#readout{bottom:calc(var(--bottom) + var(--foot) + 3vh);align-items:flex-end}
+article{width:clamp(420px,40vw,730px)}
+#tag{color:var(--gold);font-size:12px;letter-spacing:.17em;font-weight:500;display:flex;align-items:center;gap:12px}
+#tag:before{content:"";background:var(--gold);width:30px;height:1px}
+h1{font:600 clamp(34px,3.1vw,62px)/1.38 var(--serif);letter-spacing:.08em;margin:9px 0}
+#text{color:#e1e6ef;max-width:33em;line-height:1.88;font-size:clamp(14px,1.02vw,19px);letter-spacing:.044em;min-height:3.76em;text-wrap:pretty}
+#metric{text-align:right;color:var(--gold);width:min(27vw,324px)}
+#variable:after{content:" ↗";color:var(--gold)}
+#metric strong{font-size:clamp(23px,1.98vw,40px);color:var(--paper)}
+#metric:hover strong{color:var(--gold)}
+#curve{width:100%;height:auto;margin:6px 0 3px;overflow:visible}
+#axis{display:flex;justify-content:space-between;font-size:11px}
+footer{bottom:var(--bottom);height:var(--foot);font-size:12px}
+.track{position:relative;height:60px}
+#rail,#ticks,#scrub{position:absolute;inset:0;width:100%}
+#rail{height:2px;top:16px;background:linear-gradient(to right,var(--gold) var(--pos),#d3e3ff42 var(--pos))}
+#scrub{margin:0;appearance:none;-webkit-appearance:none;display:block;cursor:pointer;background:transparent;height:34px;touch-action:none}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff9e8;box-shadow:0 0 6px #ffc569,0 0 16px #ffd791;border:3px solid var(--gold)}
+#scrub::-moz-range-thumb{width:10px;height:10px;border:2px solid var(--gold);background:white;border-radius:50%}
+#ticks{height:34px}
+#ticks button{position:absolute;top:27px;transform:translateX(-50%);height:29px;color:var(--low);letter-spacing:.09em}
+#ticks button:before{position:absolute;content:"";height:9px;width:1px;background:currentColor;top:-14px;left:50%}
+#ticks button:first-child{transform:none}
+#ticks button:first-child:before{left:0}
+#ticks button:last-child{transform:translateX(-100%)}
+#ticks button:last-child:before{left:100%}
+#ticks button:hover,#ticks button.active{color:var(--gold)}
+#hover{position:absolute;bottom:58px;font-size:12px;color:var(--gold);background:#070b16ed;border:1px solid var(--line);padding:4px 10px;border-radius:6px;transform:translateX(-50%);pointer-events:none;white-space:nowrap}
+.controls{position:absolute;bottom:0;width:100%;gap:10px;color:var(--low)}
+.controls button{justify-content:center;width:38px;height:38px;border-radius:50%;font-weight:500}
+.controls button:hover{background:#c9d6e520}
+#play{width:42px;height:42px;color:#141521;background:var(--gold);margin-right:5px}
+#play:hover{background:var(--paper)}
+#play svg{width:22px;height:22px}
+#counter{font:11px Menlo,monospace;letter-spacing:.045em;color:var(--faint);margin-right:auto}
+#elapsed{color:var(--paper)}
+#hint{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.07em;font-size:11.5px}
+dialog{background:#090f1df7;margin:auto;width:min(655px,94vw);max-width:none;max-height:88dvh;padding:0;border:1px solid var(--line);border-radius:18px;color:inherit;box-shadow:0 25px 120px #000c;overscroll-behavior:contain}
+dialog::backdrop{background:#01040ba8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+nav{position:sticky;top:0;z-index:3;background:#0a101e;padding:0 26px;gap:24px;border-bottom:1px solid var(--line)}
+nav button{height:57px;font-size:13px;color:var(--low);border-bottom:2px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--gold)}
+#close{margin-left:auto;display:grid;place-items:center;width:27px}
+section{padding:26px 30px 30px;font-size:13px;line-height:1.84;user-select:text;-webkit-user-select:text}
+h2{font:600 22px/1.4 var(--serif);letter-spacing:.07em}
+section h2:not(:first-child){margin-top:26px}
+section p{color:var(--low);margin-top:10px}
+section a,.eq{color:var(--gold)}
+section a{text-decoration:underline;text-underline-offset:3px}
+.eq,.values{font:16px/1.75 var(--num)}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{margin-top:20px}
+summary{cursor:pointer;font-size:15px}
+details[open] summary{color:var(--gold)}
+.choices,.jump{flex-wrap:wrap;gap:7px;margin:14px 0}
+.choices button,.jump button{border:1px solid var(--line);border-radius:24px;padding:6px 13px;color:var(--low)}
+.choices button[aria-pressed=true]{border-color:#ffdc9eb0;background:#ffdc9e16;color:var(--gold)}
+.jump button{color:var(--gold);padding:5px 13px;font-size:12px}
+.jump button:after{content:"　↗"}
+.values{display:flex;font-size:17px;justify-content:space-between;gap:6px;margin:17px 0;color:var(--gold)}
+.values span{display:block;font:12px/1.85 -apple-system,sans-serif;color:var(--low)}
+@media(max-width:940px){
+ :root{--edge:4vw}
+ h1{font-size:30px}
+ article{width:54vw}
+ #metric{width:31vw}
+ #ticks button{font-size:11px}
+ #hint{display:none}
+}
+@media(max-width:720px) and (orientation:portrait),(max-width:520px){
+ :root{--edge:4.6vw;--foot:101px;--top:max(2.55vh,env(safe-area-inset-top));--bottom:max(2.4vh,env(safe-area-inset-bottom))}
+ .brand{font-size:15px;letter-spacing:.05em}.brand small{font-size:8px;letter-spacing:.13em}
+ .brand svg,.tools svg,#full,#dateNote,#curve,#axis{display:none}
+ .tools{gap:5px}.tools button{font-size:11px;height:33px;padding:0 10px;letter-spacing:.02em}
+ #date,#metric{position:fixed;top:calc(var(--top) + 63px);width:auto;max-width:47%}
+ #metric{right:var(--edge);max-width:50%}
+ #date span,#variable{font-size:11px;letter-spacing:.06em}
+ #date strong,#metric strong{font-size:clamp(17px,5.25vw,27px);line-height:1.58}
+ #readout{bottom:calc(var(--bottom) + var(--foot) + 1.5vh);filter:none}
+ article{width:100%}#tag{font-size:10px;gap:9px}
+ h1{font-size:clamp(23px,6.95vw,33px);margin:6px 0}
+ #text{font-size:13px;line-height:1.75;min-height:5.25em;max-width:none;letter-spacing:.02em}
+ #ticks button{font-size:11px;letter-spacing:.02em}
+ .controls{gap:5px}.controls button{width:32px;height:35px;font-size:11px}
+ #play{width:37px;height:37px;margin-right:2px}#counter{font-size:10px}
+ h2{font-size:18px}#shade{background:linear-gradient(#01040d9e 0%,#01040d91 14%,transparent 28%,transparent 46%,#030610a8 65%,#02050ef2 87%)}
+}
+@media(max-width:620px),(max-height:550px){
+ nav{padding:0 14px;gap:14px}nav button{font-size:12px;height:48px}section{padding:17px 15px;font-size:12px}
+ .values{font-size:14px}.values span{font-size:10px}.choices button{padding:5px 10px}
+}
+@media(max-width:360px),(max-height:660px) and (orientation:portrait){
+ :root{--foot:94px}
+ .brand{font-size:13px}.tools button{font-size:10px;padding:0 8px}
+ #date,#metric{top:calc(var(--top) + 48px)}#tag{display:none}
+ h1{font-size:22px;margin:2px 0}#text{font-size:12px;line-height:1.58;min-height:4.74em}
+ .controls{gap:2px}#counter{letter-spacing:0}
+ #ticks button{font-size:10px}
+}
+@media(max-height:700px) and (orientation:landscape){
+ :root{--top:max(12px,2.9vh);--bottom:max(9px,2.5vh);--foot:86px}
+ .brand{font-size:15px}.brand svg{width:29px;height:29px}.brand small{font-size:8px;margin-top:3px}
+ .tools button{height:32px;font-size:11px;padding:0 11px}.tools .round{width:32px}
+ #date{top:calc(var(--top) + 9vh + 20px)}#date strong{font-size:23px}#dateNote{font-size:10px!important}
+ #readout{bottom:calc(var(--bottom) + var(--foot) + 2vh)}
+ #text{font-size:12px;min-height:3.3em;line-height:1.65}h1{font-size:25px;margin:5px 0}
+ #tag{font-size:10px}
+ #curve{width:80%;margin-left:auto}#axis{margin-left:20%;font-size:10px}
+ #ticks button{font-size:10px;top:20px}#ticks button:before{top:-7px}
+ .controls button,#play{width:33px;height:33px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ :root{--foot:75px;--top:9px;--bottom:5px;--edge:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .brand svg,.tools svg,#curve,#axis,#tag,#dateNote{display:none}
+ .tools button{font-size:10px;padding:0 10px;height:29px}#full{display:none}
+ #date{top:52px}#date span,#variable{font-size:10px}#date strong,#metric strong{font-size:17px}
+ #readout{bottom:calc(var(--bottom) + var(--foot) + 4px);align-items:center}
+ article{width:65vw}h1{font-size:19px;margin:1px 0}#text{font-size:11px;line-height:1.48;min-height:0}
+ #metric{width:auto}
+ #play,.controls button{width:28px;height:28px;font-size:10px}
+ #play svg{width:17px}#counter{font-size:10px}
+ h2{font-size:15px}
+}
+@media(max-width:720px) and (orientation:portrait),(max-width:520px){
+}
+@media(max-width:360px),(max-height:660px) and (orientation:portrait){
+ #tag{display:flex;font-size:9px;letter-spacing:.08em}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #dateNote{display:none}
+}
+@media(max-height:500px) and (orientation:landscape){
+ :root{--foot:82px}
+ #ticks button{height:20px;top:34px}
+ #ticks button:before{top:-21px}
+ #date strong{font-size:15px}
+}
+@media(min-height:501px){
+ #ticks button{height:23px;top:34px}
+ #ticks button:before{top:-21px}
+}
+@media(min-height:501px) and (max-height:700px) and (orientation:landscape){
+ #ticks button{height:19px;top:34px}
+}
+@media(max-width:360px),(max-height:660px) and (orientation:portrait){
+ #ticks button{height:20px}
+}
+#date strong,#metric strong{font-size:clamp(22px,2vw,36px)}
+#extra{position:fixed;inset:0;pointer-events:none}
+#extra button{pointer-events:auto}
+#shade{background:linear-gradient(#020612cc 0%,transparent 27%,transparent 50%,#020510c4 79%,#02050d 100%),radial-gradient(ellipse at 0 75%,#02061298,transparent 52%)}
+#date{max-width:30vw}
+#dateNote{display:block;margin-top:.3em}
+#metric{width:clamp(234px,23vw,325px)}
+#ticks button:nth-child(n){transform:translateX(-50%)}
+#ticks button:nth-child(n):before{left:50%}
+#ticks button:first-child{transform:none}#ticks button:first-child:before{left:0}
+#ticks button:last-child{transform:translateX(-100%)}#ticks button:last-child:before{left:100%}
+#info input[type=range]{accent-color:var(--gold);height:26px;display:block;width:100%;margin:6px 0 8px}
+#info section>svg{width:100%;height:auto;overflow:visible}
+#info p{line-height:1.84}#info h2{font-size:19px}
+.refs{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:1em}
+nav{gap:18px;align-items:center}nav button{padding:0 1px;letter-spacing:0}
+@media(max-width:720px) and (orientation:portrait),(max-width:520px){
+ .brand{font-size:clamp(12px,3.6vw,16px);letter-spacing:.015em}.brand small{letter-spacing:.045em}
+ .tools{gap:4px}.tools button{font-size:11px;padding:0 9px}
+ #metric{width:auto;max-width:47%}
+ #date{max-width:46vw}
+ #date strong,#metric strong{font-size:clamp(16px,5vw,25px)}
+ #dateNote,#axis,#curve{display:none}
+ #ticks button{font-size:10.5px;letter-spacing:0}
+ #readout{filter:none}
+ #text{line-height:1.73;min-height:5.2em}
+}
+@media(max-width:365px){
+ .brand{font-size:12px}.tools button{font-size:10px;padding:0 7px}
+ #ticks button{font-size:10px}#text{line-height:1.54;min-height:4.62em}
+ nav{gap:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #metric{width:auto}
+ #date strong,#metric strong{font-size:16px}
+ #ticks button{font-size:10px}
+}
+#extra{display:flex;justify-content:flex-end;align-items:flex-start;gap:9px;top:calc(var(--top) + 57px);right:var(--edge)}
+#extra button{padding:6px 12px;font-size:12px;color:#f5ecdd;border-radius:18px;background:#05091aad;border:1px solid #b5c8ef42}
+#extra button[aria-pressed=true]{color:var(--gold);border-color:#ffda9c9c}
+#lab output,#geometry output{color:var(--gold)}
+@media(max-width:720px),(max-height:550px){#extra{display:none}}
+
+#overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#detail{position:fixed;inset:0;background:#040815;z-index:50}
+#detail>div{display:flex;align-items:center;justify-content:space-between;gap:12px;height:43px;border-bottom:1px solid #9db4cd44;padding:0 3%;color:#b8c6dc;font-size:12px}
+#detail button{font-size:14px;color:var(--gold);height:100%}
+#detail iframe{display:block;border:0;width:100%;height:calc(100% - 43px)}
+#geometry .jump{flex-wrap:wrap;margin:12px 0}
+#geometry button{min-height:39px}
+#lab .choices{flex-wrap:wrap}
+#lab .choices button,#geometry button{white-space:normal}
+#info .eq{overflow-wrap:anywhere}
+#geometry h2{margin-bottom:6px}
+#readout p{max-width:40em}
+#extra button{backdrop-filter:blur(6px)}
+@media(max-width:480px){#detail span{font-size:10px}#detail button{font-size:12px}}
+@media(max-height:500px) and (orientation:landscape){#ticks button{top:18px}#ticks button:before{top:-5px}}
+</style>
+</head>
+<body>
+<canvas id="universe" aria-label="中微子振荡与探测，可拖动旋转、双指或滚轮缩放"></canvas>
+<canvas id="overlay" aria-hidden="true"></canvas><div id="shade"></div>
+<div id="extra"></div>
+<header>
+ <a class="brand" href="../index.html" title="返回宇宙可视化系列">
+  <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="17"/><path d="M2 21Q11 1 21 21T40 21 M2 21Q11 41 21 21T40 21"/></svg>
+  <span>中微子振荡与探测<small>XIX　NEUTRINO OSCILLATIONS</small></span>
+ </a>
+ <div class="tools">
+  <button id="compare"><svg viewBox="0 0 24 24"><path d="M4 5v15h17M8 15l4-5 3 2 5-7"/></svg>参数实验</button>
+  <button id="model"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>原理与来源</button>
+  <button id="full" class="round" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+ </div>
+</header>
+<div id="date"><span id="name"></span><strong id="years"></strong><small id="dateNote"></small></div>
+<div id="readout">
+ <article><div id="tag"></div><h1></h1><p id="text"></p></article>
+ <button id="metric" title="查看原理与来源">
+  <span id="variable"></span><strong id="number"></strong>
+  <svg id="curve" viewBox="0 0 286 60" aria-hidden="true"></svg>
+  <small id="axis"></small>
+ </button>
+</div>
+<footer>
+ <div class="track">
+  <div id="rail"></div><div id="ticks"></div>
+  <input type="range" id="scrub" aria-label="演化进度" min="0" max="1000000" step="1" value="0">
+  <output id="hover" hidden></output>
+ </div>
+ <div class="controls">
+  <button id="play" title="播放或暂停（空格）" aria-label="播放"><svg viewBox="0 0 24 24"><path id="symbol" fill="currentColor" stroke="none" d="M7 4v16l13-8z"/></svg></button>
+  <div id="counter"><span id="elapsed">00:00</span>　/　02:00</div>
+  <div id="hint">拖动旋转　·　滚轮缩放　·　空格暂停</div>
+  <button id="speed" title="播放速度">1×</button>
+  <button id="quality" title="渲染精度">标准</button>
+  <button class="icon" id="view" title="复位视角" aria-label="复位视角"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button>
+  <button class="icon" id="replay" aria-label="重新播放" title="重新播放"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button>
+ </div>
+</footer>
+<dialog id="info" aria-label="参数与资料">
+<nav><button data-tab="lab">参数实验</button><button data-tab="geometry">专题计算</button><button data-tab="sources">原理与来源</button><button id="close" aria-label="关闭">✕</button></nav>
+<section id="lab"><h2>能量与味转化概率</h2><p>两种来源分别计算。太阳采用相位平均，地球剖面按产生于大气中的 μ 子中微子计算。</p>
+<label>太阳中微子能量　<output id="solv"></output><input id="sol" aria-label="太阳中微子能量" type="range" min=".1" max="16" step=".05"></label>
+<label>大气中微子能量　<output id="atmV"></output><input id="atm" aria-label="大气中微子能量" type="range" min=".5" max="15" step=".1"></label>
+<svg id="profile" viewBox="0 0 286 60" fill="none"></svg>
+<p id="probs"></p>
+<div class="jump"><button data-target=".202">太阳表面附近</button><button data-target=".476">大气中微子</button></div>
+<h2>水中的带电粒子</h2><p>比较同一动能下的 μ 子与电子。视角位于水箱中央，沿粒子初始方向观察，拖动可转动视线。</p>
+<div class="choices" id="particles"></div><div class="jump"><button data-target=".724">查看光环</button><button id="restore">恢复默认值</button></div></section>
+<section id="geometry" hidden><h2>中微子传播与探测器响应</h2><p>进一步调整混合角、质量顺序或粒子方向，也可比较超新星冷却模型与三台探测器的记录。专题参数与主画面独立。</p>
+<div class="jump"><button data-ex="sun">太阳反应与能谱</button><button data-ex="lab">三味振荡</button><button data-ex="det">水切伦科夫探测</button><button data-ex="sn">SN 1987A</button></div></section>
+<section id="sources" hidden><h2>三种味的传播</h2>
+<p>太阳采用 BS05(AGS,OP) 剖面。设电子中微子产生于 0.05 倍太阳半径处，按绝热近似计算相位平均的味组成。沿途的电子味比例与初始纯电子味态瞬时概率含义不同。未加入地球夜间再生效应。</p>
+<p class="eq">P̄ₑₐ(r) = Σᵢ |Uᵐₑᵢ(r₀)|² |Uᵐₐᵢ(r)|²</p>
+<p>大气样本采用 NuFIT 6.0 正常质量顺序，产生高度 15 km，天顶角余弦为 −0.94。沿 PREM 地球模型的弦分层推进三分量复振幅。图中剖面和光点为示意，非真实粒子图像。太阳剖面的青、金、紫分别表示电子味、μ 子味和 τ 子味，按当地相位平均比例着色。地球剖面沿弦的颜色为三者按概率混合。</p>
+<p class="eq">H = U diag(0, Δm²₂₁, Δm²₃₁) U† / (2E) + diag(√2 Gꜰ nₑ, 0, 0)</p>
+<h2>切伦科夫辐射</h2><p>水箱按超级神冈内探测器的尺寸与约 40% 覆盖率生成理想阵列。粒子从中心出发，按光子与筒壁、端盖的交点统计光电子。显示每个管的首次到达时间和事件总电荷，光晕经过增强。电子簇射为参数化模型。未重建真实探测器事件。</p>
+<p class="eq">cos θ꜀ = 1 / (nβ)　　n = 1.33</p>
+<h2>超新星记录</h2><p>SN 1987A 采用 Loredo 与 Lamb 表 3 的全部 29 条候选记录，包含可能的背景。纵坐标为可见能量估计，竖线为表中不确定度。各探测器分别以首个事件计时，未作时钟同步。可在专题计算中查看阈值与背景假设。</p>
+<div class="refs"><a href="https://arxiv.org/abs/2410.05380">NuFIT 6.0 · 表 1</a><a href="https://doi.org/10.1086/428929">BS05 太阳模型</a><a href="https://doi.org/10.1016/0031-9201(81)90046-7">PREM</a><a href="https://www-sk.icrr.u-tokyo.ac.jp/en/sk/about/detector/">超级神冈</a><a href="https://arxiv.org/abs/astro-ph/0107260">SN 1987A · 表 3</a></div></section>
+</dialog>
+<div id="detail" hidden><div><button id="return">←　返回演示</button><span>中微子振荡与探测　/　专题计算</span></div></div>
+<script type="text/plain" id="advanced">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幽灵粒子 · 中微子</title>
+<title>中微子振荡与探测</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='5' fill='%2333b8ff'/><circle cx='16' cy='16' r='11' fill='none' stroke='%23ff8c1f' stroke-width='1.6' stroke-dasharray='4 3'/><circle cx='16' cy='16' r='15' fill='none' stroke='%23d940ff' stroke-width='1' stroke-dasharray='2 4'/></svg>">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -67,9 +381,9 @@ input[type=range]{accent-color:#4fc3d9;vertical-align:middle}
 <canvas id="ov"></canvas>
 
 <div class="card" id="hdr">
- <h1>幽灵粒子 · 中微子</h1>
- <div class="sub" id="sub">宇宙十九 · 看不见的粒子,看得见的味道 —— 每一种颜色都是当场解薛定谔方程解出来的</div>
- <div class="tabs"><span class="tab on" data-m="0">① 太阳</span><span class="tab" data-m="1">② 振荡实验室</span><span class="tab" data-m="2">③ 探测器</span><span class="tab" data-m="3">④ 超新星</span></div>
+ <h1>中微子振荡与探测</h1>
+ <div class="sub" id="sub">太阳模型与三味振荡　·　探测器响应</div>
+ <div class="tabs"><span class="tab on" data-m="0">① 太阳</span><span class="tab" data-m="1">② 三味振荡</span><span class="tab" data-m="2">③ 探测器</span><span class="tab" data-m="3">④ 超新星</span></div>
  <div class="hint" id="hint0"></div>
  <div class="hint hide" id="hint1"></div>
  <div class="hint hide" id="hint2"></div>
@@ -80,7 +394,7 @@ input[type=range]{accent-color:#4fc3d9;vertical-align:middle}
  <div id="fold">收起 ▲</div>
  <div id="sideBody">
   <div id="side0">
-   <h3>太阳此刻</h3>
+   <h3>太阳模型</h3>
    <div class="kv"><span>核心 → 表面(光速)</span><b id="k_cross"></b></div>
    <div class="kv"><span>表面 → 地球</span><b id="k_au"></b></div>
    <div class="kv"><span>地球处总通量(光度反推)</span><b id="k_flux"></b></div>
@@ -88,7 +402,7 @@ input[type=range]{accent-color:#4fc3d9;vertical-align:middle}
    <div class="kv"><span>pp 通量(核反应率复算)</span><b id="k_pp"></b></div>
    <div class="kv"><span>每秒穿过你(正对太阳 0.5 m²)</span><b id="k_body"></b></div>
    <div class="kv"><span>ν–e 散射(70 kg 人体)</span><b id="k_hit"></b></div>
-   <h3>一颗中微子穿出太阳:味道 vs 半径</h3>
+   <h3>味组成随太阳半径的变化</h3>
    <div class="leg"><span><i style="background:#33b8ff"></i>ν<sub>e</sub></span><span><i style="background:#ff8c1f"></i>ν<sub>μ</sub></span><span><i style="background:#d940ff"></i>ν<sub>τ</sub></span><span id="legR" style="color:#ffd27a"></span></div>
    <canvas class="plot" id="cR" height="150"></canvas>
    <h3>到达地球的 ν<sub>e</sub> 存活概率</h3>
@@ -108,7 +422,7 @@ input[type=range]{accent-color:#4fc3d9;vertical-align:middle}
    <div class="kv"><span>MSW 共振能量(此处密度)</span><b id="k_res"></b></div>
    <h3>味道三角:沿程轨迹</h3>
    <canvas class="plot" id="cT" height="200"></canvas>
-   <h3>混合参数 <span style="font-size:11px;color:#7f96b4">(NuFIT 6.0 最佳拟合起步)</span></h3>
+   <h3>混合参数 <span style="font-size:11px;color:#7f96b4">(NuFIT 6.0 参考值)</span></h3>
    <div id="sliders"></div>
    <div class="row" style="margin-top:6px">
     <span class="btn on" id="bNO">正序 NO</span><span class="btn" id="bIO">反序 IO</span><span class="btn" id="bReset">复位</span>
@@ -120,17 +434,17 @@ input[type=range]{accent-color:#4fc3d9;vertical-align:middle}
    </div>
   </div>
   <div id="side2" class="hide">
-   <h3>这个事件</h3>
+   <h3>模拟事例</h3>
    <div class="kv"><span>粒子 · 动能</span><b id="d_par"></b></div>
    <div class="kv"><span>切伦科夫角(起点)</span><b id="d_ang"></b></div>
    <div class="kv"><span>发光阈值(此粒子)</span><b id="d_thr"></b></div>
    <div class="kv"><span>发光径迹 · 射程</span><b id="d_len"></b></div>
    <div class="kv"><span>产生光子(300–600 nm)</span><b id="d_ph"></b></div>
    <div class="kv"><span>光电子 · 点亮的 PMT</span><b id="d_pe"></b></div>
-   <h3>粒子鉴别:光电子 vs 观察角</h3>
+   <h3>光电子计数与观察角</h3>
    <canvas class="plot" id="cA" height="150"></canvas>
    <p class="note" id="noteA"></p>
-   <h3>探测器(全部当场算出)</h3>
+   <h3>探测器参数</h3>
    <div class="kv"><span>PMT 数(由 40% 覆盖 + 50 cm 管径排出)</span><b id="d_npmt"></b></div>
    <div class="kv"><span>内探测器水 · 有效体积</span><b id="d_mass"></b></div>
    <div class="kv"><span>μ 子 dE/dx 最小值(Bethe–Bloch)</span><b id="d_mip"></b></div>
@@ -145,12 +459,12 @@ input[type=range]{accent-color:#4fc3d9;vertical-align:middle}
    <div class="kv"><span>束缚能(Lattimer–Prakash)</span><b id="s_eb"></b></div>
    <div class="kv"><span>ν̄e 带走 ℰ = E_b/6</span><b id="s_e6"></b></div>
    <div class="sl"><span>ν̄e 温度 T</span><input type="range" id="sT" min="2.5" max="6" step="0.05" value="4"><b id="vT"></b></div>
-   <h3>三台探测器:预期 vs 实测</h3>
+   <h3>预期与实测计数</h3>
    <div class="kv"><span>Kamiokande-II(E ≥ 7.5 MeV)</span><b id="s_kii"></b></div>
    <div class="kv"><span>IMB</span><b id="s_imb"></b></div>
    <div class="kv"><span>Baksan</span><b id="s_bak"></b></div>
    <p class="note" id="noteN"></p>
-   <h3>16.3 万年的旅程</h3>
+   <h3>传播时间</h3>
    <div class="kv"><span>距离 50 kpc → 光行时间</span><b id="s_ly"></b></div>
    <div class="sl"><span>中微子质量</span><input type="range" id="sMass" min="0" max="30" step="0.1" value="0"><b id="vMass"></b></div>
    <div class="kv"><span>10 MeV 中微子晚到</span><b id="s_dl"></b></div>
@@ -208,569 +522,11 @@ input[type=range]{accent-color:#4fc3d9;vertical-align:middle}
  </div>
 </div>
 
-<details id="honest"><summary>声明 · 哪些是真算,哪些是近似(点开)</summary><ol id="honestList"></ol></details>
+<details id="honest"><summary>方法、数据与模型局限</summary><ol id="honestList"></ol></details>
 <div id="fps"></div>
 <div id="err" class="hide"></div>
 <script>
-/*@@SSM-BEGIN*/
-/* BS05(AGS,OP) 标准太阳模型结构(Bahcall, Serenelli & Basu 2005 ApJ 621 L85),经 nuSQuIDS data/astro/bs05_agsop.dat;
-   重采样到 219 点:r[R☉] T[K] rho[g/cm³] L[L☉] X Y X3(³He) X12(¹²C) X14(¹⁴N) X16(¹⁶O) 质量分数 */
-const SSM={"r":[0,0.002,0.004,0.006,0.008,0.01,0.012,0.014,0.016,0.018,0.02,0.022,0.024,0.026,0.028,0.03,0.032,0.034,0.036,0.038,0.04,0.042,0.044,0.046,0.048,0.05,0.052,0.054,0.056,0.058,0.06,0.062,0.064,0.066,0.068,0.07,0.072,0.074,0.076,0.078,0.08,0.082,0.084,0.086,0.088,0.09,0.092,0.094,0.096,0.098,0.1,0.102,0.104,0.106,0.108,0.11,0.112,0.114,0.116,0.118,0.12,0.122,0.124,0.126,0.128,0.13,0.132,0.134,0.136,0.138,0.14,0.142,0.144,0.146,0.148,0.15,0.152,0.154,0.156,0.158,0.16,0.162,0.164,0.166,0.168,0.17,0.172,0.174,0.176,0.178,0.18,0.182,0.184,0.186,0.188,0.19,0.192,0.194,0.196,0.198,0.2,0.202,0.204,0.206,0.208,0.21,0.212,0.214,0.216,0.218,0.22,0.222,0.224,0.226,0.228,0.23,0.232,0.234,0.236,0.238,0.24,0.242,0.244,0.246,0.248,0.25,0.252,0.254,0.256,0.258,0.26,0.262,0.264,0.266,0.268,0.27,0.272,0.274,0.276,0.278,0.28,0.282,0.284,0.286,0.288,0.29,0.292,0.294,0.296,0.298,0.3,0.31,0.32,0.33,0.34,0.35,0.36,0.37,0.38,0.39,0.4,0.41,0.42,0.43,0.44,0.45,0.46,0.47,0.48,0.49,0.5,0.51,0.52,0.53,0.54,0.55,0.56,0.57,0.58,0.59,0.6,0.61,0.62,0.63,0.64,0.65,0.66,0.67,0.68,0.69,0.7,0.71,0.72,0.73,0.74,0.75,0.76,0.77,0.78,0.79,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98],"T":[15480000,15470000,15470000,15460000,15460000,15440000,15430000,15410000,15390000,15370000,15350000,15320000,15290000,15260000,15225000,15190000,15154000,15110000,15068000,15029000,14979000,14931000,14883000,14829000,14774000,14720000,14663000,14609000,14545000,14486000,14427000,14363000,14292000,14232000,14166000,14093000,14024000,13958000,13881000,13812000,13736000,13667000,13597000,13521000,13444000,13369000,13294000,13213000,13140000,13059000,12986000,12905000,12830000,12747000,12673000,12590000,12515000,12435000,12357000,12273000,12198000,12122000,12043000,11963000,11885000,11805000,11731000,11646000,11572000,11495000,11416000,11338000,11263000,11187000,11106000,11033000,10957000,10876000,10802000,10731000,10655000,10581000,10506000,10436000,10362000,10296000,10220000,10146000,10080000,10012000,9940400,9871800,9803200,9736000,9668600,9600800,9534700,9469100,9403800,9338800,9274700,9211100,9147300,9084900,9022800,8960900,8899900,8839100,8778600,8718800,8659700,8601100,8543400,8485000,8428400,8371700,8315300,8260200,8204700,8150100,8096000,8042700,7989400,7936400,7884100,7832200,7781500,7730500,7679800,7630200,7581000,7532200,7483600,7435300,7387300,7339800,7292900,7246600,7200700,7155100,7110100,7065700,7021500,6977500,6933900,6890700,6847800,6805600,6763600,6722000,6680800,6480300,6289000,6105900,5930200,5762400,5601700,5447400,5298700,5156000,5018300,4886400,4758900,4636300,4517700,4404000,4292900,4186600,4082300,3982300,3884800,3789900,3698400,3608400,3521100,3435100,3352000,3269700,3189200,3110500,3032100,2955100,2879000,2803100,2728000,2652600,2576500,2499300,2420500,2340500,2258000,2173100,2083200,1985300,1887200,1790600,1696600,1605200,1515200,1427900,1342800,1259800,1178600,1098700,1020800,944800,870390,797570,726390,656770,588520,521810,456450,392540,329950,268700,209110,151560,97665],"rho":[150.5,150.4,150.3,150.1,149.8,149.4,148.9,148.34,147.7,147,146.2,145.3,144.31,143.32,142.25,141.13,139.92,138.65,137.36,135.99,134.66,133.21,131.71,130.27,128.72,127.18,125.56,123.96,122.34,120.77,119.12,117.46,115.82,114.2,112.56,110.85,109.21,107.64,106.01,104.38,102.7,101.14,99.55,97.966,96.402,94.846,93.312,91.801,90.297,88.811,87.345,85.893,84.466,83.058,81.665,80.284,78.932,77.596,76.27,74.973,73.693,72.429,71.186,69.958,68.753,67.558,66.385,65.226,64.09,62.968,61.866,60.772,59.705,58.645,57.607,56.582,55.568,54.572,53.589,52.626,51.675,50.735,49.808,48.896,48.005,47.124,46.246,45.39,44.546,43.714,42.893,42.088,41.287,40.508,39.738,38.977,38.233,37.498,36.773,36.063,35.357,34.669,33.986,33.319,32.658,32.019,31.377,30.751,30.134,29.528,28.929,28.346,27.767,27.2,26.643,26.096,25.555,25.029,24.51,24.001,23.5,23.008,22.524,22.053,21.588,21.126,20.677,20.236,19.804,19.383,18.97,18.561,18.16,17.766,17.38,17.001,16.633,16.276,15.922,15.572,15.23,14.894,14.566,14.243,13.928,13.619,13.317,13.02,12.73,12.448,12.172,10.869,9.703,8.6589,7.7276,6.8959,6.1538,5.4942,4.9067,4.3843,3.9194,3.5055,3.1383,2.8107,2.519,2.2598,2.0294,1.8232,1.6398,1.476,1.3292,1.1983,1.0817,0.97696,0.88304,0.799,0.7235,0.65572,0.5948,0.53996,0.49065,0.44614,0.4061,0.3699,0.33723,0.30769,0.28101,0.25677,0.23481,0.21484,0.19676,0.18042,0.16575,0.15293,0.14152,0.13076,0.12051,0.11082,0.10157,0.092828,0.084559,0.076734,0.069347,0.06237,0.055805,0.049624,0.043828,0.038392,0.033319,0.028593,0.024207,0.020161,0.016444,0.013059,0.010005,0.0072892,0.0049204,0.0029144,0.0013267],"L":[0,0.00001,0.00006,0.00019,0.00046,0.00088667,0.001535,0.002425,0.0035985,0.005096,0.00694,0.0091736,0.011826,0.01491,0.018465,0.022515,0.027051,0.032098,0.037694,0.043806,0.050485,0.057686,0.065461,0.073782,0.082622,0.091978,0.1019,0.1123,0.12324,0.13465,0.14645,0.1588,0.17151,0.1846,0.1981,0.21198,0.22612,0.24058,0.25531,0.27035,0.28554,0.30096,0.31651,0.3322,0.34801,0.3639,0.37987,0.39579,0.4118,0.42778,0.44368,0.45955,0.4753,0.49094,0.50648,0.52188,0.53709,0.55206,0.56693,0.5815,0.5959,0.61004,0.62394,0.63754,0.65086,0.66393,0.67671,0.68917,0.70135,0.71322,0.72475,0.736,0.74692,0.75755,0.76787,0.77788,0.78757,0.79697,0.80606,0.81482,0.82329,0.83146,0.83937,0.84697,0.85427,0.86128,0.86803,0.8745,0.88074,0.8867,0.8924,0.89787,0.90312,0.90811,0.9129,0.91747,0.92183,0.92599,0.92998,0.93375,0.93736,0.9408,0.94407,0.94718,0.95016,0.95297,0.95564,0.95817,0.96059,0.9629,0.96506,0.96712,0.96908,0.97094,0.9727,0.97438,0.97596,0.97745,0.97886,0.9802,0.98148,0.98269,0.98383,0.98491,0.98593,0.9869,0.98782,0.98867,0.98949,0.99025,0.99098,0.99165,0.99228,0.99287,0.99341,0.9939,0.99435,0.99477,0.99514,0.99547,0.99578,0.99605,0.99631,0.99652,0.99673,0.9969,0.99707,0.99721,0.99735,0.99747,0.99758,0.99802,0.99832,0.99853,0.99867,0.99877,0.99884,0.9989,0.99892,0.99895,0.99896,0.99897,0.99897,0.99898,0.99897,0.99897,0.99897,0.99897,0.99896,0.99896,0.99896,0.99895,0.99895,0.99895,0.99895,0.99894,0.99894,0.99894,0.99894,0.99893,0.99893,0.99893,0.99893,0.99893,0.99893,0.99892,0.99892,0.99892,0.99892,0.99892,0.99892,0.99892,0.99892,0.99892,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891],"X":[0.36462,0.36464,0.36496,0.36553,0.36634,0.36738,0.36865,0.37014,0.37185,0.37379,0.37593,0.37828,0.38084,0.3836,0.38655,0.38969,0.393,0.39647,0.40013,0.40393,0.40789,0.41199,0.41623,0.4206,0.42508,0.42965,0.43434,0.43912,0.444,0.44895,0.45394,0.45904,0.46416,0.46933,0.47454,0.4798,0.48505,0.49033,0.49561,0.50092,0.5062,0.51147,0.51673,0.52195,0.52716,0.53232,0.53746,0.54252,0.54756,0.55254,0.55744,0.5623,0.56708,0.57179,0.57644,0.58101,0.58551,0.58991,0.59425,0.59849,0.60266,0.60674,0.61073,0.61463,0.61844,0.62217,0.62581,0.62935,0.63281,0.63617,0.63944,0.64264,0.64574,0.64875,0.65169,0.65454,0.65729,0.65998,0.66258,0.6651,0.66753,0.66989,0.67218,0.67439,0.67652,0.67857,0.68055,0.68246,0.68431,0.68608,0.68778,0.68943,0.69102,0.69254,0.694,0.69541,0.69676,0.69806,0.69931,0.70051,0.70166,0.70276,0.70382,0.70484,0.70581,0.70674,0.70765,0.7085,0.70932,0.71011,0.71086,0.71158,0.71227,0.71294,0.71357,0.71417,0.71475,0.71529,0.71582,0.71632,0.7168,0.71725,0.71769,0.7181,0.71849,0.71887,0.71922,0.71956,0.71989,0.72019,0.72048,0.72076,0.72103,0.7213,0.72155,0.7218,0.72204,0.72227,0.7225,0.72274,0.72297,0.72319,0.72342,0.72364,0.72386,0.72407,0.72428,0.72448,0.72469,0.72488,0.72508,0.72596,0.72674,0.7274,0.72797,0.72847,0.72891,0.7293,0.72968,0.73002,0.73035,0.73067,0.73097,0.73125,0.73153,0.73179,0.73205,0.73231,0.73256,0.73282,0.73307,0.73333,0.73357,0.73382,0.73407,0.73432,0.73456,0.73482,0.73506,0.73531,0.73553,0.73574,0.73592,0.73608,0.73622,0.73642,0.73686,0.73778,0.73952,0.7422,0.74561,0.7496,0.75413,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583],"Y":[0.62029,0.62025,0.61992,0.61934,0.61853,0.61749,0.61623,0.61473,0.61302,0.61109,0.60894,0.6066,0.60404,0.60129,0.59834,0.5952,0.5919,0.58842,0.58477,0.58097,0.57701,0.57292,0.56869,0.56432,0.55984,0.55527,0.55059,0.54581,0.54094,0.53599,0.531,0.52591,0.5208,0.51563,0.51043,0.50518,0.49993,0.49465,0.48937,0.48407,0.4788,0.47353,0.46828,0.46306,0.45786,0.4527,0.44757,0.44251,0.43748,0.43251,0.4276,0.42275,0.41798,0.41327,0.40863,0.40406,0.39956,0.39517,0.39084,0.3866,0.38244,0.37836,0.37437,0.37047,0.36667,0.36294,0.3593,0.35576,0.3523,0.34894,0.34568,0.34249,0.33939,0.33639,0.33346,0.33062,0.32789,0.32521,0.32263,0.32014,0.31772,0.31539,0.31312,0.31093,0.30882,0.30678,0.30481,0.30291,0.30107,0.29929,0.29759,0.29594,0.29435,0.29283,0.29135,0.28993,0.28857,0.28725,0.28598,0.28477,0.2836,0.28247,0.28139,0.28034,0.27934,0.27838,0.27744,0.27655,0.27569,0.27486,0.27407,0.2733,0.27257,0.27185,0.27117,0.2705,0.26987,0.26925,0.26865,0.26808,0.26753,0.26699,0.26646,0.26595,0.26546,0.26498,0.26451,0.26406,0.26362,0.2632,0.26279,0.26239,0.26202,0.26166,0.26133,0.26101,0.26072,0.26045,0.2602,0.25998,0.25977,0.25959,0.25942,0.25927,0.25913,0.25901,0.25889,0.25879,0.25869,0.2586,0.25851,0.25813,0.25779,0.25747,0.25717,0.25688,0.2566,0.25633,0.25606,0.25579,0.25551,0.25525,0.255,0.25475,0.2545,0.25426,0.25402,0.25378,0.25354,0.2533,0.25305,0.25281,0.25258,0.25234,0.25209,0.25185,0.25162,0.25137,0.25113,0.25089,0.25068,0.25047,0.25028,0.25012,0.24996,0.24974,0.24927,0.2483,0.24656,0.24405,0.2409,0.23718,0.23294,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905],"X3":[0.0000089,0.0000089,0.0000089233,0.00000897,0.00000904,0.00000912,0.000009225,0.00000935,0.0000094954,0.000009657,0.000009845,0.000010018,0.000010296,0.0000105,0.0000108,0.0000111,0.0000114,0.000011724,0.000012119,0.000012506,0.000013,0.000013397,0.000013874,0.00001441,0.00001496,0.000015604,0.000016201,0.000016821,0.000017582,0.000018315,0.000019047,0.000019962,0.000020802,0.000021711,0.000022689,0.000023739,0.000024829,0.000025935,0.000027141,0.000028465,0.000029782,0.000031155,0.000032663,0.000034249,0.00003586,0.000037596,0.000039419,0.000041322,0.000043388,0.000045474,0.000047707,0.000050092,0.000052555,0.000055162,0.000057887,0.000060735,0.000063799,0.000066958,0.000070336,0.000073917,0.00007764,0.000081537,0.000085646,0.000089938,0.000094491,0.00009936,0.00010461,0.00010972,0.00011517,0.00012124,0.00012753,0.00013414,0.00014067,0.00014834,0.00015559,0.00016368,0.00017191,0.00018087,0.0001899,0.00020013,0.0002108,0.00022138,0.0002328,0.00024466,0.00025768,0.00027079,0.00028494,0.0002992,0.00031508,0.00033111,0.00034828,0.0003667,0.00038579,0.00040529,0.0004258,0.00044824,0.0004715,0.00049611,0.00052169,0.000549,0.0005774,0.00060749,0.00063899,0.00067222,0.00070723,0.00074385,0.00078292,0.00082339,0.00086675,0.00091228,0.00096031,0.00101,0.0010617,0.001118,0.0011803,0.0012383,0.0013057,0.0013748,0.0014504,0.0015316,0.0016139,0.0017023,0.0017967,0.0018946,0.0019992,0.0021032,0.0022149,0.0023346,0.0024599,0.0025789,0.0026989,0.0028107,0.0029189,0.0030184,0.0031073,0.0031841,0.0032387,0.0032735,0.00329,0.00329,0.0032721,0.0032343,0.0031838,0.0031102,0.0030349,0.002945,0.0028577,0.0027537,0.0026517,0.0025474,0.0024429,0.0019516,0.0015358,0.0012087,0.00095353,0.00075585,0.00060555,0.00049007,0.00040107,0.0003339,0.00028177,0.00024199,0.00021091,0.00018825,0.00017007,0.00015616,0.00014475,0.00013702,0.00013015,0.00012549,0.00012177,0.00011852,0.00011618,0.00011456,0.000113,0.00011217,0.000111,0.00011056,0.00011,0.00010968,0.000109,0.000109,0.000109,0.00010815,0.000108,0.000108,0.000108,0.000108,0.000107,0.000107,0.000106,0.000104,0.000103,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101],"X12":[0.00000779,0.00000779,0.0000078,0.00000779,0.00000778,0.00000777,0.00000776,0.00000774,0.0000077246,0.000007703,0.00000768,0.0000076582,0.00000763,0.0000076,0.000007565,0.00000753,0.000007494,0.0000074576,0.0000074181,0.0000073694,0.0000073285,0.0000072806,0.0000072326,0.000007179,0.000007134,0.0000070792,0.0000070233,0.0000069686,0.0000069118,0.0000068556,0.0000067968,0.0000067325,0.0000066722,0.0000066044,0.0000065455,0.0000064795,0.0000064142,0.0000063476,0.0000062806,0.0000062117,0.0000061459,0.0000060772,0.0000060068,0.0000059413,0.0000058736,0.000005803,0.000005734,0.0000056629,0.0000055903,0.000005519,0.0000054476,0.0000053802,0.0000053098,0.0000052373,0.0000051727,0.0000050999,0.000005025,0.0000049597,0.0000048906,0.0000048154,0.0000047477,0.0000046775,0.0000046131,0.0000045583,0.0000045526,0.0000046917,0.000005232,0.0000066508,0.0000098947,0.000016347,0.000027935,0.000047251,0.000076941,0.00011895,0.00017676,0.00024875,0.00033759,0.00043957,0.00055461,0.00067892,0.00080902,0.00094233,0.0010767,0.0012066,0.0013325,0.0014499,0.0015662,0.0016683,0.0017704,0.0018506,0.0019286,0.0019998,0.002057,0.002111,0.0021626,0.0022044,0.0022457,0.0022764,0.0023013,0.0023269,0.0023432,0.0023579,0.0023722,0.0023864,0.0024,0.0024094,0.00242,0.0024229,0.00243,0.00243,0.00244,0.00244,0.00244,0.00244,0.0024487,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.0024473,0.0024423,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.0024329,0.00243,0.00243,0.00243,0.00243,0.0024218,0.00242,0.00242,0.00242,0.00242,0.00241,0.00241,0.00241,0.00241,0.00241,0.00241,0.0024,0.0024,0.0024,0.0024,0.0024,0.0024,0.00239,0.00239,0.00239,0.00239,0.00239,0.00239,0.00239,0.00239,0.00238,0.00238,0.00239,0.00239,0.00239,0.0023969,0.0024,0.0024,0.00237,0.00233,0.00228,0.00223,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218],"X14":[0.00373,0.00373,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.0037396,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.0037214,0.00372,0.00372,0.00372,0.00372,0.00372,0.00372,0.00372,0.00371,0.00371,0.00371,0.00371,0.00371,0.00371,0.00371,0.0037,0.0037,0.0037,0.0037,0.0037,0.0037,0.00369,0.00369,0.00369,0.00369,0.00369,0.00369,0.0036883,0.00368,0.00368,0.00368,0.0036728,0.00367,0.0036576,0.0036416,0.0036057,0.0035633,0.0034965,0.0034141,0.0032988,0.0031644,0.0030169,0.0028439,0.00266,0.0024633,0.0022663,0.0020735,0.0018912,0.0017188,0.0015618,0.0014169,0.0012868,0.0011795,0.0010891,0.0010156,0.00095271,0.00090184,0.00086046,0.00082867,0.00080292,0.00078285,0.00076708,0.00075434,0.00074493,0.0007377,0.00073184,0.00072734,0.00072372,0.00072093,0.00071906,0.00071689,0.00071571,0.00071441,0.000714,0.00071274,0.000712,0.00071183,0.00071103,0.000711,0.00071003,0.00071,0.00070975,0.000709,0.000709,0.00070878,0.000708,0.000708,0.000708,0.000708,0.00070729,0.000707,0.000707,0.00070695,0.0007064,0.000706,0.000706,0.000706,0.000706,0.00070575,0.00070524,0.000705,0.000705,0.000705,0.000705,0.00070478,0.00070431,0.000704,0.000704,0.000704,0.000704,0.000704,0.00070361,0.00070318,0.000703,0.000703,0.00070229,0.000702,0.000701,0.00070041,0.0007,0.00069918,0.00069873,0.000698,0.00069732,0.000697,0.00069643,0.000696,0.00069516,0.000695,0.000694,0.000694,0.00069367,0.000693,0.000693,0.000692,0.000692,0.00069118,0.000691,0.00069089,0.00069,0.00069,0.000689,0.000689,0.000689,0.000689,0.00068888,0.000689,0.000689,0.00068923,0.00069,0.000692,0.000694,0.00069335,0.00068521,0.00067232,0.000659,0.00064412,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631],"X16":[0.00606,0.00606,0.00607,0.00608,0.00608,0.00608,0.00609,0.0061,0.0061054,0.00611,0.00612,0.00613,0.00614,0.00615,0.006165,0.0061774,0.00619,0.0062,0.00621,0.00622,0.00623,0.00624,0.00625,0.00626,0.00627,0.00628,0.0062834,0.00629,0.0063,0.0063072,0.00631,0.0063187,0.00632,0.00632,0.00633,0.00633,0.00633,0.00633,0.0063347,0.00634,0.00634,0.00634,0.00634,0.00634,0.00634,0.00633,0.00633,0.00633,0.00633,0.00633,0.00633,0.00632,0.00632,0.00632,0.00632,0.00631,0.00631,0.00631,0.0063069,0.0063,0.0063,0.0063,0.00629,0.00629,0.00629,0.00628,0.00628,0.00628,0.0062741,0.00627,0.00627,0.00627,0.00626,0.00626,0.00626,0.00625,0.00625,0.00625,0.006241,0.00624,0.00624,0.00624,0.00623,0.00623,0.00623,0.00623,0.00622,0.00622,0.00622,0.00622,0.00621,0.00621,0.00621,0.00621,0.0062,0.0062,0.0062,0.0062,0.00619,0.00619,0.00619,0.00619,0.0061878,0.00618,0.00618,0.00618,0.00618,0.0061771,0.00617,0.00617,0.00617,0.00617,0.0061683,0.0061603,0.00616,0.00616,0.00616,0.0061575,0.00615,0.00615,0.00615,0.00615,0.00615,0.0061461,0.00614,0.00614,0.00614,0.00614,0.0061395,0.006134,0.00613,0.00613,0.00613,0.00613,0.00613,0.00613,0.0061273,0.0061223,0.00612,0.00612,0.00612,0.00612,0.0061184,0.0061138,0.00611,0.00611,0.00611,0.00611,0.00611,0.00611,0.00611,0.0061,0.00609,0.00609,0.00608,0.00608,0.0060718,0.00607,0.0060626,0.00606,0.0060507,0.00605,0.0060474,0.00604,0.00604,0.00603,0.00603,0.0060267,0.00602,0.00602,0.0060126,0.00601,0.00601,0.006,0.006,0.006,0.00599,0.00599,0.00599,0.00599,0.00598,0.00598,0.00598,0.00599,0.00599,0.006,0.0060169,0.0060315,0.0060335,0.0059621,0.00585,0.00573,0.0056012,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549]};
-/*@@SSM-END*/
-/*@@KERNEL-BEGIN*/
-/* ══════════ 中微子物理内核(纯计算,无 DOM;proto-nu.mjs 从本文件原样抽出对拍) ══════════
-   单位:L[km] E[GeV] 哈密顿量[km⁻¹];Y = n_e/N_A = ρ·Ye [mol/cm³]
-   3×3 复矩阵 = {r:Float64Array(9), i:Float64Array(9)},行主序;S[β][α] = 振幅 α→β            */
-const NU = (() => {
-'use strict';
-const HBARC_EV_KM = 1.973269804e-10;              // ħc [eV·km]
-const KOSC = 1e-9 / (2 * HBARC_EV_KM);            // Δm²[eV²]/(2E[GeV]) → km⁻¹ (=2.533865)
-const GF = 1.1663788e-5;                          // G_F/(ħc)³ [GeV⁻²]
-const HBARC_GEV_CM = 1.973269804e-14;
-const NA = 6.02214076e23;
-const VCC_EV = Math.SQRT2 * GF * HBARC_GEV_CM ** 3 * 1e9 * NA; // √2·G_F·n_e [eV] / (n_e/N_A)
-const VCC = VCC_EV / HBARC_EV_KM;                 // km⁻¹ / (mol/cm³) (=3.868e-4)
-const RSUN_KM = 695700, AU_KM = 1.495978707e8, REARTH_KM = 6371, C_KMS = 299792.458;
-const ALPHA = 1 / 137.035999, ME = 0.51099895;    // 精细结构常数;m_e [MeV]
-const NUFIT = { // NuFIT 6.0 (arXiv:2410.05380) Table 1,IC24 with SK-atm;Δm²3ℓ:NO=Δm²31,IO=Δm²32
-  NO: { s12: 0.308, s23: 0.470, s13: 0.02215, dcp: 212, dm21: 7.49e-5, dm3l: 2.513e-3 },
-  IO: { s12: 0.308, s23: 0.550, s13: 0.02231, dcp: 274, dm21: 7.49e-5, dm3l: -2.484e-3 } };
-const dm31Of = p => p.dm3l > 0 ? p.dm3l : p.dm3l + p.dm21;   // IO:Δm²31 = Δm²32 + Δm²21
-
-const cm = () => ({ r: new Float64Array(9), i: new Float64Array(9) });
-
-/* ── PMNS(标准参数化 U = R23·U13(δ)·R12)── */
-function pmns(p, out = cm()) {
-  const s12 = Math.sqrt(p.s12), c12 = Math.sqrt(1 - p.s12), s13 = Math.sqrt(p.s13), c13 = Math.sqrt(1 - p.s13);
-  const s23 = Math.sqrt(p.s23), c23 = Math.sqrt(1 - p.s23), d = p.dcp * Math.PI / 180, cd = Math.cos(d), sd = Math.sin(d);
-  const r = out.r, i = out.i;
-  r[0] = c12 * c13; i[0] = 0;  r[1] = s12 * c13; i[1] = 0;  r[2] = s13 * cd; i[2] = -s13 * sd;
-  r[3] = -s12 * c23 - c12 * s23 * s13 * cd; i[3] = -c12 * s23 * s13 * sd;
-  r[4] = c12 * c23 - s12 * s23 * s13 * cd;  i[4] = -s12 * s23 * s13 * sd;
-  r[5] = s23 * c13; i[5] = 0;
-  r[6] = s12 * s23 - c12 * c23 * s13 * cd;  i[6] = -c12 * c23 * s13 * sd;
-  r[7] = -c12 * s23 - s12 * c23 * s13 * cd; i[7] = -s12 * c23 * s13 * sd;
-  r[8] = c23 * c13; i[8] = 0;
-  return out;
-}
-/* 真空质量矩阵 M0 = U·diag(0,Δm²21,Δm²31)·U† [eV²];反中微子取复共轭 */
-function massMatrix(p, anti = false) {
-  const U = pmns(p), m = [0, p.dm21, dm31Of(p)], M = cm();
-  for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
-    let sr = 0, si = 0;
-    for (let k = 0; k < 3; k++) { // U_ak m_k conj(U_bk)
-      const ar = U.r[3 * a + k], ai = U.i[3 * a + k], br = U.r[3 * b + k], bi = -U.i[3 * b + k];
-      sr += m[k] * (ar * br - ai * bi); si += m[k] * (ar * bi + ai * br);
-    }
-    M.r[3 * a + b] = sr; M.i[3 * a + b] = anti ? -si : si;
-  }
-  return M;
-}
-/* H = (Δm²/2E)·M0 + diag(±V,0,0) [km⁻¹] */
-function hamiltonian(M0, E, Y, anti, H = cm()) {
-  const f = KOSC / E;
-  for (let k = 0; k < 9; k++) { H.r[k] = f * M0.r[k]; H.i[k] = f * M0.i[k]; }
-  H.r[0] += (anti ? -1 : 1) * VCC * Y;
-  return H;
-}
-
-/* ── 3×3 厄米本征:Cardano 三角式本征值 + Lagrange 投影子(只需本征值)──
-   A = H − tr/3;λ³ + pλ + q = 0;P_k = (A² + λ_k A + (λ_k²+p) I)/(3λ_k²+p)
-   输出 ws.lam[0..2] 升序;ws.P[k] = 投影子 */
-function eigWS() { return { lam: new Float64Array(3), P: [cm(), cm(), cm()], A2: cm(), t: 0 }; }
-function eig(H, ws) {
-  const Hr = H.r, Hi = H.i, t = (Hr[0] + Hr[4] + Hr[8]) / 3;
-  const a0 = Hr[0] - t, a4 = Hr[4] - t, a8 = Hr[8] - t;
-  const a1r = Hr[1], a1i = Hi[1], a2r = Hr[2], a2i = Hi[2], a5r = Hr[5], a5i = Hi[5];
-  const n1 = a1r * a1r + a1i * a1i, n2 = a2r * a2r + a2i * a2i, n5 = a5r * a5r + a5i * a5i;
-  const p = a0 * a4 + a0 * a8 + a4 * a8 - n1 - n2 - n5;
-  const re3 = (a1r * a5r - a1i * a5i) * a2r + (a1r * a5i + a1i * a5r) * a2i; // Re(a01·a12·a20)
-  const det = a0 * a4 * a8 + 2 * re3 - a0 * n5 - a4 * n2 - a8 * n1;
-  const lam = ws.lam;
-  if (!(p < 0)) { lam[0] = lam[1] = lam[2] = 0; }
-  else {
-    const m = Math.sqrt(-p / 3);
-    let c = (det / 2) / (m * m * m);                  // = (3q/2p)√(−3/p),q = −det,p = −3m²
-    c = c > 1 ? 1 : c < -1 ? -1 : c;
-    const ph = Math.acos(c) / 3;
-    lam[0] = 2 * m * Math.cos(ph + 2 * Math.PI / 3);
-    lam[1] = 2 * m * Math.cos(ph - 2 * Math.PI / 3);
-    lam[2] = 2 * m * Math.cos(ph);
-  }
-  ws.t = t;
-  // A²(A 厄米:A_ij = conj(A_ji))
-  const Ar = [a0, a1r, a2r, a1r, a4, a5r, a2r, a5r, a8], Ai = [0, a1i, a2i, -a1i, 0, a5i, -a2i, -a5i, 0];
-  const Br = ws.A2.r, Bi = ws.A2.i;
-  for (let r = 0; r < 3; r++) for (let c2 = 0; c2 < 3; c2++) {
-    let sr = 0, si = 0;
-    for (let k = 0; k < 3; k++) {
-      const xr = Ar[3 * r + k], xi = Ai[3 * r + k], yr = Ar[3 * k + c2], yi = Ai[3 * k + c2];
-      sr += xr * yr - xi * yi; si += xr * yi + xi * yr;
-    }
-    Br[3 * r + c2] = sr; Bi[3 * r + c2] = si;
-  }
-  for (let k = 0; k < 3; k++) {
-    const l = lam[k], den = 3 * l * l + p, inv = den !== 0 ? 1 / den : 0, P = ws.P[k];
-    for (let j = 0; j < 9; j++) { P.r[j] = (Br[j] + l * Ar[j]) * inv; P.i[j] = (Bi[j] + l * Ai[j]) * inv; }
-    const dg = (l * l + p) * inv; P.r[0] += dg; P.r[4] += dg; P.r[8] += dg;
-  }
-  return ws;
-}
-/* 恒定 H 下传播 L:ψ ← Σ_k e^{−iλ_k L} P_k ψ(丢全局相位) */
-function stepState(ws, L, psr, psi) {
-  let o0r = 0, o0i = 0, o1r = 0, o1i = 0, o2r = 0, o2i = 0;
-  for (let k = 0; k < 3; k++) {
-    const P = ws.P[k], ph = -ws.lam[k] * L, er = Math.cos(ph), ei = Math.sin(ph), Pr = P.r, Pi = P.i;
-    for (let row = 0; row < 3; row++) {
-      const b = 3 * row;
-      const vr = Pr[b] * psr[0] - Pi[b] * psi[0] + Pr[b + 1] * psr[1] - Pi[b + 1] * psi[1] + Pr[b + 2] * psr[2] - Pi[b + 2] * psi[2];
-      const vi = Pr[b] * psi[0] + Pi[b] * psr[0] + Pr[b + 1] * psi[1] + Pi[b + 1] * psr[1] + Pr[b + 2] * psi[2] + Pi[b + 2] * psr[2];
-      const wr = er * vr - ei * vi, wi = er * vi + ei * vr;
-      if (row === 0) { o0r += wr; o0i += wi; } else if (row === 1) { o1r += wr; o1i += wi; } else { o2r += wr; o2i += wi; }
-    }
-  }
-  psr[0] = o0r; psi[0] = o0i; psr[1] = o1r; psi[1] = o1i; psr[2] = o2r; psi[2] = o2i;
-}
-/* 振荡平均(去相干)味道含量:P̄_α = Σ_k ⟨ψ|P_k|ψ⟩·(P_k)_αα */
-function avgFlavor(ws, psr, psi, out) {
-  out[0] = out[1] = out[2] = 0;
-  for (let k = 0; k < 3; k++) {
-    const P = ws.P[k], Pr = P.r, Pi = P.i;
-    let w = 0; // ⟨ψ|P|ψ⟩ (实)
-    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
-      const pr = Pr[3 * a + b], pi = Pi[3 * a + b]; // conj(ψ_a) P_ab ψ_b
-      w += (psr[a] * (pr * psr[b] - pi * psi[b]) + psi[a] * (pr * psi[b] + pi * psr[b]));
-    }
-    out[0] += w * Pr[0]; out[1] += w * Pr[4]; out[2] += w * Pr[8];
-  }
-  return out;
-}
-
-/* ── 分段传播:segs = [[L,Y],...];返回 α 出发的 [P→e, P→μ, P→τ] ── */
-const _ws = eigWS(), _H = cm();
-function probSegs(M0, E, segs, alpha, anti, out = [0, 0, 0]) {
-  const psr = [0, 0, 0], psi = [0, 0, 0]; psr[alpha] = 1;
-  for (let s = 0; s < segs.length; s++) {
-    const L = segs[s][0]; if (!(L > 0)) continue;
-    eig(hamiltonian(M0, E, segs[s][1], anti, _H), _ws);
-    stepState(_ws, L, psr, psi);
-  }
-  for (let b = 0; b < 3; b++) out[b] = psr[b] * psr[b] + psi[b] * psi[b];
-  return out;
-}
-/* 恒密度沿程曲线:一次本征分解,多个 L 只算相位(②束流管/曲线用) */
-function probAlongConst(M0, E, Y, alpha, anti, Ls, out) {
-  eig(hamiltonian(M0, E, Y, anti, _H), _ws);
-  const lam = _ws.lam, P = _ws.P;
-  for (let j = 0; j < Ls.length; j++) {
-    const L = Ls[j];
-    for (let b = 0; b < 3; b++) {
-      let ar = 0, ai = 0;
-      for (let k = 0; k < 3; k++) {
-        const ph = -lam[k] * L, er = Math.cos(ph), ei = Math.sin(ph), pr = P[k].r[3 * b + alpha], pi = P[k].i[3 * b + alpha];
-        ar += er * pr - ei * pi; ai += er * pi + ei * pr;
-      }
-      out[3 * j + b] = ar * ar + ai * ai;
-    }
-  }
-  return out;
-}
-
-/* ── PREM(Dziewonski & Anderson 1981)密度多项式 ρ(x),x=r/6371 ── */
-const PREM = [ // [r_top km, a0, a1, a2, a3, Ye]
-  [1221.5, 13.0885, 0, -8.8381, 0, 0.4656],
-  [3480.0, 12.5815, -1.2638, -3.6426, -5.5281, 0.4656],
-  [5701.0, 7.9565, -6.4761, 5.5283, -3.0807, 0.4957],
-  [5771.0, 5.3197, -1.4836, 0, 0, 0.4957],
-  [5971.0, 11.2494, -8.0298, 0, 0, 0.4957],
-  [6151.0, 7.1089, -3.8045, 0, 0, 0.4957],
-  [6346.6, 2.6910, 0.6924, 0, 0, 0.4957],
-  [6356.0, 2.900, 0, 0, 0, 0.4957],
-  [6368.0, 2.600, 0, 0, 0, 0.4957],
-  [6371.0, 1.020, 0, 0, 0, 0.4957]];
-function premLayer(r) { for (let k = 0; k < PREM.length; k++) if (r <= PREM[k][0]) return k; return -1; }
-function premRho(r) {
-  const k = premLayer(r); if (k < 0) return 0;
-  const c = PREM[k], x = r / REARTH_KM; return c[1] + x * (c[2] + x * (c[3] + x * c[4]));
-}
-function premY(r) { const k = premLayer(r); return k < 0 ? 0 : premRho(r) * PREM[k][5]; }
-/* 大气中微子路径:天顶角余弦 cz(−1 = 自正下方穿地心),产生高度 h km;返回 {segs, L, Lc} */
-function earthPath(cz, h = 15, maxStep = 100) {
-  const R = REARTH_KM, L = Math.sqrt((R + h) ** 2 - R * R * (1 - cz * cz)) - R * cz;
-  const segs = [];
-  const Lc = cz < 0 ? -2 * R * cz : 0;
-  if (L - Lc > 0) segs.push([L - Lc, 0]);
-  if (Lc > 0) {
-    const rmin2 = R * R * (1 - cz * cz), xs = [0, Lc];
-    for (const lay of PREM) {
-      const rb = lay[0]; if (rb >= R || rb * rb <= rmin2) continue;
-      const d = Math.sqrt(rb * rb - rmin2); xs.push(Lc / 2 - d, Lc / 2 + d);
-    }
-    xs.sort((a, b) => a - b);
-    for (let j = 1; j < xs.length; j++) {
-      const len = xs[j] - xs[j - 1]; if (len <= 1e-9) continue;
-      const n = Math.max(1, Math.ceil(len / maxStep)), dl = len / n;
-      for (let q = 0; q < n; q++) {
-        const xm = xs[j - 1] + (q + 0.5) * dl, rr = Math.sqrt(rmin2 + (xm - Lc / 2) ** 2);
-        segs.push([dl, premY(rr)]);
-      }
-    }
-  }
-  return { segs, L, Lc };
-}
-
-/* ══════════ 太阳 ══════════ */
-let ssm = null;
-function ssmInit(S) {
-  const n = S.r.length, Y = new Float64Array(n);
-  for (let k = 0; k < n; k++) Y[k] = S.rho[k] * (1 + S.X[k]) / 2;   // 全电离:Ye=(1+X)/2
-  const k1 = n - 1, k0 = n - 6, hs = (S.r[k1] - S.r[k0]) / Math.log(Y[k0] / Y[k1]); // 表外指数延拓的标高
-  ssm = { S, n, Y, rEnd: S.r[k1], YEnd: Y[k1], hs };
-  return ssm;
-}
-function solarIdx(r) { const R = ssm.S.r; let lo = 0, hi = ssm.n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (R[m] <= r) lo = m; else hi = m; } return lo; }
-function solarY(r) { // n_e/N_A(r/R☉),对数线性插值
-  if (r >= ssm.rEnd) return r > 1.0 ? 0 : ssm.YEnd * Math.exp(-(r - ssm.rEnd) / ssm.hs);
-  if (r <= 0) return ssm.Y[0];
-  const R = ssm.S.r, k = solarIdx(r), f = (r - R[k]) / (R[k + 1] - R[k]);
-  return Math.exp(Math.log(ssm.Y[k]) * (1 - f) + Math.log(ssm.Y[k + 1]) * f);
-}
-function solarCol(col, r, log) {
-  const R = ssm.S.r, A = ssm.S[col];
-  if (r <= 0) return A[0]; if (r >= ssm.rEnd) return A[ssm.n - 1];
-  const k = solarIdx(r), f = (r - R[k]) / (R[k + 1] - R[k]);
-  return log ? Math.exp(Math.log(A[k]) * (1 - f) + Math.log(A[k + 1]) * f) : A[k] * (1 - f) + A[k + 1] * f;
-}
-/* 物质本征态味道含量 |U^m_αk|²(E,r) —— 太阳绝热演化的全部所需 */
-function matterContent(M0, E, Y, anti, out) { // out[3α+k]
-  eig(hamiltonian(M0, E, Y, anti, _H), _ws);
-  for (let k = 0; k < 3; k++) { const Pr = _ws.P[k].r; out[k] = Pr[0]; out[3 + k] = Pr[4]; out[6 + k] = Pr[8]; }
-  return out;
-}
-/* 太阳表:Es[MeV] × rs[R☉] → Float32 [ie][ir][9] */
-function solarTable(M0, Es, rs) {
-  const T = new Float32Array(Es.length * rs.length * 9), tmp = new Float64Array(9);
-  for (let i = 0; i < Es.length; i++) for (let j = 0; j < rs.length; j++) {
-    matterContent(M0, Es[i] * 1e-3, solarY(rs[j]), false, tmp);
-    T.set(tmp, (i * rs.length + j) * 9);
-  }
-  return T;
-}
-/* 绝热:产生于 r0 的 ν_e 在 r 处的平均味道;r≥1 即真空(=到达地球) */
-function solarFlavorAt(M0, Emev, r0, r, out = [0, 0, 0]) {
-  const w = new Float64Array(9), c = new Float64Array(9);
-  matterContent(M0, Emev * 1e-3, solarY(r0), false, w);
-  matterContent(M0, Emev * 1e-3, r >= 1 ? 0 : solarY(r), false, c);
-  for (let a = 0; a < 3; a++) { out[a] = 0; for (let k = 0; k < 3; k++) out[a] += w[k] * c[3 * a + k]; }
-  return out;
-}
-function solarPee(M0, Emev, r0) { return solarFlavorAt(M0, Emev, r0, 1.0)[0]; }
-
-/* ── 核反应:Gamow 峰数值积分(形状 + pp 绝对率)── */
-const AMU = 931.49410242, KB_MEV = 8.617333262e-11, C_CMS = 2.99792458e10;
-const REAC = { // Z1 Z2 A1 A2
-  pp: [1, 1, 1.007276, 1.007276], p3: [2, 1, 3.014932, 1.007276], h34: [2, 2, 3.014932, 4.001506],
-  p7: [4, 1, 7.014735, 1.007276], p12: [6, 1, 11.996709, 1.007276], p14: [7, 1, 13.999234, 1.007276], p16: [8, 1, 15.990527, 1.007276] };
-/* ⟨σv⟩/S(0) [cm³ s⁻¹ /(MeV·cm²)],S(E)=S0(1+s1·E);T[K] */
-function sigv(key, T, s1 = 0) {
-  const [Z1, Z2, A1, A2] = REAC[key], mu = A1 * A2 / (A1 + A2) * AMU, kT = KB_MEV * T;
-  const b = Math.PI * ALPHA * Z1 * Z2 * Math.sqrt(2 * mu), E0 = Math.pow(b * kT / 2, 2 / 3);
-  const w = 4 * Math.sqrt(E0 * kT / 3), lo = Math.max(E0 - 5 * w, E0 * 0.02), hi = E0 + 7 * w, n = 400, h = (hi - lo) / n;
-  let s = 0;
-  for (let k = 0; k <= n; k++) {
-    const E = lo + k * h, f = (1 + s1 * E) * Math.exp(-E / kT - b / Math.sqrt(E));
-    s += f * (k === 0 || k === n ? 1 : k % 2 ? 4 : 2);
-  }
-  return C_CMS * Math.sqrt(8 / (Math.PI * mu)) * Math.pow(kT, -1.5) * s * h / 3;
-}
-function screen(Z1Z2, r) { // Salpeter 弱屏蔽 exp(0.188 Z1Z2 ζ ρ^½ T6^−3/2)
-  const X = solarCol('X', r), Yh = solarCol('Y', r), Zm = Math.max(0, 1 - X - Yh);
-  const zeta = Math.sqrt(2 * X + 1.5 * Yh + 4.0 * Zm); // Σ(Z²+Z)X/A;重元素取 ~4(C/N/O 为 3.5–4.5)
-  const rho = solarCol('rho', r, true), T6 = solarCol('T', r, true) / 1e6;
-  return Math.exp(0.188 * Z1Z2 * zeta * Math.sqrt(rho) * Math.pow(T6, -1.5));
-}
-/* 各源单位体积产生率(相对形状;pp 为绝对 cm⁻³ s⁻¹,S11 = 4.01e-25 MeV·b, S'/S = 11.2 MeV⁻¹) */
-const S11 = 4.01e-25 * 1e-24;
-function prodRate(src, r) {
-  const rho = solarCol('rho', r, true), T = solarCol('T', r, true), X = solarCol('X', r), Yh = solarCol('Y', r);
-  const np = rho * X * NA / 1.007825, ne = rho * (1 + X) / 2 * NA, T6 = T / 1e6;
-  const n3 = rho * solarCol('X3', r, true) * NA / 3.016029, n4 = rho * Yh * NA / 4.002603;
-  const ecap = ne / Math.sqrt(T6);                                  // ⁷Be 电子俘获 ∝ n_e T^−½
-  switch (src) {
-    case 'pp': return 0.5 * np * np * S11 * sigv('pp', T, 11.2) * screen(1, r);
-    case 'pep': return np * np * sigv('pp', T) * screen(1, r) * ne / Math.sqrt(T6);   // pep/pp ∝ n_e T^−½
-    case 'hep': return n3 * np * sigv('p3', T) * screen(2, r);
-    case 'be7': return n3 * n4 * sigv('h34', T) * screen(4, r);
-    case 'b8': return n3 * n4 * sigv('h34', T) * screen(4, r) * np * sigv('p7', T) * screen(4, r) / ecap;
-    case 'n13': return rho * solarCol('X12', r, true) * NA / 12 * np * sigv('p12', T) * screen(6, r);
-    case 'o15': return rho * solarCol('X14', r, true) * NA / 14.003074 * np * sigv('p14', T) * screen(7, r);
-    case 'f17': return rho * solarCol('X16', r, true) * NA / 15.994915 * np * sigv('p16', T) * screen(8, r);
-  }
-  return 0;
-}
-const SOURCES = ['pp', 'pep', 'hep', 'be7', 'b8', 'n13', 'o15', 'f17'];
-/* 产生分布 dF/dr(归一化,网格 rs);4πr² 权重 */
-function prodDist(src, rs) {
-  const f = new Float64Array(rs.length); let s = 0;
-  for (let k = 0; k < rs.length; k++) { f[k] = 4 * Math.PI * rs[k] * rs[k] * prodRate(src, rs[k]); }
-  for (let k = 1; k < rs.length; k++) s += 0.5 * (f[k] + f[k - 1]) * (rs[k] - rs[k - 1]);
-  for (let k = 0; k < rs.length; k++) f[k] /= s;
-  return f;
-}
-/* pp 总率 → 地球处 pp 通量(绝对,真算) */
-function ppFluxEarth(nr = 600) {
-  const Rcm = RSUN_KM * 1e5; let s = 0, prev = 0;
-  for (let k = 0; k <= nr; k++) {
-    const r = 0.5 * k / nr, v = 4 * Math.PI * (r * Rcm) ** 2 * prodRate('pp', r);
-    if (k) s += 0.5 * (v + prev) * (0.5 / nr) * Rcm; prev = v;
-  }
-  return s / (4 * Math.PI * (AU_KM * 1e5) ** 2);
-}
-
-/* ── 能谱(MeV):允许型 β⁺ 形状 + Fermi 函数;⁸B 对 ⁸Be* 宽态卷积;谱线 ── */
-function betaNu(Ev, Q, Z) {
-  const T = Q - Ev; if (T <= 0 || Ev <= 0) return 0;
-  const W = T + ME, p = Math.sqrt(T * (T + 2 * ME)), x = -2 * Math.PI * Z * ALPHA * W / p;
-  return Ev * Ev * p * W * (x / (1 - Math.exp(-x)));
-}
-const SPEC = { // 连续谱端点 Q[MeV] 与子核电荷;线谱 [E, 分支];⁸B 用实测表
-  pp: { Q: 0.42024, Z: 1 }, hep: { Q: 18.773, Z: 2 }, n13: { Q: 1.1985, Z: 6 }, o15: { Q: 1.7317, Z: 7 }, f17: { Q: 1.7380, Z: 8 },
-  b8: { Q: 15.5 },
-  be7: { lines: [[0.8618, 0.8956], [0.3842, 0.1044]] }, pep: { lines: [[1.4422, 1]] } };
-/* ⁸B 中微子谱:Winter, Freedman, Rehm & Schiffer, PRC 73, 025503 (2006) 表 4(P=dN/dE,∫=1000),0.4 MeV 抽样 */
-const B8W = [0.4, 2.507, 8.772, 17.735, 28.528, 40.447, 52.903, 65.401, 77.526, 88.931, 99.331, 108.497, 116.250, 122.457, 127.028,
-  129.914, 131.101, 130.611, 128.497, 124.843, 119.758, 113.378, 105.862, 97.390, 88.161, 78.387, 68.298, 58.131, 48.131, 38.545,
-  29.616, 21.579, 14.647, 9.005, 4.787, 2.058, 0.694, 0.196, 0.047]; // 首项=步长;其后 E=0.4,0.8,…,15.2
-function b8Shape(Ev) { // 单调三次 Hermite(Fritsch–Carlson);E<0.4 段按表首行 (0.1, 0.214) 的幂律
-  const h = B8W[0], n = B8W.length - 1, P = k => k <= 0 ? 0 : k > n ? 0 : B8W[k];
-  if (Ev <= 0 || Ev >= 15.5) return 0;
-  if (Ev < h) return 2.507 * Math.pow(Ev / h, Math.log(2.507 / 0.214) / Math.log(4));
-  if (Ev >= n * h) return Math.max(0, B8W[n] * (15.5 - Ev) / (15.5 - n * h));
-  const k = Math.floor(Ev / h), t = Ev / h - k, y0 = P(k), y1 = P(k + 1);
-  const sl = j => { const a = P(j) - P(j - 1), b = P(j + 1) - P(j); return a * b <= 0 ? 0 : 2 * a * b / (a + b); };
-  const m0 = sl(k), m1 = sl(k + 1), t2 = t * t, t3 = t2 * t;
-  return Math.max(0, (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * m1);
-}
-function specShape(src, Ev) { const s = SPEC[src]; if (src === 'b8') return b8Shape(Ev); return s.Q ? betaNu(Ev, s.Q, s.Z) : 0; }
-/* 归一化连续谱表 {E, f, cdf, mean} */
-function specTable(src, n = 600) {
-  const s = SPEC[src], Emax = s.Q, E = new Float64Array(n + 1), f = new Float64Array(n + 1);
-  for (let k = 0; k <= n; k++) { E[k] = Emax * k / n; f[k] = specShape(src, E[k]); }
-  const cdf = new Float64Array(n + 1); let m = 0;
-  for (let k = 1; k <= n; k++) { const d = 0.5 * (f[k] + f[k - 1]) * (E[k] - E[k - 1]); cdf[k] = cdf[k - 1] + d; m += 0.5 * (f[k] * E[k] + f[k - 1] * E[k - 1]) * (E[k] - E[k - 1]); }
-  const Z = cdf[n]; for (let k = 0; k <= n; k++) { f[k] /= Z; cdf[k] /= Z; }
-  return { E, f, cdf, mean: m / Z, Emax };
-}
-const B16 = { pp: 5.98e10, pep: 1.44e8, hep: 7.98e3, be7: 4.93e9, b8: 5.46e6, n13: 2.78e8, o15: 2.05e8, f17: 5.29e6 }; // cm⁻²s⁻¹ (Vinyoles+2017)
-const B16ERR = { pp: 0.006, pep: 0.01, hep: 0.30, be7: 0.06, b8: 0.12, n13: 0.15, o15: 0.17, f17: 0.20 };
-
-/* ── ν–e 弹性散射(树图级):σ(E) 对反冲 T∈[T1,Tmax] 积分 [cm²] ── */
-const SW2 = 0.23122, SIG0 = 2 * (GF * 1e-6) ** 2 * (HBARC_GEV_CM * 1e3) ** 2 * ME / Math.PI; // cm²/MeV
-function sigmaNuE(Ev, flavor, T1 = 0) { // flavor 0=e,1/2=μτ
-  const gL = flavor === 0 ? 0.5 + SW2 : -0.5 + SW2, gR = SW2, Tm = 2 * Ev * Ev / (ME + 2 * Ev);
-  if (Tm <= T1) return 0;
-  const a = gL * gL * (Tm - T1), b = gR * gR * (Ev / 3) * ((1 - T1 / Ev) ** 3 - (1 - Tm / Ev) ** 3), c = gL * gR * ME * (Tm * Tm - T1 * T1) / (2 * Ev * Ev);
-  return SIG0 * (a + b - c);
-}
-/* 相干弹性 ν–核散射 CEvNS(全相干,F≈1;Q_W = N − (1−4sin²θ_W)Z) [cm²] */
-function sigmaCEvNS(Ev, Z, N) {
-  const QW = N - (1 - 4 * SW2) * Z, G2 = (GF * 1e-6) ** 2 * (HBARC_GEV_CM * 1e3) ** 2;
-  return G2 * Ev * Ev * QW * QW / (4 * Math.PI);
-}
-
-/* ══════════ ③ 探测器:水中的 Cherenkov 光(PDG 2024 水参数;Super-K 几何) ══════════ */
-const WATER = { ZA: 0.55509, I: 79.7e-6, a: 0.0912, k: 3.4773, x0: 0.2400, x1: 2.8004, Cbar: 3.5017, X0: 36.08, Ec: 78.33, RM: 9.768, n: 1.333 };
-const KBB = 0.307075, MMU = 105.6583755, MPI0 = 134.9768, MN = 939.56542052, MP = 938.27208816;
-function deltaW(bg) { const x = Math.log10(bg), W = WATER; if (x >= W.x1) return 2 * Math.LN10 * x - W.Cbar; if (x >= W.x0) return 2 * Math.LN10 * x - W.Cbar + W.a * Math.pow(W.x1 - x, W.k); return 0; }
-/* Bethe–Bloch 平均电离损失 [MeV cm²/g](水 ρ=1 → MeV/cm),含 Sternheimer 密度效应 */
-function dEdxBB(T, M = MMU) {
-  const g = 1 + T / M, bg2 = g * g - 1, b2 = bg2 / (g * g), r = ME / M, Tmax = 2 * ME * bg2 / (1 + 2 * g * r + r * r);
-  return KBB * WATER.ZA / b2 * (0.5 * Math.log(2 * ME * bg2 * Tmax / (WATER.I * WATER.I)) - b2 - deltaW(Math.sqrt(bg2)) / 2);
-}
-/* CSDA 射程 [cm] = ∫dT/(dE/dx),ln T 网格 Simpson,自 2 MeV 起(以下贡献 < 0.03 cm) */
-function rangeCSDA(T, M = MMU) {
-  if (T <= 2) return 0; const n = 400, a = Math.log(2), b = Math.log(T), h = (b - a) / n; let s = 0;
-  for (let k = 0; k <= n; k++) { const t = Math.exp(a + k * h); s += t / dEdxBB(t, M) * (k === 0 || k === n ? 1 : k % 2 ? 4 : 2); }
-  return s * h / 3;
-}
-const thrT = (M, n = WATER.n) => M * (1 / Math.sqrt(1 - 1 / (n * n)) - 1);           // Cherenkov 动能阈
-function ftYield(beta, n = WATER.n, l1 = 300, l2 = 600) { const s2 = 1 - 1 / (beta * beta * n * n); return s2 > 0 ? 2 * Math.PI * ALPHA * (1e7 / l1 - 1e7 / l2) * s2 : 0; } // Frank–Tamm 光子/cm
-/* 探测效率:光子落到光阴极后被记为 1 p.e. 的概率取单一常数 eff,由 skCalibrate 用 SK-I "μ 子 Q ≃ 25 p.e./cm" 标定
-   (QE 曲线未能从 SK 原文核实,故不建模其形状;电子簇射 350 MeV ↔ 3000 p.e. 留作独立检验) */
-const SKG = { R: 1690, H: 3620, rp: 25, cov: 0.40, n: 1.33, Latt: 12000, eff: 0.2 };   // cm;SK-I:ID 半径 16.9 m 高 36.2 m,50 cm PMT,覆盖 40%
-/* 电子减速发光:动能 T 的电子(含 δ 电子)从 T 慢到阈值的累计 Frank–Tamm 光子数,dE/dx 取常数 2 MeV/cm(声明) */
-const TTHR_E = thrT(ME, SKG.n);
-const DLT = (() => { const n = 300, lo = Math.log(TTHR_E), hi = Math.log(300), Ts = new Float64Array(n + 1), Ls = new Float64Array(n + 1); let acc = 0, pT = 0, pY = 0;
-  for (let k = 0; k <= n; k++) { const T = Math.exp(lo + (hi - lo) * k / n), g = 1 + T / ME, Y = ftYield(Math.sqrt(1 - 1 / (g * g)), SKG.n); if (k) acc += 0.5 * (Y + pY) * (T - pT) / 2.0; Ts[k] = T; Ls[k] = acc; pT = T; pY = Y; }
-  return { Ts, Ls, lo, hi, n }; })();
-function deltaLight(T) { if (T <= DLT.Ts[0]) return 0; const x = Math.min(DLT.n, (Math.log(T) - DLT.lo) / (DLT.hi - DLT.lo) * DLT.n), k = Math.min(DLT.n - 1, Math.floor(x)), f = x - k; return DLT.Ls[k] * (1 - f) + DLT.Ls[k + 1] * f; }
-/* PMT 布局:间距由 40% 覆盖率与 50 cm 管径反推;桶身 φ×z 网格 + 端盖方格(中心离边 ≥ s/2) */
-function skLayout() {
-  const G = SKG, s = Math.sqrt(Math.PI * G.rp * G.rp / G.cov), nphi = Math.round(2 * Math.PI * G.R / s), nz = Math.floor(G.H / s), dz = G.H / nz;
-  const pos = [], kind = [], m = Math.ceil(G.R / s) + 1, W2 = 2 * m + 1, grid = [new Int32Array(W2 * W2).fill(-1), new Int32Array(W2 * W2).fill(-1)];
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nphi; i++) { const ph = (i + 0.5) / nphi * 2 * Math.PI; pos.push(G.R * Math.cos(ph), G.R * Math.sin(ph), -G.H / 2 + (j + 0.5) * dz); kind.push(0); }
-  for (const cap of [1, 2]) for (let iy = -m; iy <= m; iy++) for (let ix = -m; ix <= m; ix++) {
-    const x = ix * s, y = iy * s; if (Math.hypot(x, y) > G.R - s / 2) continue;
-    grid[cap - 1][(iy + m) * W2 + ix + m] = kind.length; pos.push(x, y, cap === 1 ? G.H / 2 : -G.H / 2); kind.push(cap);
-  }
-  return { pos: Float32Array.from(pos), kind: Uint8Array.from(kind), n: kind.length, s, nphi, nz, dz, m, W2, grid, nBarrel: nphi * nz };
-}
-function pmtAt(L, x, y, z, part) {
-  const rp2 = SKG.rp * SKG.rp;
-  if (part === 0) {
-    let ph = Math.atan2(y, x); if (ph < 0) ph += 2 * Math.PI;
-    const fi = ph / (2 * Math.PI) * L.nphi - 0.5, ri = Math.round(fi), i = ((ri % L.nphi) + L.nphi) % L.nphi, fj = (z + SKG.H / 2) / L.dz - 0.5, j = Math.round(fj);
-    if (j < 0 || j >= L.nz) return -1;
-    const a = (fi - ri) * 2 * Math.PI / L.nphi * SKG.R, b = (fj - j) * L.dz; return a * a + b * b <= rp2 ? j * L.nphi + i : -1;
-  }
-  const ix = Math.round(x / L.s), iy = Math.round(y / L.s); if (Math.abs(ix) > L.m || Math.abs(iy) > L.m) return -1;
-  const id = L.grid[part - 1][(iy + L.m) * L.W2 + ix + L.m]; if (id < 0) return -1;
-  const dx = x - ix * L.s, dy = y - iy * L.s; return dx * dx + dy * dy <= rp2 ? id : -1;
-}
-/* 筒内出发的光线与筒壁求交 → [t, x, y, z, part(0 桶身/1 顶/2 底)] */
-function wallHit(px, py, pz, dx, dy, dz) {
-  const R = SKG.R, h = SKG.H / 2; let t = Infinity, part = 0;
-  const a = dx * dx + dy * dy; if (a > 1e-14) { const b = px * dx + py * dy, c = px * px + py * py - R * R; t = (-b + Math.sqrt(Math.max(0, b * b - a * c))) / a; }
-  if (dz > 0) { const tc = (h - pz) / dz; if (tc < t) { t = tc; part = 1; } } else if (dz < 0) { const tc = (-h - pz) / dz; if (tc < t) { t = tc; part = 2; } }
-  return [t, px + t * dx, py + t * dy, pz + t * dz, part];
-}
-const inTank = (x, y, z) => x * x + y * y < SKG.R * SKG.R && Math.abs(z) < SKG.H / 2;
-function cone(u, ct, phi, out = [0, 0, 0]) { // 绕单位轴 u 取极角 acos(ct)、方位 phi 的单位矢量
-  const st = Math.sqrt(Math.max(0, 1 - ct * ct)); let ax, ay, az;
-  if (Math.abs(u[2]) < 0.9) { ax = -u[1]; ay = u[0]; az = 0; } else { ax = 0; ay = -u[2]; az = u[1]; }
-  const nn = Math.hypot(ax, ay, az); ax /= nn; ay /= nn; az /= nn;
-  const bx = u[1] * az - u[2] * ay, by = u[2] * ax - u[0] * az, bz = u[0] * ay - u[1] * ax, c = Math.cos(phi), s = Math.sin(phi);
-  out[0] = ct * u[0] + st * (c * ax + s * bx); out[1] = ct * u[1] + st * (c * ay + s * by); out[2] = ct * u[2] + st * (c * az + s * bz); return out;
-}
-function poisson(mu, rng) { if (mu < 30) { let L = Math.exp(-mu), k = 0, p = 1; do { k++; p *= rng(); } while (p > L); return k - 1; } const g = Math.sqrt(-2 * Math.log(rng() || 1e-12)) * Math.cos(2 * Math.PI * rng()); return Math.max(0, Math.round(mu + Math.sqrt(mu) * g)); }
-function gammaRand(a, rng) { // Marsaglia–Tsang(a ≥ 1)
-  const d = a - 1 / 3, c = 1 / Math.sqrt(9 * d);
-  for (;;) { let x, v; do { x = Math.sqrt(-2 * Math.log(rng() || 1e-12)) * Math.cos(2 * Math.PI * rng()); v = 1 + c * x; } while (v <= 0); v = v * v * v; const u = rng(); if (u < 1 - 0.0331 * x ** 4 || Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v; }
-}
-const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-/* 事件模拟:光子按 Frank–Tamm 逐段产生(以总效率 eff 预稀疏的 Poisson 过程),追迹到筒壁 → 落在光阴极上且未被吸收即记 1 p.e.
-   ev = {type:'mu'|'e'|'pi0', T:动能 MeV(π⁰ 为动量 MeV/c), v:[cm], d:单位矢量};返回 pe/首光时刻/动画光子/径迹/统计 */
-function skSim(L, ev, seed = 1, nAnim = 6000) {
-  const rng = mulberry(seed), cw = 29.9792458 / SKG.n, pe = new Float32Array(L.n), th = new Float32Array(L.n).fill(1e9);
-  const anim = [], tracks = [], st = { photons: 0, delta: 0, pe: 0, exits: false, ctheta0: 0, len: 0 }, tmp = [0, 0, 0];
-  let pA = 1;
-  const emit = (px, py, pz, d, t0) => {
-    const [t, x, y, z, part] = wallHit(px, py, pz, d[0], d[1], d[2]);
-    if (rng() < pA) anim.push(px, py, pz, x, y, z, t0, t0 + t / cw);
-    const id = pmtAt(L, x, y, z, part); if (id < 0 || rng() >= Math.exp(-t / SKG.Latt)) return;
-    pe[id]++; st.pe++; const ta = t0 + t / cw; if (ta < th[id]) th[id] = ta;
-  };
-  const muon = (T0, v, d0) => { // μ:Bethe–Bloch 步进 + Highland 多次散射
-    let T = T0, x = v[0], y = v[1], z = v[2], u = d0.slice(), t = 0; const ds = 2, pts = [[x, y, z]], Tth = thrT(MMU, SKG.n);
-    st.ctheta0 = 1 / (SKG.n * Math.sqrt(1 - 1 / (1 + T0 / MMU) ** 2));
-    while (T > Tth) {
-      const g = 1 + T / MMU, beta = Math.sqrt(1 - 1 / (g * g)), p = Math.sqrt(T * (T + 2 * MMU)), Y = ftYield(beta, SKG.n) * ds;
-      st.photons += Y; const N = poisson(Y * SKG.eff, rng), ct = 1 / (SKG.n * beta);
-      for (let k = 0; k < N; k++) { const f = rng(); emit(x + u[0] * ds * f, y + u[1] * ds * f, z + u[2] * ds * f, cone(u, ct, 2 * Math.PI * rng(), tmp), t + f * ds / (beta * 29.9792458)); }
-      // δ 电子:Bethe 能量转移谱 dN/dT ∝ (1/T²)(1−β²T/Tmax),T > Cherenkov 阈;沿运动学角飞出,自身多次散射以 0.5 rad 展宽(参数化)
-      const b2 = beta * beta, Tmx = 2 * ME * (g * g - 1) / (1 + 2 * g * ME / MMU + (ME / MMU) ** 2);
-      if (Tmx > TTHR_E) {
-        const nD = KBB * WATER.ZA / (2 * b2) * ds * ((1 / TTHR_E - 1 / Tmx) - (b2 / Tmx) * Math.log(Tmx / TTHR_E)), kD = poisson(nD, rng);
-        for (let q = 0; q < kD; q++) {
-          let Td; do { Td = 1 / (1 / TTHR_E - rng() * (1 / TTHR_E - 1 / Tmx)); } while (rng() > 1 - b2 * Td / Tmx);
-          const Ld = deltaLight(Td); st.photons += Ld; st.delta += Ld; const nph = poisson(Ld * SKG.eff, rng); if (!nph) continue;
-          const pd0 = Math.sqrt(Td * (Td + 2 * ME)), dd = cone(u, Math.min(1, Td / pd0 * (T + MMU + ME) / p), 2 * Math.PI * rng(), [0, 0, 0]), f = rng();
-          for (let j = 0; j < nph; j++) { const pd = cone(dd, Math.cos(0.5 * Math.sqrt(-2 * Math.log(rng() || 1e-12))), 2 * Math.PI * rng(), [0, 0, 0]); emit(x + u[0] * ds * f, y + u[1] * ds * f, z + u[2] * ds * f, cone(pd, 1 / SKG.n, 2 * Math.PI * rng(), tmp), t + f * ds / (beta * 29.9792458)); }
-        }
-      }
-      x += u[0] * ds; y += u[1] * ds; z += u[2] * ds; t += ds / (beta * 29.9792458); T -= dEdxBB(T, MMU) * ds; st.len += ds;
-      const th0 = 13.6 / (beta * p) * Math.sqrt(ds / WATER.X0) * (1 + 0.038 * Math.log(ds / (WATER.X0 * beta * beta)));
-      u = cone(u, Math.cos(th0 * Math.sqrt(-2 * Math.log(rng() || 1e-12))), 2 * Math.PI * rng());
-      pts.push([x, y, z]); if (!inTank(x, y, z)) { st.exits = true; break; }
-    }
-    tracks.push({ kind: 'mu', pts });
-  };
-  const shower = (E0, v, d, gamma, t0) => { // EM 簇射:纵向 Γ 分布(PDG 参数化,b=0.5);总径迹 ≈ E0·X0/Ec(Rossi 近似 B)×0.9 阈上份额;粒子方向 Rayleigh σ 展宽(参数化)
-    const lowE = E0 < 100, b = 0.5, tmax = Math.log(E0 / WATER.Ec) + (gamma ? 0.5 : -0.5), a = Math.max(1.2, b * tmax + 1), sig = lowE ? 0.45 : 0.15;
-    const Ltr = E0 * WATER.X0 / WATER.Ec * 0.9, Y = Ltr * ftYield(1, SKG.n); st.photons += Y; st.len += Ltr;
-    const N = poisson(Y * SKG.eff, rng), pdir = [0, 0, 0], ct = 1 / SKG.n;
-    for (let k = 0; k < N; k++) {
-      const dep = lowE ? rng() * Ltr : gammaRand(a, rng) / b * WATER.X0;
-      cone(d, Math.cos(sig * Math.sqrt(-2 * Math.log(rng() || 1e-12))), 2 * Math.PI * rng(), pdir);
-      const px = v[0] + d[0] * dep, py = v[1] + d[1] * dep, pz = v[2] + d[2] * dep; if (!inTank(px, py, pz)) continue;
-      emit(px, py, pz, cone(pdir, ct, 2 * Math.PI * rng(), tmp), t0 + dep / 29.9792458);
-    }
-    const Lv = lowE ? Ltr : Math.min(6 * WATER.X0 * (a / b), 1200); tracks.push({ kind: gamma ? 'g' : 'e', pts: [v.slice(), [v[0] + d[0] * Lv, v[1] + d[1] * Lv, v[2] + d[2] * Lv]] });
-  };
-  // 预估光子数以定动画抽样率
-  const est = ev.type === 'mu' ? rangeCSDA(ev.T) * 330 : (ev.type === 'pi0' ? Math.hypot(ev.T, MPI0) : ev.T) * WATER.X0 / WATER.Ec * 0.9 * 334;
-  pA = Math.min(1, nAnim / Math.max(1, est * SKG.eff));
-  if (ev.type === 'mu') muon(ev.T, ev.v, ev.d);
-  else if (ev.type === 'e') { st.ctheta0 = 1 / SKG.n; shower(ev.T, ev.v, ev.d, false, 0); }
-  else if (ev.type === 'pi0') { // π⁰→γγ:静系各向同性,洛伦兹推进;各 γ 走 Exp(9/7 X0) 后成簇射
-    const p = ev.T, E = Math.hypot(p, MPI0), beta = p / E, gam = E / MPI0, cs = 2 * rng() - 1, phi = 2 * Math.PI * rng(), sn = Math.sqrt(1 - cs * cs);
-    const ex = cone(ev.d, 0, phi), half = MPI0 / 2, gs = [];
-    for (const sg of [1, -1]) { const El = gam * half * (1 + beta * cs * sg), pl = gam * half * (cs * sg + beta), pt = half * sn * sg, dir = [0, 1, 2].map(i => (pl * ev.d[i] + pt * ex[i]) / El); gs.push({ E: El, d: dir }); }
-    st.gammas = gs.map(g => g.E); st.open = Math.acos(Math.max(-1, Math.min(1, gs[0].d[0] * gs[1].d[0] + gs[0].d[1] * gs[1].d[1] + gs[0].d[2] * gs[1].d[2])));
-    st.ctheta0 = 1 / SKG.n;
-    for (const g of gs) { const Lc = -Math.log(rng() || 1e-12) * WATER.X0 * 9 / 7, v = [0, 1, 2].map(i => ev.v[i] + g.d[i] * Lc); tracks.push({ kind: 'gline', pts: [ev.v.slice(), v.slice()] }); if (inTank(...v)) shower(g.E, v, g.d, true, Lc / 29.9792458); }
-  }
-  return { pe, th, anim: Float32Array.from(anim), tracks, st };
-}
-/* 标定:1 GeV μ 子(中心、水平)在 eff=1 下的 p.e./cm → eff = 25 / 该值 */
-function skCalibrate(L) { SKG.eff = 1; const r = skSim(L, { type: 'mu', T: 1000, v: [0, 0, 0], d: [1, 0, 0] }, 20261102, 0); SKG.eff = 25 / (r.st.pe / r.st.len); return SKG.eff; }
-
-/* ══════════ ④ 超新星 SN 1987A ══════════ */
-/* Loredo & Lamb 2002(astro-ph/0107260)表 3:[t s(相对各探测器首事例), ε MeV, σ MeV, 脚注1=被他人判为背景] */
-const SN87 = {
-  KII: [[0, 20.0, 2.9, 0], [0.107, 13.5, 3.2, 0], [0.303, 7.5, 2.0, 0], [0.324, 9.2, 2.7, 0], [0.507, 12.8, 2.9, 0], [0.686, 6.3, 1.7, 1], [1.541, 35.4, 8.0, 0], [1.728, 21.0, 4.2, 0],
-    [1.915, 19.8, 3.2, 0], [9.219, 8.6, 2.7, 0], [10.433, 13.0, 2.6, 0], [12.439, 8.9, 1.9, 0], [17.641, 6.5, 1.6, 1], [20.257, 5.4, 1.4, 1], [21.355, 4.6, 1.3, 1], [23.814, 6.5, 1.6, 1]],
-  IMB: [[0, 38, 7, 0], [0.412, 37, 7, 0], [0.650, 28, 6, 0], [1.141, 39, 7, 0], [1.562, 36, 9, 0], [2.684, 36, 6, 0], [5.010, 19, 5, 0], [5.582, 22, 5, 0]],
-  BAK: [[0, 12.0, 2.4, 0], [0.435, 17.9, 3.6, 0], [1.710, 23.5, 4.7, 0], [7.687, 17.6, 3.5, 0], [9.099, 20.3, 4.1, 0]],
-  Meff: { KII: 2.14, IMB: 6.8, BAK: 0.28 }, Dkpc: 50,
-  LLexp: { T0: 3.81, tau: 4.37, alpha: 4.02, Eb: 5.02e53 }, LL2: { Eb: 3.08e53 } };
-const MSUN_G = 1.98841e33, GCGS = 6.6743e-8, KPC_CM = 3.0856776e21, MEV_ERG = 1.602176634e-6, HBARC_MEV_CM = 1.973269804e-11, DNP = MN - MP;
-const ibdThreshold = () => ((MN + ME) ** 2 - MP * MP) / (2 * MP);
-/* 正电子平均能量(Strumia–Vissani 式 16,含核反冲):⟨E_e⟩ ≈ E_ν − δ − E_ν^CM·E_e^CM/m_p,δ=(m_n²−m_p²−m_e²)/2m_p */
-const DSV = (MN * MN - MP * MP - ME * ME) / (2 * MP);
-function eeMean(Ev) { const s = MP * MP + 2 * MP * Ev, rs = Math.sqrt(s); return Ev - DSV - (Ev * MP / rs) * ((s - MN * MN + ME * ME) / (2 * rs)) / MP; }
-function ibdSigma(Ev) { // Strumia & Vissani 2003 式(25),E 用 MeV;E_e = E_ν − Δ
-  if (Ev <= ibdThreshold()) return 0; const Ee = Ev - DNP; if (Ee <= ME) return 0;
-  const pe = Math.sqrt(Ee * Ee - ME * ME), l = Math.log(Ev); return 1e-43 * pe * Ee * Math.pow(Ev, -0.07056 + 0.02018 * l - 0.001953 * l * l * l);
-}
-function bindingEnergy(Msun, Rkm) { const M = Msun * MSUN_G, beta = GCGS * M / (Rkm * 1e5 * C_CMS * C_CMS); return { beta, Eb: 0.6 * beta / (1 - 0.5 * beta) * M * C_CMS * C_CMS }; } // Lattimer & Prakash 2001 式(42)
-/* 指数冷却(L&L):T(t)=T0·e^(−t/4τ),中微子球半径 R=10α km;单味 ν̄e 光度 = 4πR²·(7/16)σT⁴(费米–狄拉克,g=1) */
-const snT = (t, P) => P.T0 * Math.exp(-t / (4 * P.tau));
-function snLum(t, P) { const T = snT(t, P), R = 10 * P.alpha * 1e5; return 4 * Math.PI * R * R * (7 / 16) * (Math.PI * Math.PI / 60) * C_CMS * T ** 4 / HBARC_MEV_CM ** 3 * MEV_ERG; } // erg/s
-const snEb = P => 6 * snLum(0, P) * P.tau;                                    // 六味均分,∫L dt = L0·τ
-function snFlux(Ev, t, P, Dkpc = SN87.Dkpc) { const T = snT(t, P), R = 10 * P.alpha * 1e5, D = Dkpc * KPC_CM; return C_CMS / (8 * Math.PI * Math.PI * HBARC_MEV_CM ** 3) * R * R / (D * D) * Ev * Ev / (Math.exp(Ev / T) + 1); } // MeV⁻¹ s⁻¹ cm⁻²
-const massDelay = (Emev, m_eV, Dkpc = SN87.Dkpc) => Dkpc * KPC_CM / C_CMS / 2 * (m_eV * 1e-6 / Emev) ** 2;   // s
-/* 探测器响应(Vissani 2015,arXiv:1409.4710 式 8/11/14/16 与表 2):η 为本征效率(真实正电子能量),g 为分析阈的误差函数台阶;
-   靶质子数按 L&L 有效水质量换算(Vissani 表 2 只印 1–2 位有效数字:1.4/4.6/0.2;Baksan 200 t C₉H₂₀ 化学计量亦得 0.188e32) */
-const VIS = { Np: Object.fromEntries(Object.entries(SN87.Meff).map(([k, m]) => [k, m * 1e9 * 2 / 18.0153 * NA])), Emin: { KII: 7.5, IMB: 15, BAK: 10 }, sst: { KII: 1.27, IMB: 3.0, BAK: 0 }, ssy: { KII: 1.0, IMB: 0.4, BAK: 2.0 },
-  bkg30: { KII: 0.55, KII45: 5.6, IMB: 0.01, BAK: 1.0 }, EIMB: 15, ref: { E: 5e52, T: 4, N: { KII: 14.4, IMB: 5.9, BAK: 1.8 } } };
-function erf(x) { const s = x < 0 ? -1 : 1, a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); } // A&S 7.1.26
-function etaDet(det, Ee) {
-  if (det === 'KII') return Ee > 2.6 ? Math.max(0, 0.93 * (1 - 0.2 / Ee - (2.5 / Ee) ** 2)) : 0;            // 式(16)
-  if (det === 'IMB') { if (Ee <= VIS.EIMB || Ee >= 70) return 0; const x = Ee / VIS.EIMB - 1; return Math.min(1, 0.369 * x - 6e-4 * x ** 4 + 1e-4 * x ** 5); } // 式(14),>1 处截断(声明)
-  return 1;                                                                                              // Baksan:η=1
-}
-const sigDet = (det, Ee) => VIS.sst[det] * Math.sqrt(Ee / 10) + VIS.ssy[det] * (Ee / 10);                    // 式(11)
-function effDet(det, Ee, Emin = VIS.Emin[det]) { const Ev = det === 'BAK' ? Ee + ME : Ee, s = sigDet(det, Ev), g = s > 0 ? 0.5 * (1 + erf((Ev - Emin) / (Math.SQRT2 * s))) : (Ev >= Emin ? 1 : 0); return etaDet(det, Ee) * g; } // 式(8);闪烁体 E_vis=E_e+m_e(式 10)
-/* Vissani 式(1) 时间积分通量:dF/dE = ℰ/(4πD²)·E²e^(−E/T)/(6T⁴) */
-const visFluence = (Ev, Eerg, T, Dkpc = 50) => Eerg / MEV_ERG / (4 * Math.PI * (Dkpc * KPC_CM) ** 2) * Ev * Ev * Math.exp(-Ev / T) / (6 * T ** 4);
-function visExpected(det, Eerg, T, Emin = VIS.Emin[det]) { let s = 0; const h = 0.05; for (let Ev = ibdThreshold() + h / 2; Ev < 100; Ev += h) s += visFluence(Ev, Eerg, T) * ibdSigma(Ev) * effDet(det, eeMean(Ev), Emin) * h; return VIS.Np[det] * s; }
-/* 含时模型:L&L 指数冷却发射 × Vissani 探测响应 → d²N/dt dE_ν(正电子能量取 ⟨E_e⟩(E_ν)) */
-const detRate = (det, t, Ev, P, Emin = VIS.Emin[det]) => VIS.Np[det] * ibdSigma(Ev) * snFlux(Ev, t, P) * effDet(det, eeMean(Ev), Emin);
-function detExpected(det, P, Emin = VIS.Emin[det], tmax = 30) { let s = 0; const nt = 240, ne = 240, ht = tmax / nt, he = 78 / ne; for (let i = 0; i < nt; i++) for (let j = 0; j < ne; j++) s += detRate(det, (i + 0.5) * ht, 2 + (j + 0.5) * he, P, Emin); return s * ht * he; }
-
-return { KOSC, VCC, VCC_EV, RSUN_KM, AU_KM, REARTH_KM, C_KMS, ALPHA, ME, NA, NUFIT, dm31Of, cm,
-  WATER, MMU, MPI0, dEdxBB, rangeCSDA, thrT, ftYield, SKG, skLayout, pmtAt, wallHit, cone, skSim, skCalibrate, mulberry, poisson,
-  SN87, ibdThreshold, eeMean, ibdSigma, bindingEnergy, snT, snLum, snEb, snFlux, massDelay, KPC_CM, MEV_ERG, deltaLight,
-  VIS, erf, etaDet, sigDet, effDet, visFluence, visExpected, detRate, detExpected,
-  pmns, massMatrix, hamiltonian, eigWS, eig, stepState, avgFlavor, probSegs, probAlongConst,
-  PREM, premRho, premY, premLayer, earthPath,
-  ssmInit, solarY, solarCol, matterContent, solarTable, solarFlavorAt, solarPee,
-  sigv, screen, prodRate, prodDist, ppFluxEarth, SOURCES, SPEC, betaNu, specShape, specTable, B16, B16ERR,
-  SW2, sigmaNuE, sigmaCEvNS };
-})();
-/*@@KERNEL-END*/
-
+@@PHYSICS@@
 /* ══════════ 应用层:WebGL2 粒子 + Canvas2D 图表 + 交互(物理全部调 NU 内核) ══════════ */
 (() => {
 'use strict';
@@ -1441,11 +1197,11 @@ function setMode(m) {
   mode = m; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', +t.dataset.m === m));
   for (const k of [0, 1, 2, 3]) { $('side' + k).classList.toggle('hide', k !== m); $('tm' + k).classList.toggle('hide', k !== m); $('hint' + k).classList.toggle('hide', k !== m); }
   sideDirty = true; dirty2D = true; layout();
-  if (location.hash !== '#' + HASHES[m]) history.replaceState(null, '', '#' + HASHES[m]);
+  if (location.hash !== '#' + HASHES[m]) void 0;
 }
 const HASHES = ['sun', 'lab', 'det', 'sn']; // 锚点直达:index.html#sun / #lab / #det / #sn
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setMode(+t.dataset.m));
-addEventListener('hashchange', () => { const k = HASHES.indexOf(location.hash.slice(1)); if (k >= 0 && k !== mode) setMode(k); });
+addEventListener('hashchange', () => { const k = HASHES.indexOf('__HASH__'); if (k >= 0 && k !== mode) setMode(k); });
 let folded = false; $('fold').onclick = () => { folded = !folded; $('sideBody').classList.toggle('hide', folded); $('fold').textContent = folded ? '展开 ▼' : '收起 ▲'; if (!folded) sideDirty = true; };
 // ① 控件
 {
@@ -1528,7 +1284,7 @@ const HINT1 = {
   nova: '810 km、约 2 GeV。路径穿过地壳,物质效应会让中微子与反中微子的 ν<sub>e</sub> 出现率出现差别。',
   dune: '1300 km 宽能谱:同时看到第一、第二振荡极大;物质效应与 CP 相位 δ 混在一起,DUNE 要把它们拆开。拖动 δ_CP 看看曲线怎么变。',
   atm: '宇宙线在大气中产生的 ν<sub>μ</sub> 从四面八方飞来。自下而上的要穿过整个地球:在地幔密度下,约 6–7 GeV 出现 MSW 共振(只对 ν 或只对 ν̄,取决于质量顺序)。' };
-$('hint0').innerHTML = '每个光点是一颗太阳中微子,颜色 = 三种"味道"的含量(<b style="color:#33b8ff">青 ν<sub>e</sub></b> · <b style="color:#ff8c1f">橙 ν<sub>μ</sub></b> · <b style="color:#d940ff">紫 ν<sub>τ</sub></b>)。低能 pp 一出生就混成淡紫蓝;高能 ⁸B 一路保持青色,直到穿过<b>MSW 共振层</b>才翻转——到达地球只剩约 1/3 是 ν<sub>e</sub>。';
+$('hint0').innerHTML='颜色表示相位平均的味组成。青色为电子味，橙色为 μ 子味，紫色为 τ 子味。不同反应产生的能量分布不同，物质效应对它们的影响也不同。';
 // 地球拖动
 {
   let drag = false;
@@ -1786,7 +1542,7 @@ function drawSide3() {
   $('s_beta').textContent = sn.B.beta.toFixed(3); $('s_eb').textContent = `${sci(sn.B.Eb, 2)} erg`; $('s_e6').textContent = `${sci(sn.E6, 2)} erg`;
   const obs = { KII: NU.SN87.KII.filter(r => r[1] >= 7.5).length, IMB: 8, BAK: 5 }, bkg = { KII: NU.VIS.bkg30.KII, IMB: NU.VIS.bkg30.IMB, BAK: NU.VIS.bkg30.BAK };
   for (const [k, id] of [['KII', 's_kii'], ['IMB', 's_imb'], ['BAK', 's_bak']]) $(id).textContent = `预期 ${(sn.N[k] + bkg[k]).toFixed(1)}${bkg[k] >= 0.1 ? `(含本底 ${bkg[k]})` : ''} · 实测 ${obs[k]}`;
-  $('noteN').textContent = `预期 = 本页用 Strumia–Vissani 截面 × Vissani 2015 探测效率 × 麦克斯韦型能谱(⟨E⟩=3T)现算;M=1.4 M☉、R=12 km、T=4 MeV 时与三台实测都在泊松涨落内。`;
+  $('noteN').textContent='预期数按逆 β 衰变截面、探测效率和时间积分能谱计算。Kamiokande-II 的比较计数采用 7.5 MeV 阈值。';
   const yrs = NU.SN87.Dkpc * NU.KPC_CM / 2.99792458e10 / 3.15576e7; $('s_ly').textContent = `${(yrs / 1e4).toFixed(2)} 万年`;
   $('s_dl').textContent = sn.m > 0 ? `${NU.massDelay(10, sn.m).toFixed(sn.m < 3 ? 3 : 2)} s${sn.m > 5.7 ? '(> L&L 95% 上限 5.7 eV)' : ''}` : '0(无质量)';
   $('s_ll').textContent = `${sci(NU.snEb(sn.P), 2)}(论文 5.02×10⁵³)`;
@@ -1811,8 +1567,8 @@ function drawSide3Lite() { drawSide3(); }
   $('bSnRe').onclick = () => { sn.t = 0; sn.appear = {}; sn.play = true; $('bSnPlay').classList.add('on'); $('bSnPlay').textContent = '⏸ 暂停'; };
   $('bSnSlow').onclick = () => { sn.slow = !sn.slow; $('bSnSlow').classList.toggle('on', sn.slow); };
   let diceSeed = 1987; $('bDice').onclick = () => { rollDice(++diceSeed); $('bDice').classList.add('on'); };
-  $('hint2').innerHTML = '中微子本身看不见:它偶尔撞出一个带电粒子,粒子在水里跑得比水中光速还快,拖出一圈 <b>切伦科夫光</b>。μ 子的环边缘锐利,电子的环是"毛"的——Super-K 靠这一点分辨 ν<sub>μ</sub> 与 ν<sub>e</sub>。光子按真实飞行时间到达,PMT 依次点亮。';
-  $('hint3').innerHTML = '1987 年 2 月 23 日,大麦哲伦云里一颗恒星的核心坍缩成中子星。束缚能几乎全部以中微子形式在十几秒内放出,走了 16 万年,其中 24 颗被三台地下探测器接住——这是人类唯一一次接到超新星中微子。';
+  $('hint2').innerHTML='当带电粒子的速度超过光在水中的相速度时，会发出切伦科夫辐射。电子引起电磁簇射，光环边缘一般比 μ 子形成的弥散。';
+  $('hint3').innerHTML='SN 1987A 的候选事件来自三台探测器。主画面保留 29 条记录，右侧计数对 Kamiokande-II 施加 7.5 MeV 阈值，合计 24 条。';
 }
 
 /* ═════════ 主循环(45 fps 帽;省电 24) ═════════ */
@@ -1841,8 +1597,8 @@ const HON = [
   '太阳内用绝热演化(物质本征态布居守恒);proto 用小步长全数值演化对拍,差 < 1e-5。离开太阳后各质量本征态退相干,到地球为平均概率。未含地球昼夜效应(~几 %)。',
   '产生区分布由 BS05 结构 + Gamow 峰数值积分 + Salpeter 弱屏蔽算出(只取形状;pep/pp ∝ n_e·T^−½;⁸B 取 ⁷Be 电子俘获主导极限)。用同一套反应率复算 pp 绝对通量,比 B16 高 2.9%。',
   '能谱:pp/hep/CNO 用允许型 β 谱 + 非相对论 Fermi 函数;⁸B 用 Winter+2006 实测表(0.4 MeV 抽样插值);⁷Be/pep 为线谱,未含热展宽。',
-  'SNO 带:三相合并分析的日间 P_ee 二次多项式(PRC 88, 025501),误差带忽略系数关联。MSW 曲线在 ~5 MeV 处的"低能上翘"与 SNO/SK 数据有已知的 ~1σ 张力——这是真实物理现状,不是本页 bug。',
-  'Borexino 点不是论文发表值:用 Phase-II 实测计数率(PRD 100, 082004)÷(B16 通量 × 本页树图 ν–e 截面,sin²θ_W=0.2312,无辐射修正 ~2%)反推。',
+  'SNO 日间存活概率采用三相合并分析的二次多项式，误差带忽略系数间相关性。',
+  'Borexino 图中各点由下述方法估计。用 Phase-II 实测计数率(PRD 100, 082004)÷(B16 通量 × 本页树图 ν–e 截面,sin²θ_W=0.2312,无辐射修正 ~2%)反推。',
   '光点配额:"等额展示"时各源光点数相同,每颗代表的真实数目不同(侧栏底部列出);"按真实通量"时 ⁸B 只占万分之一,几乎看不见——这正是 Davis 实验难做的原因。',
   '人体读数:正对太阳截面 0.5 m²;70 kg、Z/A=0.555,只算 pp 与 ⁷Be 的 ν–e 弹性散射。相干弹性核散射(CEvNS)会更多,未计入。',
   '② 加速器束流谱为示意对数正态(峰值取各实验标称能量);反应堆谱用 Vogel–Engel 1989 的 ²³⁵U 指数多项式 × 反 β 衰变截面(近似);长基线取恒定地壳密度 2.8 g/cm³、Ye=0.5。',
@@ -1869,9 +1625,9 @@ try {
   $('k_pp').textContent = `${sci(SUN.ppG, 2)}(B16 ${(NU.B16.pp / 1e10).toFixed(2)})`;
   $('k_body').textContent = `${sci(SUN.body, 1)} 颗/秒`;
   $('k_hit').textContent = `≈ ${SUN.hitYr.toFixed(0)} 次/年 · 一生 ~${(SUN.hitYr * 80 / 1000).toFixed(1)}千`;
-  $('sub').textContent = `宇宙十九 · 每平方厘米每秒穿过 ${(SUN.fluxL / 1e8).toFixed(0)} 亿颗太阳中微子 —— 屏上每一种颜色都是当场解出来的`;
+  $('sub').textContent = `太阳中微子通量估计　${(SUN.fluxL / 1e8).toFixed(0)} 亿 cm⁻² s⁻¹`;
   detAim(); runDet(); snReadouts(); sn.t = 0;
-  { const k = HASHES.indexOf(location.hash.slice(1)); if (k > 0) setMode(k); }
+  { const k = HASHES.indexOf('__HASH__'); if (k > 0) setMode(k); }
   { const area = 2 * Math.PI * NU.SKG.R * NU.SKG.H + 2 * Math.PI * NU.SKG.R ** 2, cov = SKL.n * Math.PI * NU.SKG.rp ** 2 / area;
     $('d_npmt').textContent = `${SKL.n.toLocaleString()} 支(SK-I 11,146)· 覆盖 ${(cov * 100).toFixed(1)}%`;
     $('d_mass').textContent = `${(Math.PI * 16.9 ** 2 * 36.2 / 1000).toFixed(1)} kt · ${(Math.PI * 14.9 ** 2 * 32.2 / 1000).toFixed(1)} kt`;
@@ -1940,6 +1696,1009 @@ window.__TEST__ = {
 requestAnimationFrame(frame);
 })();
 
+@@END@@
+</body>
+</html>
+</script>
+<script id="physics">
+/*@@SSM-BEGIN*/
+/* BS05(AGS,OP) 标准太阳模型结构(Bahcall, Serenelli & Basu 2005 ApJ 621 L85),经 nuSQuIDS data/astro/bs05_agsop.dat;
+   重采样到 219 点:r[R☉] T[K] rho[g/cm³] L[L☉] X Y X3(³He) X12(¹²C) X14(¹⁴N) X16(¹⁶O) 质量分数 */
+const SSM={"r":[0,0.002,0.004,0.006,0.008,0.01,0.012,0.014,0.016,0.018,0.02,0.022,0.024,0.026,0.028,0.03,0.032,0.034,0.036,0.038,0.04,0.042,0.044,0.046,0.048,0.05,0.052,0.054,0.056,0.058,0.06,0.062,0.064,0.066,0.068,0.07,0.072,0.074,0.076,0.078,0.08,0.082,0.084,0.086,0.088,0.09,0.092,0.094,0.096,0.098,0.1,0.102,0.104,0.106,0.108,0.11,0.112,0.114,0.116,0.118,0.12,0.122,0.124,0.126,0.128,0.13,0.132,0.134,0.136,0.138,0.14,0.142,0.144,0.146,0.148,0.15,0.152,0.154,0.156,0.158,0.16,0.162,0.164,0.166,0.168,0.17,0.172,0.174,0.176,0.178,0.18,0.182,0.184,0.186,0.188,0.19,0.192,0.194,0.196,0.198,0.2,0.202,0.204,0.206,0.208,0.21,0.212,0.214,0.216,0.218,0.22,0.222,0.224,0.226,0.228,0.23,0.232,0.234,0.236,0.238,0.24,0.242,0.244,0.246,0.248,0.25,0.252,0.254,0.256,0.258,0.26,0.262,0.264,0.266,0.268,0.27,0.272,0.274,0.276,0.278,0.28,0.282,0.284,0.286,0.288,0.29,0.292,0.294,0.296,0.298,0.3,0.31,0.32,0.33,0.34,0.35,0.36,0.37,0.38,0.39,0.4,0.41,0.42,0.43,0.44,0.45,0.46,0.47,0.48,0.49,0.5,0.51,0.52,0.53,0.54,0.55,0.56,0.57,0.58,0.59,0.6,0.61,0.62,0.63,0.64,0.65,0.66,0.67,0.68,0.69,0.7,0.71,0.72,0.73,0.74,0.75,0.76,0.77,0.78,0.79,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98],"T":[15480000,15470000,15470000,15460000,15460000,15440000,15430000,15410000,15390000,15370000,15350000,15320000,15290000,15260000,15225000,15190000,15154000,15110000,15068000,15029000,14979000,14931000,14883000,14829000,14774000,14720000,14663000,14609000,14545000,14486000,14427000,14363000,14292000,14232000,14166000,14093000,14024000,13958000,13881000,13812000,13736000,13667000,13597000,13521000,13444000,13369000,13294000,13213000,13140000,13059000,12986000,12905000,12830000,12747000,12673000,12590000,12515000,12435000,12357000,12273000,12198000,12122000,12043000,11963000,11885000,11805000,11731000,11646000,11572000,11495000,11416000,11338000,11263000,11187000,11106000,11033000,10957000,10876000,10802000,10731000,10655000,10581000,10506000,10436000,10362000,10296000,10220000,10146000,10080000,10012000,9940400,9871800,9803200,9736000,9668600,9600800,9534700,9469100,9403800,9338800,9274700,9211100,9147300,9084900,9022800,8960900,8899900,8839100,8778600,8718800,8659700,8601100,8543400,8485000,8428400,8371700,8315300,8260200,8204700,8150100,8096000,8042700,7989400,7936400,7884100,7832200,7781500,7730500,7679800,7630200,7581000,7532200,7483600,7435300,7387300,7339800,7292900,7246600,7200700,7155100,7110100,7065700,7021500,6977500,6933900,6890700,6847800,6805600,6763600,6722000,6680800,6480300,6289000,6105900,5930200,5762400,5601700,5447400,5298700,5156000,5018300,4886400,4758900,4636300,4517700,4404000,4292900,4186600,4082300,3982300,3884800,3789900,3698400,3608400,3521100,3435100,3352000,3269700,3189200,3110500,3032100,2955100,2879000,2803100,2728000,2652600,2576500,2499300,2420500,2340500,2258000,2173100,2083200,1985300,1887200,1790600,1696600,1605200,1515200,1427900,1342800,1259800,1178600,1098700,1020800,944800,870390,797570,726390,656770,588520,521810,456450,392540,329950,268700,209110,151560,97665],"rho":[150.5,150.4,150.3,150.1,149.8,149.4,148.9,148.34,147.7,147,146.2,145.3,144.31,143.32,142.25,141.13,139.92,138.65,137.36,135.99,134.66,133.21,131.71,130.27,128.72,127.18,125.56,123.96,122.34,120.77,119.12,117.46,115.82,114.2,112.56,110.85,109.21,107.64,106.01,104.38,102.7,101.14,99.55,97.966,96.402,94.846,93.312,91.801,90.297,88.811,87.345,85.893,84.466,83.058,81.665,80.284,78.932,77.596,76.27,74.973,73.693,72.429,71.186,69.958,68.753,67.558,66.385,65.226,64.09,62.968,61.866,60.772,59.705,58.645,57.607,56.582,55.568,54.572,53.589,52.626,51.675,50.735,49.808,48.896,48.005,47.124,46.246,45.39,44.546,43.714,42.893,42.088,41.287,40.508,39.738,38.977,38.233,37.498,36.773,36.063,35.357,34.669,33.986,33.319,32.658,32.019,31.377,30.751,30.134,29.528,28.929,28.346,27.767,27.2,26.643,26.096,25.555,25.029,24.51,24.001,23.5,23.008,22.524,22.053,21.588,21.126,20.677,20.236,19.804,19.383,18.97,18.561,18.16,17.766,17.38,17.001,16.633,16.276,15.922,15.572,15.23,14.894,14.566,14.243,13.928,13.619,13.317,13.02,12.73,12.448,12.172,10.869,9.703,8.6589,7.7276,6.8959,6.1538,5.4942,4.9067,4.3843,3.9194,3.5055,3.1383,2.8107,2.519,2.2598,2.0294,1.8232,1.6398,1.476,1.3292,1.1983,1.0817,0.97696,0.88304,0.799,0.7235,0.65572,0.5948,0.53996,0.49065,0.44614,0.4061,0.3699,0.33723,0.30769,0.28101,0.25677,0.23481,0.21484,0.19676,0.18042,0.16575,0.15293,0.14152,0.13076,0.12051,0.11082,0.10157,0.092828,0.084559,0.076734,0.069347,0.06237,0.055805,0.049624,0.043828,0.038392,0.033319,0.028593,0.024207,0.020161,0.016444,0.013059,0.010005,0.0072892,0.0049204,0.0029144,0.0013267],"L":[0,0.00001,0.00006,0.00019,0.00046,0.00088667,0.001535,0.002425,0.0035985,0.005096,0.00694,0.0091736,0.011826,0.01491,0.018465,0.022515,0.027051,0.032098,0.037694,0.043806,0.050485,0.057686,0.065461,0.073782,0.082622,0.091978,0.1019,0.1123,0.12324,0.13465,0.14645,0.1588,0.17151,0.1846,0.1981,0.21198,0.22612,0.24058,0.25531,0.27035,0.28554,0.30096,0.31651,0.3322,0.34801,0.3639,0.37987,0.39579,0.4118,0.42778,0.44368,0.45955,0.4753,0.49094,0.50648,0.52188,0.53709,0.55206,0.56693,0.5815,0.5959,0.61004,0.62394,0.63754,0.65086,0.66393,0.67671,0.68917,0.70135,0.71322,0.72475,0.736,0.74692,0.75755,0.76787,0.77788,0.78757,0.79697,0.80606,0.81482,0.82329,0.83146,0.83937,0.84697,0.85427,0.86128,0.86803,0.8745,0.88074,0.8867,0.8924,0.89787,0.90312,0.90811,0.9129,0.91747,0.92183,0.92599,0.92998,0.93375,0.93736,0.9408,0.94407,0.94718,0.95016,0.95297,0.95564,0.95817,0.96059,0.9629,0.96506,0.96712,0.96908,0.97094,0.9727,0.97438,0.97596,0.97745,0.97886,0.9802,0.98148,0.98269,0.98383,0.98491,0.98593,0.9869,0.98782,0.98867,0.98949,0.99025,0.99098,0.99165,0.99228,0.99287,0.99341,0.9939,0.99435,0.99477,0.99514,0.99547,0.99578,0.99605,0.99631,0.99652,0.99673,0.9969,0.99707,0.99721,0.99735,0.99747,0.99758,0.99802,0.99832,0.99853,0.99867,0.99877,0.99884,0.9989,0.99892,0.99895,0.99896,0.99897,0.99897,0.99898,0.99897,0.99897,0.99897,0.99897,0.99896,0.99896,0.99896,0.99895,0.99895,0.99895,0.99895,0.99894,0.99894,0.99894,0.99894,0.99893,0.99893,0.99893,0.99893,0.99893,0.99893,0.99892,0.99892,0.99892,0.99892,0.99892,0.99892,0.99892,0.99892,0.99892,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891,0.99891],"X":[0.36462,0.36464,0.36496,0.36553,0.36634,0.36738,0.36865,0.37014,0.37185,0.37379,0.37593,0.37828,0.38084,0.3836,0.38655,0.38969,0.393,0.39647,0.40013,0.40393,0.40789,0.41199,0.41623,0.4206,0.42508,0.42965,0.43434,0.43912,0.444,0.44895,0.45394,0.45904,0.46416,0.46933,0.47454,0.4798,0.48505,0.49033,0.49561,0.50092,0.5062,0.51147,0.51673,0.52195,0.52716,0.53232,0.53746,0.54252,0.54756,0.55254,0.55744,0.5623,0.56708,0.57179,0.57644,0.58101,0.58551,0.58991,0.59425,0.59849,0.60266,0.60674,0.61073,0.61463,0.61844,0.62217,0.62581,0.62935,0.63281,0.63617,0.63944,0.64264,0.64574,0.64875,0.65169,0.65454,0.65729,0.65998,0.66258,0.6651,0.66753,0.66989,0.67218,0.67439,0.67652,0.67857,0.68055,0.68246,0.68431,0.68608,0.68778,0.68943,0.69102,0.69254,0.694,0.69541,0.69676,0.69806,0.69931,0.70051,0.70166,0.70276,0.70382,0.70484,0.70581,0.70674,0.70765,0.7085,0.70932,0.71011,0.71086,0.71158,0.71227,0.71294,0.71357,0.71417,0.71475,0.71529,0.71582,0.71632,0.7168,0.71725,0.71769,0.7181,0.71849,0.71887,0.71922,0.71956,0.71989,0.72019,0.72048,0.72076,0.72103,0.7213,0.72155,0.7218,0.72204,0.72227,0.7225,0.72274,0.72297,0.72319,0.72342,0.72364,0.72386,0.72407,0.72428,0.72448,0.72469,0.72488,0.72508,0.72596,0.72674,0.7274,0.72797,0.72847,0.72891,0.7293,0.72968,0.73002,0.73035,0.73067,0.73097,0.73125,0.73153,0.73179,0.73205,0.73231,0.73256,0.73282,0.73307,0.73333,0.73357,0.73382,0.73407,0.73432,0.73456,0.73482,0.73506,0.73531,0.73553,0.73574,0.73592,0.73608,0.73622,0.73642,0.73686,0.73778,0.73952,0.7422,0.74561,0.7496,0.75413,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583,0.7583],"Y":[0.62029,0.62025,0.61992,0.61934,0.61853,0.61749,0.61623,0.61473,0.61302,0.61109,0.60894,0.6066,0.60404,0.60129,0.59834,0.5952,0.5919,0.58842,0.58477,0.58097,0.57701,0.57292,0.56869,0.56432,0.55984,0.55527,0.55059,0.54581,0.54094,0.53599,0.531,0.52591,0.5208,0.51563,0.51043,0.50518,0.49993,0.49465,0.48937,0.48407,0.4788,0.47353,0.46828,0.46306,0.45786,0.4527,0.44757,0.44251,0.43748,0.43251,0.4276,0.42275,0.41798,0.41327,0.40863,0.40406,0.39956,0.39517,0.39084,0.3866,0.38244,0.37836,0.37437,0.37047,0.36667,0.36294,0.3593,0.35576,0.3523,0.34894,0.34568,0.34249,0.33939,0.33639,0.33346,0.33062,0.32789,0.32521,0.32263,0.32014,0.31772,0.31539,0.31312,0.31093,0.30882,0.30678,0.30481,0.30291,0.30107,0.29929,0.29759,0.29594,0.29435,0.29283,0.29135,0.28993,0.28857,0.28725,0.28598,0.28477,0.2836,0.28247,0.28139,0.28034,0.27934,0.27838,0.27744,0.27655,0.27569,0.27486,0.27407,0.2733,0.27257,0.27185,0.27117,0.2705,0.26987,0.26925,0.26865,0.26808,0.26753,0.26699,0.26646,0.26595,0.26546,0.26498,0.26451,0.26406,0.26362,0.2632,0.26279,0.26239,0.26202,0.26166,0.26133,0.26101,0.26072,0.26045,0.2602,0.25998,0.25977,0.25959,0.25942,0.25927,0.25913,0.25901,0.25889,0.25879,0.25869,0.2586,0.25851,0.25813,0.25779,0.25747,0.25717,0.25688,0.2566,0.25633,0.25606,0.25579,0.25551,0.25525,0.255,0.25475,0.2545,0.25426,0.25402,0.25378,0.25354,0.2533,0.25305,0.25281,0.25258,0.25234,0.25209,0.25185,0.25162,0.25137,0.25113,0.25089,0.25068,0.25047,0.25028,0.25012,0.24996,0.24974,0.24927,0.2483,0.24656,0.24405,0.2409,0.23718,0.23294,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905,0.22905],"X3":[0.0000089,0.0000089,0.0000089233,0.00000897,0.00000904,0.00000912,0.000009225,0.00000935,0.0000094954,0.000009657,0.000009845,0.000010018,0.000010296,0.0000105,0.0000108,0.0000111,0.0000114,0.000011724,0.000012119,0.000012506,0.000013,0.000013397,0.000013874,0.00001441,0.00001496,0.000015604,0.000016201,0.000016821,0.000017582,0.000018315,0.000019047,0.000019962,0.000020802,0.000021711,0.000022689,0.000023739,0.000024829,0.000025935,0.000027141,0.000028465,0.000029782,0.000031155,0.000032663,0.000034249,0.00003586,0.000037596,0.000039419,0.000041322,0.000043388,0.000045474,0.000047707,0.000050092,0.000052555,0.000055162,0.000057887,0.000060735,0.000063799,0.000066958,0.000070336,0.000073917,0.00007764,0.000081537,0.000085646,0.000089938,0.000094491,0.00009936,0.00010461,0.00010972,0.00011517,0.00012124,0.00012753,0.00013414,0.00014067,0.00014834,0.00015559,0.00016368,0.00017191,0.00018087,0.0001899,0.00020013,0.0002108,0.00022138,0.0002328,0.00024466,0.00025768,0.00027079,0.00028494,0.0002992,0.00031508,0.00033111,0.00034828,0.0003667,0.00038579,0.00040529,0.0004258,0.00044824,0.0004715,0.00049611,0.00052169,0.000549,0.0005774,0.00060749,0.00063899,0.00067222,0.00070723,0.00074385,0.00078292,0.00082339,0.00086675,0.00091228,0.00096031,0.00101,0.0010617,0.001118,0.0011803,0.0012383,0.0013057,0.0013748,0.0014504,0.0015316,0.0016139,0.0017023,0.0017967,0.0018946,0.0019992,0.0021032,0.0022149,0.0023346,0.0024599,0.0025789,0.0026989,0.0028107,0.0029189,0.0030184,0.0031073,0.0031841,0.0032387,0.0032735,0.00329,0.00329,0.0032721,0.0032343,0.0031838,0.0031102,0.0030349,0.002945,0.0028577,0.0027537,0.0026517,0.0025474,0.0024429,0.0019516,0.0015358,0.0012087,0.00095353,0.00075585,0.00060555,0.00049007,0.00040107,0.0003339,0.00028177,0.00024199,0.00021091,0.00018825,0.00017007,0.00015616,0.00014475,0.00013702,0.00013015,0.00012549,0.00012177,0.00011852,0.00011618,0.00011456,0.000113,0.00011217,0.000111,0.00011056,0.00011,0.00010968,0.000109,0.000109,0.000109,0.00010815,0.000108,0.000108,0.000108,0.000108,0.000107,0.000107,0.000106,0.000104,0.000103,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101,0.000101],"X12":[0.00000779,0.00000779,0.0000078,0.00000779,0.00000778,0.00000777,0.00000776,0.00000774,0.0000077246,0.000007703,0.00000768,0.0000076582,0.00000763,0.0000076,0.000007565,0.00000753,0.000007494,0.0000074576,0.0000074181,0.0000073694,0.0000073285,0.0000072806,0.0000072326,0.000007179,0.000007134,0.0000070792,0.0000070233,0.0000069686,0.0000069118,0.0000068556,0.0000067968,0.0000067325,0.0000066722,0.0000066044,0.0000065455,0.0000064795,0.0000064142,0.0000063476,0.0000062806,0.0000062117,0.0000061459,0.0000060772,0.0000060068,0.0000059413,0.0000058736,0.000005803,0.000005734,0.0000056629,0.0000055903,0.000005519,0.0000054476,0.0000053802,0.0000053098,0.0000052373,0.0000051727,0.0000050999,0.000005025,0.0000049597,0.0000048906,0.0000048154,0.0000047477,0.0000046775,0.0000046131,0.0000045583,0.0000045526,0.0000046917,0.000005232,0.0000066508,0.0000098947,0.000016347,0.000027935,0.000047251,0.000076941,0.00011895,0.00017676,0.00024875,0.00033759,0.00043957,0.00055461,0.00067892,0.00080902,0.00094233,0.0010767,0.0012066,0.0013325,0.0014499,0.0015662,0.0016683,0.0017704,0.0018506,0.0019286,0.0019998,0.002057,0.002111,0.0021626,0.0022044,0.0022457,0.0022764,0.0023013,0.0023269,0.0023432,0.0023579,0.0023722,0.0023864,0.0024,0.0024094,0.00242,0.0024229,0.00243,0.00243,0.00244,0.00244,0.00244,0.00244,0.0024487,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.00245,0.0024473,0.0024423,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.00244,0.0024329,0.00243,0.00243,0.00243,0.00243,0.0024218,0.00242,0.00242,0.00242,0.00242,0.00241,0.00241,0.00241,0.00241,0.00241,0.00241,0.0024,0.0024,0.0024,0.0024,0.0024,0.0024,0.00239,0.00239,0.00239,0.00239,0.00239,0.00239,0.00239,0.00239,0.00238,0.00238,0.00239,0.00239,0.00239,0.0023969,0.0024,0.0024,0.00237,0.00233,0.00228,0.00223,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218,0.00218],"X14":[0.00373,0.00373,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.00374,0.0037396,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.00373,0.0037214,0.00372,0.00372,0.00372,0.00372,0.00372,0.00372,0.00372,0.00371,0.00371,0.00371,0.00371,0.00371,0.00371,0.00371,0.0037,0.0037,0.0037,0.0037,0.0037,0.0037,0.00369,0.00369,0.00369,0.00369,0.00369,0.00369,0.0036883,0.00368,0.00368,0.00368,0.0036728,0.00367,0.0036576,0.0036416,0.0036057,0.0035633,0.0034965,0.0034141,0.0032988,0.0031644,0.0030169,0.0028439,0.00266,0.0024633,0.0022663,0.0020735,0.0018912,0.0017188,0.0015618,0.0014169,0.0012868,0.0011795,0.0010891,0.0010156,0.00095271,0.00090184,0.00086046,0.00082867,0.00080292,0.00078285,0.00076708,0.00075434,0.00074493,0.0007377,0.00073184,0.00072734,0.00072372,0.00072093,0.00071906,0.00071689,0.00071571,0.00071441,0.000714,0.00071274,0.000712,0.00071183,0.00071103,0.000711,0.00071003,0.00071,0.00070975,0.000709,0.000709,0.00070878,0.000708,0.000708,0.000708,0.000708,0.00070729,0.000707,0.000707,0.00070695,0.0007064,0.000706,0.000706,0.000706,0.000706,0.00070575,0.00070524,0.000705,0.000705,0.000705,0.000705,0.00070478,0.00070431,0.000704,0.000704,0.000704,0.000704,0.000704,0.00070361,0.00070318,0.000703,0.000703,0.00070229,0.000702,0.000701,0.00070041,0.0007,0.00069918,0.00069873,0.000698,0.00069732,0.000697,0.00069643,0.000696,0.00069516,0.000695,0.000694,0.000694,0.00069367,0.000693,0.000693,0.000692,0.000692,0.00069118,0.000691,0.00069089,0.00069,0.00069,0.000689,0.000689,0.000689,0.000689,0.00068888,0.000689,0.000689,0.00068923,0.00069,0.000692,0.000694,0.00069335,0.00068521,0.00067232,0.000659,0.00064412,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631,0.000631],"X16":[0.00606,0.00606,0.00607,0.00608,0.00608,0.00608,0.00609,0.0061,0.0061054,0.00611,0.00612,0.00613,0.00614,0.00615,0.006165,0.0061774,0.00619,0.0062,0.00621,0.00622,0.00623,0.00624,0.00625,0.00626,0.00627,0.00628,0.0062834,0.00629,0.0063,0.0063072,0.00631,0.0063187,0.00632,0.00632,0.00633,0.00633,0.00633,0.00633,0.0063347,0.00634,0.00634,0.00634,0.00634,0.00634,0.00634,0.00633,0.00633,0.00633,0.00633,0.00633,0.00633,0.00632,0.00632,0.00632,0.00632,0.00631,0.00631,0.00631,0.0063069,0.0063,0.0063,0.0063,0.00629,0.00629,0.00629,0.00628,0.00628,0.00628,0.0062741,0.00627,0.00627,0.00627,0.00626,0.00626,0.00626,0.00625,0.00625,0.00625,0.006241,0.00624,0.00624,0.00624,0.00623,0.00623,0.00623,0.00623,0.00622,0.00622,0.00622,0.00622,0.00621,0.00621,0.00621,0.00621,0.0062,0.0062,0.0062,0.0062,0.00619,0.00619,0.00619,0.00619,0.0061878,0.00618,0.00618,0.00618,0.00618,0.0061771,0.00617,0.00617,0.00617,0.00617,0.0061683,0.0061603,0.00616,0.00616,0.00616,0.0061575,0.00615,0.00615,0.00615,0.00615,0.00615,0.0061461,0.00614,0.00614,0.00614,0.00614,0.0061395,0.006134,0.00613,0.00613,0.00613,0.00613,0.00613,0.00613,0.0061273,0.0061223,0.00612,0.00612,0.00612,0.00612,0.0061184,0.0061138,0.00611,0.00611,0.00611,0.00611,0.00611,0.00611,0.00611,0.0061,0.00609,0.00609,0.00608,0.00608,0.0060718,0.00607,0.0060626,0.00606,0.0060507,0.00605,0.0060474,0.00604,0.00604,0.00603,0.00603,0.0060267,0.00602,0.00602,0.0060126,0.00601,0.00601,0.006,0.006,0.006,0.00599,0.00599,0.00599,0.00599,0.00598,0.00598,0.00598,0.00599,0.00599,0.006,0.0060169,0.0060315,0.0060335,0.0059621,0.00585,0.00573,0.0056012,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549,0.00549]};
+/*@@SSM-END*/
+/*@@KERNEL-BEGIN*/
+/* ══════════ 中微子物理内核(纯计算,无 DOM;proto-nu.mjs 从本文件原样抽出对拍) ══════════
+   单位:L[km] E[GeV] 哈密顿量[km⁻¹];Y = n_e/N_A = ρ·Ye [mol/cm³]
+   3×3 复矩阵 = {r:Float64Array(9), i:Float64Array(9)},行主序;S[β][α] = 振幅 α→β            */
+const NU = (() => {
+'use strict';
+const HBARC_EV_KM = 1.973269804e-10;              // ħc [eV·km]
+const KOSC = 1e-9 / (2 * HBARC_EV_KM);            // Δm²[eV²]/(2E[GeV]) → km⁻¹ (=2.533865)
+const GF = 1.1663788e-5;                          // G_F/(ħc)³ [GeV⁻²]
+const HBARC_GEV_CM = 1.973269804e-14;
+const NA = 6.02214076e23;
+const VCC_EV = Math.SQRT2 * GF * HBARC_GEV_CM ** 3 * 1e9 * NA; // √2·G_F·n_e [eV] / (n_e/N_A)
+const VCC = VCC_EV / HBARC_EV_KM;                 // km⁻¹ / (mol/cm³) (=3.868e-4)
+const RSUN_KM = 695700, AU_KM = 1.495978707e8, REARTH_KM = 6371, C_KMS = 299792.458;
+const ALPHA = 1 / 137.035999, ME = 0.51099895;    // 精细结构常数;m_e [MeV]
+const NUFIT = { // NuFIT 6.0 (arXiv:2410.05380) Table 1,IC24 with SK-atm;Δm²3ℓ:NO=Δm²31,IO=Δm²32
+  NO: { s12: 0.308, s23: 0.470, s13: 0.02215, dcp: 212, dm21: 7.49e-5, dm3l: 2.513e-3 },
+  IO: { s12: 0.308, s23: 0.550, s13: 0.02231, dcp: 274, dm21: 7.49e-5, dm3l: -2.484e-3 } };
+const dm31Of = p => p.dm3l > 0 ? p.dm3l : p.dm3l + p.dm21;   // IO:Δm²31 = Δm²32 + Δm²21
+
+const cm = () => ({ r: new Float64Array(9), i: new Float64Array(9) });
+
+/* ── PMNS(标准参数化 U = R23·U13(δ)·R12)── */
+function pmns(p, out = cm()) {
+  const s12 = Math.sqrt(p.s12), c12 = Math.sqrt(1 - p.s12), s13 = Math.sqrt(p.s13), c13 = Math.sqrt(1 - p.s13);
+  const s23 = Math.sqrt(p.s23), c23 = Math.sqrt(1 - p.s23), d = p.dcp * Math.PI / 180, cd = Math.cos(d), sd = Math.sin(d);
+  const r = out.r, i = out.i;
+  r[0] = c12 * c13; i[0] = 0;  r[1] = s12 * c13; i[1] = 0;  r[2] = s13 * cd; i[2] = -s13 * sd;
+  r[3] = -s12 * c23 - c12 * s23 * s13 * cd; i[3] = -c12 * s23 * s13 * sd;
+  r[4] = c12 * c23 - s12 * s23 * s13 * cd;  i[4] = -s12 * s23 * s13 * sd;
+  r[5] = s23 * c13; i[5] = 0;
+  r[6] = s12 * s23 - c12 * c23 * s13 * cd;  i[6] = -c12 * c23 * s13 * sd;
+  r[7] = -c12 * s23 - s12 * c23 * s13 * cd; i[7] = -s12 * c23 * s13 * sd;
+  r[8] = c23 * c13; i[8] = 0;
+  return out;
+}
+/* 真空质量矩阵 M0 = U·diag(0,Δm²21,Δm²31)·U† [eV²];反中微子取复共轭 */
+function massMatrix(p, anti = false) {
+  const U = pmns(p), m = [0, p.dm21, dm31Of(p)], M = cm();
+  for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+    let sr = 0, si = 0;
+    for (let k = 0; k < 3; k++) { // U_ak m_k conj(U_bk)
+      const ar = U.r[3 * a + k], ai = U.i[3 * a + k], br = U.r[3 * b + k], bi = -U.i[3 * b + k];
+      sr += m[k] * (ar * br - ai * bi); si += m[k] * (ar * bi + ai * br);
+    }
+    M.r[3 * a + b] = sr; M.i[3 * a + b] = anti ? -si : si;
+  }
+  return M;
+}
+/* H = (Δm²/2E)·M0 + diag(±V,0,0) [km⁻¹] */
+function hamiltonian(M0, E, Y, anti, H = cm()) {
+  const f = KOSC / E;
+  for (let k = 0; k < 9; k++) { H.r[k] = f * M0.r[k]; H.i[k] = f * M0.i[k]; }
+  H.r[0] += (anti ? -1 : 1) * VCC * Y;
+  return H;
+}
+
+/* ── 3×3 厄米本征:Cardano 三角式本征值 + Lagrange 投影子(只需本征值)──
+   A = H − tr/3;λ³ + pλ + q = 0;P_k = (A² + λ_k A + (λ_k²+p) I)/(3λ_k²+p)
+   输出 ws.lam[0..2] 升序;ws.P[k] = 投影子 */
+function eigWS() { return { lam: new Float64Array(3), P: [cm(), cm(), cm()], A2: cm(), t: 0 }; }
+function eig(H, ws) {
+  const Hr = H.r, Hi = H.i, t = (Hr[0] + Hr[4] + Hr[8]) / 3;
+  const a0 = Hr[0] - t, a4 = Hr[4] - t, a8 = Hr[8] - t;
+  const a1r = Hr[1], a1i = Hi[1], a2r = Hr[2], a2i = Hi[2], a5r = Hr[5], a5i = Hi[5];
+  const n1 = a1r * a1r + a1i * a1i, n2 = a2r * a2r + a2i * a2i, n5 = a5r * a5r + a5i * a5i;
+  const p = a0 * a4 + a0 * a8 + a4 * a8 - n1 - n2 - n5;
+  const re3 = (a1r * a5r - a1i * a5i) * a2r + (a1r * a5i + a1i * a5r) * a2i; // Re(a01·a12·a20)
+  const det = a0 * a4 * a8 + 2 * re3 - a0 * n5 - a4 * n2 - a8 * n1;
+  const lam = ws.lam;
+  if (!(p < 0)) { lam[0] = lam[1] = lam[2] = 0; }
+  else {
+    const m = Math.sqrt(-p / 3);
+    let c = (det / 2) / (m * m * m);                  // = (3q/2p)√(−3/p),q = −det,p = −3m²
+    c = c > 1 ? 1 : c < -1 ? -1 : c;
+    const ph = Math.acos(c) / 3;
+    lam[0] = 2 * m * Math.cos(ph + 2 * Math.PI / 3);
+    lam[1] = 2 * m * Math.cos(ph - 2 * Math.PI / 3);
+    lam[2] = 2 * m * Math.cos(ph);
+  }
+  ws.t = t;
+  // A²(A 厄米:A_ij = conj(A_ji))
+  const Ar = [a0, a1r, a2r, a1r, a4, a5r, a2r, a5r, a8], Ai = [0, a1i, a2i, -a1i, 0, a5i, -a2i, -a5i, 0];
+  const Br = ws.A2.r, Bi = ws.A2.i;
+  for (let r = 0; r < 3; r++) for (let c2 = 0; c2 < 3; c2++) {
+    let sr = 0, si = 0;
+    for (let k = 0; k < 3; k++) {
+      const xr = Ar[3 * r + k], xi = Ai[3 * r + k], yr = Ar[3 * k + c2], yi = Ai[3 * k + c2];
+      sr += xr * yr - xi * yi; si += xr * yi + xi * yr;
+    }
+    Br[3 * r + c2] = sr; Bi[3 * r + c2] = si;
+  }
+  for (let k = 0; k < 3; k++) {
+    const l = lam[k], den = 3 * l * l + p, inv = den !== 0 ? 1 / den : 0, P = ws.P[k];
+    for (let j = 0; j < 9; j++) { P.r[j] = (Br[j] + l * Ar[j]) * inv; P.i[j] = (Bi[j] + l * Ai[j]) * inv; }
+    const dg = (l * l + p) * inv; P.r[0] += dg; P.r[4] += dg; P.r[8] += dg;
+  }
+  return ws;
+}
+/* 恒定 H 下传播 L:ψ ← Σ_k e^{−iλ_k L} P_k ψ(丢全局相位) */
+function stepState(ws, L, psr, psi) {
+  let o0r = 0, o0i = 0, o1r = 0, o1i = 0, o2r = 0, o2i = 0;
+  for (let k = 0; k < 3; k++) {
+    const P = ws.P[k], ph = -ws.lam[k] * L, er = Math.cos(ph), ei = Math.sin(ph), Pr = P.r, Pi = P.i;
+    for (let row = 0; row < 3; row++) {
+      const b = 3 * row;
+      const vr = Pr[b] * psr[0] - Pi[b] * psi[0] + Pr[b + 1] * psr[1] - Pi[b + 1] * psi[1] + Pr[b + 2] * psr[2] - Pi[b + 2] * psi[2];
+      const vi = Pr[b] * psi[0] + Pi[b] * psr[0] + Pr[b + 1] * psi[1] + Pi[b + 1] * psr[1] + Pr[b + 2] * psi[2] + Pi[b + 2] * psr[2];
+      const wr = er * vr - ei * vi, wi = er * vi + ei * vr;
+      if (row === 0) { o0r += wr; o0i += wi; } else if (row === 1) { o1r += wr; o1i += wi; } else { o2r += wr; o2i += wi; }
+    }
+  }
+  psr[0] = o0r; psi[0] = o0i; psr[1] = o1r; psi[1] = o1i; psr[2] = o2r; psi[2] = o2i;
+}
+/* 振荡平均(去相干)味道含量:P̄_α = Σ_k ⟨ψ|P_k|ψ⟩·(P_k)_αα */
+function avgFlavor(ws, psr, psi, out) {
+  out[0] = out[1] = out[2] = 0;
+  for (let k = 0; k < 3; k++) {
+    const P = ws.P[k], Pr = P.r, Pi = P.i;
+    let w = 0; // ⟨ψ|P|ψ⟩ (实)
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+      const pr = Pr[3 * a + b], pi = Pi[3 * a + b]; // conj(ψ_a) P_ab ψ_b
+      w += (psr[a] * (pr * psr[b] - pi * psi[b]) + psi[a] * (pr * psi[b] + pi * psr[b]));
+    }
+    out[0] += w * Pr[0]; out[1] += w * Pr[4]; out[2] += w * Pr[8];
+  }
+  return out;
+}
+
+/* ── 分段传播:segs = [[L,Y],...];返回 α 出发的 [P→e, P→μ, P→τ] ── */
+const _ws = eigWS(), _H = cm();
+function probSegs(M0, E, segs, alpha, anti, out = [0, 0, 0]) {
+  const psr = [0, 0, 0], psi = [0, 0, 0]; psr[alpha] = 1;
+  for (let s = 0; s < segs.length; s++) {
+    const L = segs[s][0]; if (!(L > 0)) continue;
+    eig(hamiltonian(M0, E, segs[s][1], anti, _H), _ws);
+    stepState(_ws, L, psr, psi);
+  }
+  for (let b = 0; b < 3; b++) out[b] = psr[b] * psr[b] + psi[b] * psi[b];
+  return out;
+}
+/* 恒密度沿程曲线:一次本征分解,多个 L 只算相位(②束流管/曲线用) */
+function probAlongConst(M0, E, Y, alpha, anti, Ls, out) {
+  eig(hamiltonian(M0, E, Y, anti, _H), _ws);
+  const lam = _ws.lam, P = _ws.P;
+  for (let j = 0; j < Ls.length; j++) {
+    const L = Ls[j];
+    for (let b = 0; b < 3; b++) {
+      let ar = 0, ai = 0;
+      for (let k = 0; k < 3; k++) {
+        const ph = -lam[k] * L, er = Math.cos(ph), ei = Math.sin(ph), pr = P[k].r[3 * b + alpha], pi = P[k].i[3 * b + alpha];
+        ar += er * pr - ei * pi; ai += er * pi + ei * pr;
+      }
+      out[3 * j + b] = ar * ar + ai * ai;
+    }
+  }
+  return out;
+}
+
+/* ── PREM(Dziewonski & Anderson 1981)密度多项式 ρ(x),x=r/6371 ── */
+const PREM = [ // [r_top km, a0, a1, a2, a3, Ye]
+  [1221.5, 13.0885, 0, -8.8381, 0, 0.4656],
+  [3480.0, 12.5815, -1.2638, -3.6426, -5.5281, 0.4656],
+  [5701.0, 7.9565, -6.4761, 5.5283, -3.0807, 0.4957],
+  [5771.0, 5.3197, -1.4836, 0, 0, 0.4957],
+  [5971.0, 11.2494, -8.0298, 0, 0, 0.4957],
+  [6151.0, 7.1089, -3.8045, 0, 0, 0.4957],
+  [6346.6, 2.6910, 0.6924, 0, 0, 0.4957],
+  [6356.0, 2.900, 0, 0, 0, 0.4957],
+  [6368.0, 2.600, 0, 0, 0, 0.4957],
+  [6371.0, 1.020, 0, 0, 0, 0.4957]];
+function premLayer(r) { for (let k = 0; k < PREM.length; k++) if (r <= PREM[k][0]) return k; return -1; }
+function premRho(r) {
+  const k = premLayer(r); if (k < 0) return 0;
+  const c = PREM[k], x = r / REARTH_KM; return c[1] + x * (c[2] + x * (c[3] + x * c[4]));
+}
+function premY(r) { const k = premLayer(r); return k < 0 ? 0 : premRho(r) * PREM[k][5]; }
+/* 大气中微子路径:天顶角余弦 cz(−1 = 自正下方穿地心),产生高度 h km;返回 {segs, L, Lc} */
+function earthPath(cz, h = 15, maxStep = 100) {
+  const R = REARTH_KM, L = Math.sqrt((R + h) ** 2 - R * R * (1 - cz * cz)) - R * cz;
+  const segs = [];
+  const Lc = cz < 0 ? -2 * R * cz : 0;
+  if (L - Lc > 0) segs.push([L - Lc, 0]);
+  if (Lc > 0) {
+    const rmin2 = R * R * (1 - cz * cz), xs = [0, Lc];
+    for (const lay of PREM) {
+      const rb = lay[0]; if (rb >= R || rb * rb <= rmin2) continue;
+      const d = Math.sqrt(rb * rb - rmin2); xs.push(Lc / 2 - d, Lc / 2 + d);
+    }
+    xs.sort((a, b) => a - b);
+    for (let j = 1; j < xs.length; j++) {
+      const len = xs[j] - xs[j - 1]; if (len <= 1e-9) continue;
+      const n = Math.max(1, Math.ceil(len / maxStep)), dl = len / n;
+      for (let q = 0; q < n; q++) {
+        const xm = xs[j - 1] + (q + 0.5) * dl, rr = Math.sqrt(rmin2 + (xm - Lc / 2) ** 2);
+        segs.push([dl, premY(rr)]);
+      }
+    }
+  }
+  return { segs, L, Lc };
+}
+
+/* ══════════ 太阳 ══════════ */
+let ssm = null;
+function ssmInit(S) {
+  const n = S.r.length, Y = new Float64Array(n);
+  for (let k = 0; k < n; k++) Y[k] = S.rho[k] * (1 + S.X[k]) / 2;   // 全电离:Ye=(1+X)/2
+  const k1 = n - 1, k0 = n - 6, hs = (S.r[k1] - S.r[k0]) / Math.log(Y[k0] / Y[k1]); // 表外指数延拓的标高
+  ssm = { S, n, Y, rEnd: S.r[k1], YEnd: Y[k1], hs };
+  return ssm;
+}
+function solarIdx(r) { const R = ssm.S.r; let lo = 0, hi = ssm.n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (R[m] <= r) lo = m; else hi = m; } return lo; }
+function solarY(r) { // n_e/N_A(r/R☉),对数线性插值
+  if (r >= ssm.rEnd) return r > 1.0 ? 0 : ssm.YEnd * Math.exp(-(r - ssm.rEnd) / ssm.hs);
+  if (r <= 0) return ssm.Y[0];
+  const R = ssm.S.r, k = solarIdx(r), f = (r - R[k]) / (R[k + 1] - R[k]);
+  return Math.exp(Math.log(ssm.Y[k]) * (1 - f) + Math.log(ssm.Y[k + 1]) * f);
+}
+function solarCol(col, r, log) {
+  const R = ssm.S.r, A = ssm.S[col];
+  if (r <= 0) return A[0]; if (r >= ssm.rEnd) return A[ssm.n - 1];
+  const k = solarIdx(r), f = (r - R[k]) / (R[k + 1] - R[k]);
+  return log ? Math.exp(Math.log(A[k]) * (1 - f) + Math.log(A[k + 1]) * f) : A[k] * (1 - f) + A[k + 1] * f;
+}
+/* 物质本征态味道含量 |U^m_αk|²(E,r) —— 太阳绝热演化的全部所需 */
+function matterContent(M0, E, Y, anti, out) { // out[3α+k]
+  eig(hamiltonian(M0, E, Y, anti, _H), _ws);
+  for (let k = 0; k < 3; k++) { const Pr = _ws.P[k].r; out[k] = Pr[0]; out[3 + k] = Pr[4]; out[6 + k] = Pr[8]; }
+  return out;
+}
+/* 太阳表:Es[MeV] × rs[R☉] → Float32 [ie][ir][9] */
+function solarTable(M0, Es, rs) {
+  const T = new Float32Array(Es.length * rs.length * 9), tmp = new Float64Array(9);
+  for (let i = 0; i < Es.length; i++) for (let j = 0; j < rs.length; j++) {
+    matterContent(M0, Es[i] * 1e-3, solarY(rs[j]), false, tmp);
+    T.set(tmp, (i * rs.length + j) * 9);
+  }
+  return T;
+}
+/* 绝热:产生于 r0 的 ν_e 在 r 处的平均味道;r≥1 即真空(=到达地球) */
+function solarFlavorAt(M0, Emev, r0, r, out = [0, 0, 0]) {
+  const w = new Float64Array(9), c = new Float64Array(9);
+  matterContent(M0, Emev * 1e-3, solarY(r0), false, w);
+  matterContent(M0, Emev * 1e-3, r >= 1 ? 0 : solarY(r), false, c);
+  for (let a = 0; a < 3; a++) { out[a] = 0; for (let k = 0; k < 3; k++) out[a] += w[k] * c[3 * a + k]; }
+  return out;
+}
+function solarPee(M0, Emev, r0) { return solarFlavorAt(M0, Emev, r0, 1.0)[0]; }
+
+/* ── 核反应:Gamow 峰数值积分(形状 + pp 绝对率)── */
+const AMU = 931.49410242, KB_MEV = 8.617333262e-11, C_CMS = 2.99792458e10;
+const REAC = { // Z1 Z2 A1 A2
+  pp: [1, 1, 1.007276, 1.007276], p3: [2, 1, 3.014932, 1.007276], h34: [2, 2, 3.014932, 4.001506],
+  p7: [4, 1, 7.014735, 1.007276], p12: [6, 1, 11.996709, 1.007276], p14: [7, 1, 13.999234, 1.007276], p16: [8, 1, 15.990527, 1.007276] };
+/* ⟨σv⟩/S(0) [cm³ s⁻¹ /(MeV·cm²)],S(E)=S0(1+s1·E);T[K] */
+function sigv(key, T, s1 = 0) {
+  const [Z1, Z2, A1, A2] = REAC[key], mu = A1 * A2 / (A1 + A2) * AMU, kT = KB_MEV * T;
+  const b = Math.PI * ALPHA * Z1 * Z2 * Math.sqrt(2 * mu), E0 = Math.pow(b * kT / 2, 2 / 3);
+  const w = 4 * Math.sqrt(E0 * kT / 3), lo = Math.max(E0 - 5 * w, E0 * 0.02), hi = E0 + 7 * w, n = 400, h = (hi - lo) / n;
+  let s = 0;
+  for (let k = 0; k <= n; k++) {
+    const E = lo + k * h, f = (1 + s1 * E) * Math.exp(-E / kT - b / Math.sqrt(E));
+    s += f * (k === 0 || k === n ? 1 : k % 2 ? 4 : 2);
+  }
+  return C_CMS * Math.sqrt(8 / (Math.PI * mu)) * Math.pow(kT, -1.5) * s * h / 3;
+}
+function screen(Z1Z2, r) { // Salpeter 弱屏蔽 exp(0.188 Z1Z2 ζ ρ^½ T6^−3/2)
+  const X = solarCol('X', r), Yh = solarCol('Y', r), Zm = Math.max(0, 1 - X - Yh);
+  const zeta = Math.sqrt(2 * X + 1.5 * Yh + 4.0 * Zm); // Σ(Z²+Z)X/A;重元素取 ~4(C/N/O 为 3.5–4.5)
+  const rho = solarCol('rho', r, true), T6 = solarCol('T', r, true) / 1e6;
+  return Math.exp(0.188 * Z1Z2 * zeta * Math.sqrt(rho) * Math.pow(T6, -1.5));
+}
+/* 各源单位体积产生率(相对形状;pp 为绝对 cm⁻³ s⁻¹,S11 = 4.01e-25 MeV·b, S'/S = 11.2 MeV⁻¹) */
+const S11 = 4.01e-25 * 1e-24;
+function prodRate(src, r) {
+  const rho = solarCol('rho', r, true), T = solarCol('T', r, true), X = solarCol('X', r), Yh = solarCol('Y', r);
+  const np = rho * X * NA / 1.007825, ne = rho * (1 + X) / 2 * NA, T6 = T / 1e6;
+  const n3 = rho * solarCol('X3', r, true) * NA / 3.016029, n4 = rho * Yh * NA / 4.002603;
+  const ecap = ne / Math.sqrt(T6);                                  // ⁷Be 电子俘获 ∝ n_e T^−½
+  switch (src) {
+    case 'pp': return 0.5 * np * np * S11 * sigv('pp', T, 11.2) * screen(1, r);
+    case 'pep': return np * np * sigv('pp', T) * screen(1, r) * ne / Math.sqrt(T6);   // pep/pp ∝ n_e T^−½
+    case 'hep': return n3 * np * sigv('p3', T) * screen(2, r);
+    case 'be7': return n3 * n4 * sigv('h34', T) * screen(4, r);
+    case 'b8': return n3 * n4 * sigv('h34', T) * screen(4, r) * np * sigv('p7', T) * screen(4, r) / ecap;
+    case 'n13': return rho * solarCol('X12', r, true) * NA / 12 * np * sigv('p12', T) * screen(6, r);
+    case 'o15': return rho * solarCol('X14', r, true) * NA / 14.003074 * np * sigv('p14', T) * screen(7, r);
+    case 'f17': return rho * solarCol('X16', r, true) * NA / 15.994915 * np * sigv('p16', T) * screen(8, r);
+  }
+  return 0;
+}
+const SOURCES = ['pp', 'pep', 'hep', 'be7', 'b8', 'n13', 'o15', 'f17'];
+/* 产生分布 dF/dr(归一化,网格 rs);4πr² 权重 */
+function prodDist(src, rs) {
+  const f = new Float64Array(rs.length); let s = 0;
+  for (let k = 0; k < rs.length; k++) { f[k] = 4 * Math.PI * rs[k] * rs[k] * prodRate(src, rs[k]); }
+  for (let k = 1; k < rs.length; k++) s += 0.5 * (f[k] + f[k - 1]) * (rs[k] - rs[k - 1]);
+  for (let k = 0; k < rs.length; k++) f[k] /= s;
+  return f;
+}
+/* pp 总率 → 地球处 pp 通量(绝对,真算) */
+function ppFluxEarth(nr = 600) {
+  const Rcm = RSUN_KM * 1e5; let s = 0, prev = 0;
+  for (let k = 0; k <= nr; k++) {
+    const r = 0.5 * k / nr, v = 4 * Math.PI * (r * Rcm) ** 2 * prodRate('pp', r);
+    if (k) s += 0.5 * (v + prev) * (0.5 / nr) * Rcm; prev = v;
+  }
+  return s / (4 * Math.PI * (AU_KM * 1e5) ** 2);
+}
+
+/* ── 能谱(MeV):允许型 β⁺ 形状 + Fermi 函数;⁸B 对 ⁸Be* 宽态卷积;谱线 ── */
+function betaNu(Ev, Q, Z) {
+  const T = Q - Ev; if (T <= 0 || Ev <= 0) return 0;
+  const W = T + ME, p = Math.sqrt(T * (T + 2 * ME)), x = -2 * Math.PI * Z * ALPHA * W / p;
+  return Ev * Ev * p * W * (x / (1 - Math.exp(-x)));
+}
+const SPEC = { // 连续谱端点 Q[MeV] 与子核电荷;线谱 [E, 分支];⁸B 用实测表
+  pp: { Q: 0.42024, Z: 1 }, hep: { Q: 18.773, Z: 2 }, n13: { Q: 1.1985, Z: 6 }, o15: { Q: 1.7317, Z: 7 }, f17: { Q: 1.7380, Z: 8 },
+  b8: { Q: 15.5 },
+  be7: { lines: [[0.8618, 0.8956], [0.3842, 0.1044]] }, pep: { lines: [[1.4422, 1]] } };
+/* ⁸B 中微子谱:Winter, Freedman, Rehm & Schiffer, PRC 73, 025503 (2006) 表 4(P=dN/dE,∫=1000),0.4 MeV 抽样 */
+const B8W = [0.4, 2.507, 8.772, 17.735, 28.528, 40.447, 52.903, 65.401, 77.526, 88.931, 99.331, 108.497, 116.250, 122.457, 127.028,
+  129.914, 131.101, 130.611, 128.497, 124.843, 119.758, 113.378, 105.862, 97.390, 88.161, 78.387, 68.298, 58.131, 48.131, 38.545,
+  29.616, 21.579, 14.647, 9.005, 4.787, 2.058, 0.694, 0.196, 0.047]; // 首项=步长;其后 E=0.4,0.8,…,15.2
+function b8Shape(Ev) { // 单调三次 Hermite(Fritsch–Carlson);E<0.4 段按表首行 (0.1, 0.214) 的幂律
+  const h = B8W[0], n = B8W.length - 1, P = k => k <= 0 ? 0 : k > n ? 0 : B8W[k];
+  if (Ev <= 0 || Ev >= 15.5) return 0;
+  if (Ev < h) return 2.507 * Math.pow(Ev / h, Math.log(2.507 / 0.214) / Math.log(4));
+  if (Ev >= n * h) return Math.max(0, B8W[n] * (15.5 - Ev) / (15.5 - n * h));
+  const k = Math.floor(Ev / h), t = Ev / h - k, y0 = P(k), y1 = P(k + 1);
+  const sl = j => { const a = P(j) - P(j - 1), b = P(j + 1) - P(j); return a * b <= 0 ? 0 : 2 * a * b / (a + b); };
+  const m0 = sl(k), m1 = sl(k + 1), t2 = t * t, t3 = t2 * t;
+  return Math.max(0, (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * m1);
+}
+function specShape(src, Ev) { const s = SPEC[src]; if (src === 'b8') return b8Shape(Ev); return s.Q ? betaNu(Ev, s.Q, s.Z) : 0; }
+/* 归一化连续谱表 {E, f, cdf, mean} */
+function specTable(src, n = 600) {
+  const s = SPEC[src], Emax = s.Q, E = new Float64Array(n + 1), f = new Float64Array(n + 1);
+  for (let k = 0; k <= n; k++) { E[k] = Emax * k / n; f[k] = specShape(src, E[k]); }
+  const cdf = new Float64Array(n + 1); let m = 0;
+  for (let k = 1; k <= n; k++) { const d = 0.5 * (f[k] + f[k - 1]) * (E[k] - E[k - 1]); cdf[k] = cdf[k - 1] + d; m += 0.5 * (f[k] * E[k] + f[k - 1] * E[k - 1]) * (E[k] - E[k - 1]); }
+  const Z = cdf[n]; for (let k = 0; k <= n; k++) { f[k] /= Z; cdf[k] /= Z; }
+  return { E, f, cdf, mean: m / Z, Emax };
+}
+const B16 = { pp: 5.98e10, pep: 1.44e8, hep: 7.98e3, be7: 4.93e9, b8: 5.46e6, n13: 2.78e8, o15: 2.05e8, f17: 5.29e6 }; // cm⁻²s⁻¹ (Vinyoles+2017)
+const B16ERR = { pp: 0.006, pep: 0.01, hep: 0.30, be7: 0.06, b8: 0.12, n13: 0.15, o15: 0.17, f17: 0.20 };
+
+/* ── ν–e 弹性散射(树图级):σ(E) 对反冲 T∈[T1,Tmax] 积分 [cm²] ── */
+const SW2 = 0.23122, SIG0 = 2 * (GF * 1e-6) ** 2 * (HBARC_GEV_CM * 1e3) ** 2 * ME / Math.PI; // cm²/MeV
+function sigmaNuE(Ev, flavor, T1 = 0) { // flavor 0=e,1/2=μτ
+  const gL = flavor === 0 ? 0.5 + SW2 : -0.5 + SW2, gR = SW2, Tm = 2 * Ev * Ev / (ME + 2 * Ev);
+  if (Tm <= T1) return 0;
+  const a = gL * gL * (Tm - T1), b = gR * gR * (Ev / 3) * ((1 - T1 / Ev) ** 3 - (1 - Tm / Ev) ** 3), c = gL * gR * ME * (Tm * Tm - T1 * T1) / (2 * Ev * Ev);
+  return SIG0 * (a + b - c);
+}
+/* 相干弹性 ν–核散射 CEvNS(全相干,F≈1;Q_W = N − (1−4sin²θ_W)Z) [cm²] */
+function sigmaCEvNS(Ev, Z, N) {
+  const QW = N - (1 - 4 * SW2) * Z, G2 = (GF * 1e-6) ** 2 * (HBARC_GEV_CM * 1e3) ** 2;
+  return G2 * Ev * Ev * QW * QW / (4 * Math.PI);
+}
+
+/* ══════════ ③ 探测器:水中的 Cherenkov 光(PDG 2024 水参数;Super-K 几何) ══════════ */
+const WATER = { ZA: 0.55509, I: 79.7e-6, a: 0.0912, k: 3.4773, x0: 0.2400, x1: 2.8004, Cbar: 3.5017, X0: 36.08, Ec: 78.33, RM: 9.768, n: 1.333 };
+const KBB = 0.307075, MMU = 105.6583755, MPI0 = 134.9768, MN = 939.56542052, MP = 938.27208816;
+function deltaW(bg) { const x = Math.log10(bg), W = WATER; if (x >= W.x1) return 2 * Math.LN10 * x - W.Cbar; if (x >= W.x0) return 2 * Math.LN10 * x - W.Cbar + W.a * Math.pow(W.x1 - x, W.k); return 0; }
+/* Bethe–Bloch 平均电离损失 [MeV cm²/g](水 ρ=1 → MeV/cm),含 Sternheimer 密度效应 */
+function dEdxBB(T, M = MMU) {
+  const g = 1 + T / M, bg2 = g * g - 1, b2 = bg2 / (g * g), r = ME / M, Tmax = 2 * ME * bg2 / (1 + 2 * g * r + r * r);
+  return KBB * WATER.ZA / b2 * (0.5 * Math.log(2 * ME * bg2 * Tmax / (WATER.I * WATER.I)) - b2 - deltaW(Math.sqrt(bg2)) / 2);
+}
+/* CSDA 射程 [cm] = ∫dT/(dE/dx),ln T 网格 Simpson,自 2 MeV 起(以下贡献 < 0.03 cm) */
+function rangeCSDA(T, M = MMU) {
+  if (T <= 2) return 0; const n = 400, a = Math.log(2), b = Math.log(T), h = (b - a) / n; let s = 0;
+  for (let k = 0; k <= n; k++) { const t = Math.exp(a + k * h); s += t / dEdxBB(t, M) * (k === 0 || k === n ? 1 : k % 2 ? 4 : 2); }
+  return s * h / 3;
+}
+const thrT = (M, n = WATER.n) => M * (1 / Math.sqrt(1 - 1 / (n * n)) - 1);           // Cherenkov 动能阈
+function ftYield(beta, n = WATER.n, l1 = 300, l2 = 600) { const s2 = 1 - 1 / (beta * beta * n * n); return s2 > 0 ? 2 * Math.PI * ALPHA * (1e7 / l1 - 1e7 / l2) * s2 : 0; } // Frank–Tamm 光子/cm
+/* 探测效率:光子落到光阴极后被记为 1 p.e. 的概率取单一常数 eff,由 skCalibrate 用 SK-I "μ 子 Q ≃ 25 p.e./cm" 标定
+   (QE 曲线未能从 SK 原文核实,故不建模其形状;电子簇射 350 MeV ↔ 3000 p.e. 留作独立检验) */
+const SKG = { R: 1690, H: 3620, rp: 25, cov: 0.40, n: 1.33, Latt: 12000, eff: 0.2 };   // cm;SK-I:ID 半径 16.9 m 高 36.2 m,50 cm PMT,覆盖 40%
+/* 电子减速发光:动能 T 的电子(含 δ 电子)从 T 慢到阈值的累计 Frank–Tamm 光子数,dE/dx 取常数 2 MeV/cm(声明) */
+const TTHR_E = thrT(ME, SKG.n);
+const DLT = (() => { const n = 300, lo = Math.log(TTHR_E), hi = Math.log(300), Ts = new Float64Array(n + 1), Ls = new Float64Array(n + 1); let acc = 0, pT = 0, pY = 0;
+  for (let k = 0; k <= n; k++) { const T = Math.exp(lo + (hi - lo) * k / n), g = 1 + T / ME, Y = ftYield(Math.sqrt(1 - 1 / (g * g)), SKG.n); if (k) acc += 0.5 * (Y + pY) * (T - pT) / 2.0; Ts[k] = T; Ls[k] = acc; pT = T; pY = Y; }
+  return { Ts, Ls, lo, hi, n }; })();
+function deltaLight(T) { if (T <= DLT.Ts[0]) return 0; const x = Math.min(DLT.n, (Math.log(T) - DLT.lo) / (DLT.hi - DLT.lo) * DLT.n), k = Math.min(DLT.n - 1, Math.floor(x)), f = x - k; return DLT.Ls[k] * (1 - f) + DLT.Ls[k + 1] * f; }
+/* PMT 布局:间距由 40% 覆盖率与 50 cm 管径反推;桶身 φ×z 网格 + 端盖方格(中心离边 ≥ s/2) */
+function skLayout() {
+  const G = SKG, s = Math.sqrt(Math.PI * G.rp * G.rp / G.cov), nphi = Math.round(2 * Math.PI * G.R / s), nz = Math.floor(G.H / s), dz = G.H / nz;
+  const pos = [], kind = [], m = Math.ceil(G.R / s) + 1, W2 = 2 * m + 1, grid = [new Int32Array(W2 * W2).fill(-1), new Int32Array(W2 * W2).fill(-1)];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nphi; i++) { const ph = (i + 0.5) / nphi * 2 * Math.PI; pos.push(G.R * Math.cos(ph), G.R * Math.sin(ph), -G.H / 2 + (j + 0.5) * dz); kind.push(0); }
+  for (const cap of [1, 2]) for (let iy = -m; iy <= m; iy++) for (let ix = -m; ix <= m; ix++) {
+    const x = ix * s, y = iy * s; if (Math.hypot(x, y) > G.R - s / 2) continue;
+    grid[cap - 1][(iy + m) * W2 + ix + m] = kind.length; pos.push(x, y, cap === 1 ? G.H / 2 : -G.H / 2); kind.push(cap);
+  }
+  return { pos: Float32Array.from(pos), kind: Uint8Array.from(kind), n: kind.length, s, nphi, nz, dz, m, W2, grid, nBarrel: nphi * nz };
+}
+function pmtAt(L, x, y, z, part) {
+  const rp2 = SKG.rp * SKG.rp;
+  if (part === 0) {
+    let ph = Math.atan2(y, x); if (ph < 0) ph += 2 * Math.PI;
+    const fi = ph / (2 * Math.PI) * L.nphi - 0.5, ri = Math.round(fi), i = ((ri % L.nphi) + L.nphi) % L.nphi, fj = (z + SKG.H / 2) / L.dz - 0.5, j = Math.round(fj);
+    if (j < 0 || j >= L.nz) return -1;
+    const a = (fi - ri) * 2 * Math.PI / L.nphi * SKG.R, b = (fj - j) * L.dz; return a * a + b * b <= rp2 ? j * L.nphi + i : -1;
+  }
+  const ix = Math.round(x / L.s), iy = Math.round(y / L.s); if (Math.abs(ix) > L.m || Math.abs(iy) > L.m) return -1;
+  const id = L.grid[part - 1][(iy + L.m) * L.W2 + ix + L.m]; if (id < 0) return -1;
+  const dx = x - ix * L.s, dy = y - iy * L.s; return dx * dx + dy * dy <= rp2 ? id : -1;
+}
+/* 筒内出发的光线与筒壁求交 → [t, x, y, z, part(0 桶身/1 顶/2 底)] */
+function wallHit(px, py, pz, dx, dy, dz) {
+  const R = SKG.R, h = SKG.H / 2; let t = Infinity, part = 0;
+  const a = dx * dx + dy * dy; if (a > 1e-14) { const b = px * dx + py * dy, c = px * px + py * py - R * R; t = (-b + Math.sqrt(Math.max(0, b * b - a * c))) / a; }
+  if (dz > 0) { const tc = (h - pz) / dz; if (tc < t) { t = tc; part = 1; } } else if (dz < 0) { const tc = (-h - pz) / dz; if (tc < t) { t = tc; part = 2; } }
+  return [t, px + t * dx, py + t * dy, pz + t * dz, part];
+}
+const inTank = (x, y, z) => x * x + y * y < SKG.R * SKG.R && Math.abs(z) < SKG.H / 2;
+function cone(u, ct, phi, out = [0, 0, 0]) { // 绕单位轴 u 取极角 acos(ct)、方位 phi 的单位矢量
+  const st = Math.sqrt(Math.max(0, 1 - ct * ct)); let ax, ay, az;
+  if (Math.abs(u[2]) < 0.9) { ax = -u[1]; ay = u[0]; az = 0; } else { ax = 0; ay = -u[2]; az = u[1]; }
+  const nn = Math.hypot(ax, ay, az); ax /= nn; ay /= nn; az /= nn;
+  const bx = u[1] * az - u[2] * ay, by = u[2] * ax - u[0] * az, bz = u[0] * ay - u[1] * ax, c = Math.cos(phi), s = Math.sin(phi);
+  out[0] = ct * u[0] + st * (c * ax + s * bx); out[1] = ct * u[1] + st * (c * ay + s * by); out[2] = ct * u[2] + st * (c * az + s * bz); return out;
+}
+function poisson(mu, rng) { if (mu < 30) { let L = Math.exp(-mu), k = 0, p = 1; do { k++; p *= rng(); } while (p > L); return k - 1; } const g = Math.sqrt(-2 * Math.log(rng() || 1e-12)) * Math.cos(2 * Math.PI * rng()); return Math.max(0, Math.round(mu + Math.sqrt(mu) * g)); }
+function gammaRand(a, rng) { // Marsaglia–Tsang(a ≥ 1)
+  const d = a - 1 / 3, c = 1 / Math.sqrt(9 * d);
+  for (;;) { let x, v; do { x = Math.sqrt(-2 * Math.log(rng() || 1e-12)) * Math.cos(2 * Math.PI * rng()); v = 1 + c * x; } while (v <= 0); v = v * v * v; const u = rng(); if (u < 1 - 0.0331 * x ** 4 || Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v; }
+}
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+/* 事件模拟:光子按 Frank–Tamm 逐段产生(以总效率 eff 预稀疏的 Poisson 过程),追迹到筒壁 → 落在光阴极上且未被吸收即记 1 p.e.
+   ev = {type:'mu'|'e'|'pi0', T:动能 MeV(π⁰ 为动量 MeV/c), v:[cm], d:单位矢量};返回 pe/首光时刻/动画光子/径迹/统计 */
+function skSim(L, ev, seed = 1, nAnim = 6000) {
+  const rng = mulberry(seed), cw = 29.9792458 / SKG.n, pe = new Float32Array(L.n), th = new Float32Array(L.n).fill(1e9);
+  const anim = [], tracks = [], st = { photons: 0, delta: 0, pe: 0, exits: false, ctheta0: 0, len: 0 }, tmp = [0, 0, 0];
+  let pA = 1;
+  const emit = (px, py, pz, d, t0) => {
+    const [t, x, y, z, part] = wallHit(px, py, pz, d[0], d[1], d[2]);
+    if (rng() < pA) anim.push(px, py, pz, x, y, z, t0, t0 + t / cw);
+    const id = pmtAt(L, x, y, z, part); if (id < 0 || rng() >= Math.exp(-t / SKG.Latt)) return;
+    pe[id]++; st.pe++; const ta = t0 + t / cw; if (ta < th[id]) th[id] = ta;
+  };
+  const muon = (T0, v, d0) => { // μ:Bethe–Bloch 步进 + Highland 多次散射
+    let T = T0, x = v[0], y = v[1], z = v[2], u = d0.slice(), t = 0; const ds = 2, pts = [[x, y, z]], Tth = thrT(MMU, SKG.n);
+    st.ctheta0 = 1 / (SKG.n * Math.sqrt(1 - 1 / (1 + T0 / MMU) ** 2));
+    while (T > Tth) {
+      const g = 1 + T / MMU, beta = Math.sqrt(1 - 1 / (g * g)), p = Math.sqrt(T * (T + 2 * MMU)), Y = ftYield(beta, SKG.n) * ds;
+      st.photons += Y; const N = poisson(Y * SKG.eff, rng), ct = 1 / (SKG.n * beta);
+      for (let k = 0; k < N; k++) { const f = rng(); emit(x + u[0] * ds * f, y + u[1] * ds * f, z + u[2] * ds * f, cone(u, ct, 2 * Math.PI * rng(), tmp), t + f * ds / (beta * 29.9792458)); }
+      // δ 电子:Bethe 能量转移谱 dN/dT ∝ (1/T²)(1−β²T/Tmax),T > Cherenkov 阈;沿运动学角飞出,自身多次散射以 0.5 rad 展宽(参数化)
+      const b2 = beta * beta, Tmx = 2 * ME * (g * g - 1) / (1 + 2 * g * ME / MMU + (ME / MMU) ** 2);
+      if (Tmx > TTHR_E) {
+        const nD = KBB * WATER.ZA / (2 * b2) * ds * ((1 / TTHR_E - 1 / Tmx) - (b2 / Tmx) * Math.log(Tmx / TTHR_E)), kD = poisson(nD, rng);
+        for (let q = 0; q < kD; q++) {
+          let Td; do { Td = 1 / (1 / TTHR_E - rng() * (1 / TTHR_E - 1 / Tmx)); } while (rng() > 1 - b2 * Td / Tmx);
+          const Ld = deltaLight(Td); st.photons += Ld; st.delta += Ld; const nph = poisson(Ld * SKG.eff, rng); if (!nph) continue;
+          const pd0 = Math.sqrt(Td * (Td + 2 * ME)), dd = cone(u, Math.min(1, Td / pd0 * (T + MMU + ME) / p), 2 * Math.PI * rng(), [0, 0, 0]), f = rng();
+          for (let j = 0; j < nph; j++) { const pd = cone(dd, Math.cos(0.5 * Math.sqrt(-2 * Math.log(rng() || 1e-12))), 2 * Math.PI * rng(), [0, 0, 0]); emit(x + u[0] * ds * f, y + u[1] * ds * f, z + u[2] * ds * f, cone(pd, 1 / SKG.n, 2 * Math.PI * rng(), tmp), t + f * ds / (beta * 29.9792458)); }
+        }
+      }
+      x += u[0] * ds; y += u[1] * ds; z += u[2] * ds; t += ds / (beta * 29.9792458); T -= dEdxBB(T, MMU) * ds; st.len += ds;
+      const th0 = 13.6 / (beta * p) * Math.sqrt(ds / WATER.X0) * (1 + 0.038 * Math.log(ds / (WATER.X0 * beta * beta)));
+      u = cone(u, Math.cos(th0 * Math.sqrt(-2 * Math.log(rng() || 1e-12))), 2 * Math.PI * rng());
+      pts.push([x, y, z]); if (!inTank(x, y, z)) { st.exits = true; break; }
+    }
+    tracks.push({ kind: 'mu', pts });
+  };
+  const shower = (E0, v, d, gamma, t0) => { // EM 簇射:纵向 Γ 分布(PDG 参数化,b=0.5);总径迹 ≈ E0·X0/Ec(Rossi 近似 B)×0.9 阈上份额;粒子方向 Rayleigh σ 展宽(参数化)
+    const lowE = E0 < 100, b = 0.5, tmax = Math.log(E0 / WATER.Ec) + (gamma ? 0.5 : -0.5), a = Math.max(1.2, b * tmax + 1), sig = lowE ? 0.45 : 0.15;
+    const Ltr = E0 * WATER.X0 / WATER.Ec * 0.9, Y = Ltr * ftYield(1, SKG.n); st.photons += Y; st.len += Ltr;
+    const N = poisson(Y * SKG.eff, rng), pdir = [0, 0, 0], ct = 1 / SKG.n;
+    for (let k = 0; k < N; k++) {
+      const dep = lowE ? rng() * Ltr : gammaRand(a, rng) / b * WATER.X0;
+      cone(d, Math.cos(sig * Math.sqrt(-2 * Math.log(rng() || 1e-12))), 2 * Math.PI * rng(), pdir);
+      const px = v[0] + d[0] * dep, py = v[1] + d[1] * dep, pz = v[2] + d[2] * dep; if (!inTank(px, py, pz)) continue;
+      emit(px, py, pz, cone(pdir, ct, 2 * Math.PI * rng(), tmp), t0 + dep / 29.9792458);
+    }
+    const Lv = lowE ? Ltr : Math.min(6 * WATER.X0 * (a / b), 1200); tracks.push({ kind: gamma ? 'g' : 'e', pts: [v.slice(), [v[0] + d[0] * Lv, v[1] + d[1] * Lv, v[2] + d[2] * Lv]] });
+  };
+  // 预估光子数以定动画抽样率
+  const est = ev.type === 'mu' ? rangeCSDA(ev.T) * 330 : (ev.type === 'pi0' ? Math.hypot(ev.T, MPI0) : ev.T) * WATER.X0 / WATER.Ec * 0.9 * 334;
+  pA = Math.min(1, nAnim / Math.max(1, est * SKG.eff));
+  if (ev.type === 'mu') muon(ev.T, ev.v, ev.d);
+  else if (ev.type === 'e') { st.ctheta0 = 1 / SKG.n; shower(ev.T, ev.v, ev.d, false, 0); }
+  else if (ev.type === 'pi0') { // π⁰→γγ:静系各向同性,洛伦兹推进;各 γ 走 Exp(9/7 X0) 后成簇射
+    const p = ev.T, E = Math.hypot(p, MPI0), beta = p / E, gam = E / MPI0, cs = 2 * rng() - 1, phi = 2 * Math.PI * rng(), sn = Math.sqrt(1 - cs * cs);
+    const ex = cone(ev.d, 0, phi), half = MPI0 / 2, gs = [];
+    for (const sg of [1, -1]) { const El = gam * half * (1 + beta * cs * sg), pl = gam * half * (cs * sg + beta), pt = half * sn * sg, dir = [0, 1, 2].map(i => (pl * ev.d[i] + pt * ex[i]) / El); gs.push({ E: El, d: dir }); }
+    st.gammas = gs.map(g => g.E); st.open = Math.acos(Math.max(-1, Math.min(1, gs[0].d[0] * gs[1].d[0] + gs[0].d[1] * gs[1].d[1] + gs[0].d[2] * gs[1].d[2])));
+    st.ctheta0 = 1 / SKG.n;
+    for (const g of gs) { const Lc = -Math.log(rng() || 1e-12) * WATER.X0 * 9 / 7, v = [0, 1, 2].map(i => ev.v[i] + g.d[i] * Lc); tracks.push({ kind: 'gline', pts: [ev.v.slice(), v.slice()] }); if (inTank(...v)) shower(g.E, v, g.d, true, Lc / 29.9792458); }
+  }
+  return { pe, th, anim: Float32Array.from(anim), tracks, st };
+}
+/* 标定:1 GeV μ 子(中心、水平)在 eff=1 下的 p.e./cm → eff = 25 / 该值 */
+function skCalibrate(L) { SKG.eff = 1; const r = skSim(L, { type: 'mu', T: 1000, v: [0, 0, 0], d: [1, 0, 0] }, 20261102, 0); SKG.eff = 25 / (r.st.pe / r.st.len); return SKG.eff; }
+
+/* ══════════ ④ 超新星 SN 1987A ══════════ */
+/* Loredo & Lamb 2002(astro-ph/0107260)表 3:[t s(相对各探测器首事例), ε MeV, σ MeV, 脚注1=被他人判为背景] */
+const SN87 = {
+  KII: [[0, 20.0, 2.9, 0], [0.107, 13.5, 3.2, 0], [0.303, 7.5, 2.0, 0], [0.324, 9.2, 2.7, 0], [0.507, 12.8, 2.9, 0], [0.686, 6.3, 1.7, 1], [1.541, 35.4, 8.0, 0], [1.728, 21.0, 4.2, 0],
+    [1.915, 19.8, 3.2, 0], [9.219, 8.6, 2.7, 0], [10.433, 13.0, 2.6, 0], [12.439, 8.9, 1.9, 0], [17.641, 6.5, 1.6, 1], [20.257, 5.4, 1.4, 1], [21.355, 4.6, 1.3, 1], [23.814, 6.5, 1.6, 1]],
+  IMB: [[0, 38, 7, 0], [0.412, 37, 7, 0], [0.650, 28, 6, 0], [1.141, 39, 7, 0], [1.562, 36, 9, 0], [2.684, 36, 6, 0], [5.010, 19, 5, 0], [5.582, 22, 5, 0]],
+  BAK: [[0, 12.0, 2.4, 0], [0.435, 17.9, 3.6, 0], [1.710, 23.5, 4.7, 0], [7.687, 17.6, 3.5, 0], [9.099, 20.3, 4.1, 0]],
+  Meff: { KII: 2.14, IMB: 6.8, BAK: 0.28 }, Dkpc: 50,
+  LLexp: { T0: 3.81, tau: 4.37, alpha: 4.02, Eb: 5.02e53 }, LL2: { Eb: 3.08e53 } };
+const MSUN_G = 1.98841e33, GCGS = 6.6743e-8, KPC_CM = 3.0856776e21, MEV_ERG = 1.602176634e-6, HBARC_MEV_CM = 1.973269804e-11, DNP = MN - MP;
+const ibdThreshold = () => ((MN + ME) ** 2 - MP * MP) / (2 * MP);
+/* 正电子平均能量(Strumia–Vissani 式 16,含核反冲):⟨E_e⟩ ≈ E_ν − δ − E_ν^CM·E_e^CM/m_p,δ=(m_n²−m_p²−m_e²)/2m_p */
+const DSV = (MN * MN - MP * MP - ME * ME) / (2 * MP);
+function eeMean(Ev) { const s = MP * MP + 2 * MP * Ev, rs = Math.sqrt(s); return Ev - DSV - (Ev * MP / rs) * ((s - MN * MN + ME * ME) / (2 * rs)) / MP; }
+function ibdSigma(Ev) { // Strumia & Vissani 2003 式(25),E 用 MeV;E_e = E_ν − Δ
+  if (Ev <= ibdThreshold()) return 0; const Ee = Ev - DNP; if (Ee <= ME) return 0;
+  const pe = Math.sqrt(Ee * Ee - ME * ME), l = Math.log(Ev); return 1e-43 * pe * Ee * Math.pow(Ev, -0.07056 + 0.02018 * l - 0.001953 * l * l * l);
+}
+function bindingEnergy(Msun, Rkm) { const M = Msun * MSUN_G, beta = GCGS * M / (Rkm * 1e5 * C_CMS * C_CMS); return { beta, Eb: 0.6 * beta / (1 - 0.5 * beta) * M * C_CMS * C_CMS }; } // Lattimer & Prakash 2001 式(42)
+/* 指数冷却(L&L):T(t)=T0·e^(−t/4τ),中微子球半径 R=10α km;单味 ν̄e 光度 = 4πR²·(7/16)σT⁴(费米–狄拉克,g=1) */
+const snT = (t, P) => P.T0 * Math.exp(-t / (4 * P.tau));
+function snLum(t, P) { const T = snT(t, P), R = 10 * P.alpha * 1e5; return 4 * Math.PI * R * R * (7 / 16) * (Math.PI * Math.PI / 60) * C_CMS * T ** 4 / HBARC_MEV_CM ** 3 * MEV_ERG; } // erg/s
+const snEb = P => 6 * snLum(0, P) * P.tau;                                    // 六味均分,∫L dt = L0·τ
+function snFlux(Ev, t, P, Dkpc = SN87.Dkpc) { const T = snT(t, P), R = 10 * P.alpha * 1e5, D = Dkpc * KPC_CM; return C_CMS / (8 * Math.PI * Math.PI * HBARC_MEV_CM ** 3) * R * R / (D * D) * Ev * Ev / (Math.exp(Ev / T) + 1); } // MeV⁻¹ s⁻¹ cm⁻²
+const massDelay = (Emev, m_eV, Dkpc = SN87.Dkpc) => Dkpc * KPC_CM / C_CMS / 2 * (m_eV * 1e-6 / Emev) ** 2;   // s
+/* 探测器响应(Vissani 2015,arXiv:1409.4710 式 8/11/14/16 与表 2):η 为本征效率(真实正电子能量),g 为分析阈的误差函数台阶;
+   靶质子数按 L&L 有效水质量换算(Vissani 表 2 只印 1–2 位有效数字:1.4/4.6/0.2;Baksan 200 t C₉H₂₀ 化学计量亦得 0.188e32) */
+const VIS = { Np: Object.fromEntries(Object.entries(SN87.Meff).map(([k, m]) => [k, m * 1e9 * 2 / 18.0153 * NA])), Emin: { KII: 7.5, IMB: 15, BAK: 10 }, sst: { KII: 1.27, IMB: 3.0, BAK: 0 }, ssy: { KII: 1.0, IMB: 0.4, BAK: 2.0 },
+  bkg30: { KII: 0.55, KII45: 5.6, IMB: 0.01, BAK: 1.0 }, EIMB: 15, ref: { E: 5e52, T: 4, N: { KII: 14.4, IMB: 5.9, BAK: 1.8 } } };
+function erf(x) { const s = x < 0 ? -1 : 1, a = Math.abs(x), t = 1 / (1 + 0.3275911 * a); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a)); } // A&S 7.1.26
+function etaDet(det, Ee) {
+  if (det === 'KII') return Ee > 2.6 ? Math.max(0, 0.93 * (1 - 0.2 / Ee - (2.5 / Ee) ** 2)) : 0;            // 式(16)
+  if (det === 'IMB') { if (Ee <= VIS.EIMB || Ee >= 70) return 0; const x = Ee / VIS.EIMB - 1; return Math.min(1, 0.369 * x - 6e-4 * x ** 4 + 1e-4 * x ** 5); } // 式(14),>1 处截断(声明)
+  return 1;                                                                                              // Baksan:η=1
+}
+const sigDet = (det, Ee) => VIS.sst[det] * Math.sqrt(Ee / 10) + VIS.ssy[det] * (Ee / 10);                    // 式(11)
+function effDet(det, Ee, Emin = VIS.Emin[det]) { const Ev = det === 'BAK' ? Ee + ME : Ee, s = sigDet(det, Ev), g = s > 0 ? 0.5 * (1 + erf((Ev - Emin) / (Math.SQRT2 * s))) : (Ev >= Emin ? 1 : 0); return etaDet(det, Ee) * g; } // 式(8);闪烁体 E_vis=E_e+m_e(式 10)
+/* Vissani 式(1) 时间积分通量:dF/dE = ℰ/(4πD²)·E²e^(−E/T)/(6T⁴) */
+const visFluence = (Ev, Eerg, T, Dkpc = 50) => Eerg / MEV_ERG / (4 * Math.PI * (Dkpc * KPC_CM) ** 2) * Ev * Ev * Math.exp(-Ev / T) / (6 * T ** 4);
+function visExpected(det, Eerg, T, Emin = VIS.Emin[det]) { let s = 0; const h = 0.05; for (let Ev = ibdThreshold() + h / 2; Ev < 100; Ev += h) s += visFluence(Ev, Eerg, T) * ibdSigma(Ev) * effDet(det, eeMean(Ev), Emin) * h; return VIS.Np[det] * s; }
+/* 含时模型:L&L 指数冷却发射 × Vissani 探测响应 → d²N/dt dE_ν(正电子能量取 ⟨E_e⟩(E_ν)) */
+const detRate = (det, t, Ev, P, Emin = VIS.Emin[det]) => VIS.Np[det] * ibdSigma(Ev) * snFlux(Ev, t, P) * effDet(det, eeMean(Ev), Emin);
+function detExpected(det, P, Emin = VIS.Emin[det], tmax = 30) { let s = 0; const nt = 240, ne = 240, ht = tmax / nt, he = 78 / ne; for (let i = 0; i < nt; i++) for (let j = 0; j < ne; j++) s += detRate(det, (i + 0.5) * ht, 2 + (j + 0.5) * he, P, Emin); return s * ht * he; }
+
+return { KOSC, VCC, VCC_EV, RSUN_KM, AU_KM, REARTH_KM, C_KMS, ALPHA, ME, NA, NUFIT, dm31Of, cm,
+  WATER, MMU, MPI0, dEdxBB, rangeCSDA, thrT, ftYield, SKG, skLayout, pmtAt, wallHit, cone, skSim, skCalibrate, mulberry, poisson,
+  SN87, ibdThreshold, eeMean, ibdSigma, bindingEnergy, snT, snLum, snEb, snFlux, massDelay, KPC_CM, MEV_ERG, deltaLight,
+  VIS, erf, etaDet, sigDet, effDet, visFluence, visExpected, detRate, detExpected,
+  pmns, massMatrix, hamiltonian, eigWS, eig, stepState, avgFlavor, probSegs, probAlongConst,
+  PREM, premRho, premY, premLayer, earthPath,
+  ssmInit, solarY, solarCol, matterContent, solarTable, solarFlavorAt, solarPee,
+  sigv, screen, prodRate, prodDist, ppFluxEarth, SOURCES, SPEC, betaNu, specShape, specTable, B16, B16ERR,
+  SW2, sigmaNuE, sigmaCEvNS };
+})();
+/*@@KERNEL-END*/
+</script>
+<script id="data">
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)];
+const mobile=matchMedia('(pointer:coarse)').matches,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={p:0,playing:false,speed:1,yaw:0,tilt:0,zoom:1,quality:mobile?0:1};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+function ease(a,b,x){const u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
+function write(id,v){const e=$(id);if(e.textContent!==v)e.textContent=v}
+function button(onto,text,act){let b=document.createElement('button');b.textContent=text;$(onto).append(b);b.onclick=act;return b}
+const canvas=$('universe'),gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:true});
+function program(frag,vert=`#version 300 es
+void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.);}`){
+ const p=gl.createProgram();
+ for(const [type,src] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
+  const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  gl.attachShader(p,s);gl.deleteShader(s)
+ }
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ const keys=[];
+ for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+  const a=gl.getActiveUniform(p,i);keys.push([a.name,a.type,gl.getUniformLocation(p,a.name)])
+ }
+ return data=>{
+  gl.useProgram(p);
+  for(const [n,t,k] of keys){
+   if(t===gl.FLOAT)gl.uniform1f(k,data[n]);
+   else if(t===gl.FLOAT_VEC2)gl.uniform2fv(k,data[n]);
+   else if(t===gl.FLOAT_VEC3)gl.uniform3fv(k,data[n]);
+   else gl.uniform1i(k,data[n])
+  }
+ }
+}
+function texture(i,filter=gl.LINEAR){
+ const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
+ for(const q of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,q,filter);
+ for(const q of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE);
+ return t
+}
+function render(p=st.p){
+ st.p=clamp(p);
+ const x=innerWidth,y=innerHeight,portrait=x<=720&&x<y,wide=y<=500&&x>y;
+ const dpr=Math.min(Math.max(1,devicePixelRatio),[1,1.5,2.4][st.quality],Math.sqrt([1.1e6,2.5e6,6e6][st.quality]/(x*y)));
+ const w=Math.round(x*dpr),h=Math.round(y*dpr);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const u={...st,size:[w,h],cen:[w*(wide ? .56 : .5),h*(wide ? .66 : portrait ? .592 : .598)],unit:Math.min(w*.94,h*(wide ? .63 : portrait ? .56 : .86))};
+ gl.viewport(0,0,w,h);
+ prepare(u);
+ const [tag,title,txt,key,measure,note,label,num,left,right]=scene(u);
+ write('tag',tag);write('text',txt);write('name',key);write('years',measure);write('dateNote',note);
+ write('variable',label);write('number',num);write('x0',left);write('x1',right);
+ const main=document.querySelector('h1');if(main.textContent!==title)main.textContent=title;
+ $('scrub').value=Math.round(st.p*1e6);
+ $('scrub').setAttribute('aria-valuetext',title+'，'+stamp(st.p));$('rail').style.setProperty('--pos',100*st.p+'%');
+ const seconds=Math.floor(st.p*120);
+ write('elapsed',String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'));
+ const k=points.findLastIndex(a=>a[1]<=st.p+1e-8);[...$('ticks').children].forEach((b,i)=>b.classList.toggle('active',i===k))
+}
+function lineGraph(el,fn,x,color='#ffdc9e',grid=true){
+ let path='';
+ for(let i=0;i<=190;i++)path+=(i?'L':'M')+(3+280*i/190).toFixed(1)+' '+(55-50*clamp(fn(i/190))).toFixed(2);
+ el.innerHTML=(grid?'<path d="M3 5V55H283 M73 5V55M143 5V55M213 5V55M283 5V55" stroke="#a1c5fa44" stroke-width=".8"/>':'')+
+ '<path stroke="'+color+'" stroke-width="1.6" d="'+path+'"/><circle cx="'+(3+280*x)+'" cy="'+(55-50*clamp(fn(x)))+'" r="4.2" stroke="#141622" fill="'+color+'"/>'
+}
+let resume=false;
+function selectTab(tab){
+ $('info').scrollTop=0;
+ for(let b of all('nav [data-tab]')){
+  const on=b.dataset.tab===tab;$(b.dataset.tab).hidden=!on;b.setAttribute('aria-pressed',String(on))
+ }
+ updatePanel(tab)
+}
+function panel(tab){
+ resume=st.playing;play(false);selectTab(tab);$('info').showModal()
+}
+function init(){
+ for(const [name,p] of points){let b=button('ticks',name,()=>jump(p));b.style.left=(p*100)+'%'}
+ $('axis').innerHTML='<span id="x0"></span><span id="x1"></span>';
+ $('compare').onclick=()=>panel('lab');$('model').onclick=$('metric').onclick=()=>panel('sources');
+ $('close').onclick=()=>$('info').close();
+ $('info').onclick=e=>{if(e.target!==$('info'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('info').close()};
+ $('info').onclose=()=>{if(resume)play(true);resume=false};
+ all('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
+ all('section a').forEach(a=>{a.target='_blank';a.rel='noopener'})
+}
+// Additional experiments run only while the full-size panel is open.
+const detail=$('detail');
+function experiment(index,hash){
+ jump(st.p);
+ const el=document.createElement('iframe');
+ el.title='专题计算';el.allowFullscreen=true;
+ el.srcdoc=$('advanced').textContent.replaceAll('@@END@@','</scr'+'ipt>').replace('@@PHYSICS@@',()=>$('physics').textContent).replace('@@DATA@@',()=>$('data').textContent).replaceAll('__HASH__',hash);
+ el.onload=()=>{const b=el.contentDocument.querySelectorAll('.tab')[index];if(b&&!b.classList.contains('on'))b.click();
+  el.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')leave()})};
+ detail.hidden=false;detail.append(el);$('return').focus()
+}
+function leave(){detail.querySelector('iframe')?.remove();detail.hidden=true;render();$('compare').focus()}
+$('return').onclick=leave;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!detail.hidden)leave()});
+function updatePanel(){sync()}
+function bind(){
+ init();
+ all('[data-ex]').forEach((e,i)=>e.onclick=()=>experiment(i,e.dataset.ex));
+ all('[data-target]').forEach(e=>e.onclick=()=>jump(+e.dataset.target));
+}
+const c=$('overlay'),ctx=c.getContext('2d');
+const pi=Math.PI,ta=2*pi, mix=(x,y,u)=>x*(1-u)+u*y;
+const seed=a=>()=>{a=(Math.imul(a,1664525)+1013904223)>>>0;return a/4294967296};
+let W,H,R,X,Y,F;
+function prepare(u){
+ [W,H]=u.size;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ ctx.resetTransform();ctx.clearRect(0,0,W,H);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ R=u.unit;X=u.cen[0];Y=H-u.cen[1];
+ F=W/innerWidth*clamp(innerWidth/94,11,19);ctx.font='500 '+F+'px -apple-system,"PingFang SC",sans-serif'
+}
+function path(pts,color,width=1,close=false){
+ ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;if(close)ctx.closePath();ctx.stroke()
+}
+function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,ta);ctx.fill()}
+function label(x,y,s,col='#eaf2ff',align='center'){
+ ctx.save();ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=col;ctx.shadowBlur=6;ctx.shadowColor='#040812';ctx.fillText(s,x,y);ctx.restore()
+}
+function glow(x,y,r,color){
+ const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');
+ ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)
+}
+function graph(fn,x,col){lineGraph($('curve'),fn,x,col)}
+function plotBox(title,xname,yname,xn,yn){
+ const w=Math.min(W*.80,R*1.13),h=Math.min(R*.39,H*.295),x=X-w*.48,y=Y-h*.45;
+ const L=t=>x+w*t,B=t=>y+h*(1-t);
+ for(let i=0;i<=4;i++){
+  const t=i/4;
+  path([[x,B(t)],[x+w,B(t)]],'#baccfa35',.07*F);
+  label(x-.6*F,B(t),yn(t),'#c0d4ed','right');
+  label(L(t),y+h+F*1.16,xn(t),'#c0d4ed')
+ }
+ label(x,y-1.65*F,title,'#ffe0a8','left');
+ label(x+w,y+h+F*2.65,xname,'#b9cde8','right');
+ label(x+w,y-1.65*F,yname,'#b9cde8','right');
+ return {L,B,x,y,w,h}
+}
+const head=`#version 300 es
+precision highp float;
+uniform vec2 size,cen;
+uniform float p,zoom,unit,yaw,tilt;
+out vec4 frag;
+const float PI=3.14159265;
+mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float sat(float x){return clamp(x,0.,1.);}
+float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float noise3(vec3 p){
+ vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ vec4 k=vec4(0.,1.,0.,1.);
+ vec4 a=mix(vec4(h31(i),h31(i+k.yxx),h31(i+k.xyx),h31(i+k.yyx)),vec4(h31(i+k.xxy),h31(i+k.yxy),h31(i+k.xyy),h31(i+k.yyy)),f.z);
+ return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+}
+float fb(vec3 x){
+ float y=0.,a=.515;
+ for(int i=0;i<6;i++){y+=a*noise3(x);x=x.zxy*2.041+vec3(18.1,4.7,11.3);x.xy=turn(.69)*x.xy;a*=.5;}return y;
+}
+vec3 field(vec2 p){
+ vec3 col=vec3(.002,.004,.013);
+ for(int i=0;i<3;i++){
+  float f=float(i);vec2 v=p*(88.+f*87.);
+  vec2 id=floor(v);float k=h31(vec3(id,2.+f));vec2 d=fract(v)-.2-.6*vec2(h31(vec3(id,5.)),h31(vec3(id,13.)));
+  float r=dot(d,d);
+  col+=mix(vec3(.48,.73,1.),vec3(1.,.86,.63),h31(vec3(id,7.)))*pow(k,19.)*(.8*exp(-r*520.)+.095*exp(-r*63.))/(1.+f);
+ }
+ return col;
+}
+vec3 film(vec3 c){return pow(1.-exp(-max(c,vec3(0.))),vec3(.70))+.008*(h31(vec3(gl_FragCoord.xy,7.))-.5);}
+`;
+function paint(data,bind){bind(data);gl.drawArrays(gl.TRIANGLES,0,3)}
+const points=[['太阳',0,'sun'],['地球',.26,'lab'],['探测器',.53,'det'],['超新星',.80,'sn'],['记录',1,'events']];
+NU.ssmInit(SSM);
+const mat=NU.massMatrix(NU.NUFIT.NO),earth=NU.earthPath(-.94,15,65),L=NU.skLayout(),eff=NU.skCalibrate(L);
+const ids=['KII','IMB','BAK'],colors=['#77edff','#ffd899','#ec9eff'];
+const events=ids.flatMap((k,i)=>NU.SN87[k].map(r=>[...r,i])).sort((a,b)=>a[0]-b[0]);
+const sr=p=>.05+.95*ease(0,.216,p),er=p=>ease(.26,.495,p),detTime=p=>130*ease(.53,.744,p),snTime=p=>24*Math.pow(clamp((p-.8)/.2),1.72);
+const stamp=p=>p<.26?'r / R☉ = '+sr(p).toFixed(2):p<.53?Math.round(er(p)*earth.L)+' km':p<.80?detTime(p).toFixed(1)+' ns':snTime(p).toFixed(2)+' s';
+let sol=10,atm=5.5,kind='mu',sun,track,event,shader;
+function propagate(s){
+ let left=s*earth.L;const seg=[];
+ for(const [d,y] of earth.segs){if(left<=0)break;seg.push([Math.min(d,left),y]);left-=d}
+ return NU.probSegs(mat,atm,seg,1,false)
+}
+function cache(){
+ sun=Array.from({length:241},(_,i)=>NU.solarFlavorAt(mat,sol,.05,.05+.95*i/240));
+ track=Array.from({length:241},(_,i)=>propagate(i/240));
+}
+function at(arr,t,j){
+ const x=clamp(t)*240,i=Math.min(239,Math.floor(x));
+ return mix(arr[i][j],arr[i+1][j],x-i)
+}
+function observe(){
+ event=NU.skSim(L,{type:kind,T:800,v:[0,0,0],d:[1,0,0]},20261102,0);
+ const w=L.nphi,h=L.nz+L.W2*2,a=new Float32Array(w*h*2);
+ function store(i,j){if(j>=0){a[2*i]=event.pe[j];a[2*i+1]=event.th[j]}}
+ for(let i=0;i<L.nBarrel;i++)store(i,i);
+ for(let c=0;c<2;c++)for(let y=0;y<L.W2;y++)for(let x=0;x<L.W2;x++)
+  store((L.nz+c*L.W2+y)*w+x,L.grid[c][y*L.W2+x]);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RG32F,w,h,0,gl.RG,gl.FLOAT,a)
+}
+const fsrc=head+`
+uniform highp sampler2D hits;
+uniform float solar,geo,water,seconds,rim,travel;
+uniform vec3 layoutT;
+uniform vec2 cap;
+vec3 detector(vec2 u){
+ vec3 d=normalize(vec3(1.,u*2.60));d.xz=turn(-tilt)*d.xz;d.xy=turn(-yaw+.075*sin(p*23.))*d.xy;
+ float r=16.9,h=18.1,tc=h/max(.001,abs(d.z)),tb=r/length(d.xy),t=min(tc,tb);
+ vec3 v=t*d;
+ vec2 index,uv;float sep;
+ if(tb<tc){
+  vec2 cell=vec2(fract(atan(v.y,v.x)/(2.*PI)+1.)*layoutT.x,(v.z+h)/(2.*h)*layoutT.y);
+  index=floor(cell);uv=fract(cell)-.5;sep=min(h-abs(v.z),1.);
+ }else{
+  vec2 cell=v.xy/cap.x+cap.y*.5;
+  index=floor(cell)+vec2(0.,layoutT.y+(v.z<0.?cap.y:0.));
+  uv=fract(cell)-.5;sep=r-length(v.xy);
+ }
+ vec2 data=texelFetch(hits,ivec2(index),0).rg;
+ float a=length(uv),shade=h31(vec3(index,10.)),face=1.-smoothstep(.319,.365,a),lit=smoothstep(data.y-.7,data.y+.65,seconds)*min(2.7,log(1.+data.x)*.71);
+ float rim=exp(-abs(a-.33)*68.)*.34+exp(-length(uv+vec2(.13,-.18))*24.)*2.;
+ float gloss=pow(max(0.,1.-a*2.9),1.5);
+ float band=.25+.75*pow(.5+.5*cos(atan(v.y,v.x)*9.+.4*v.z),2.);
+ vec3 steel=vec3(.015,.042,.061)*(.55+band);
+ vec3 glass=mix(vec3(.03,.085,.13),vec3(.28,.139,.037),.36+.44*shade)*(.52+rim*2.+.3*gloss);
+ vec3 color=mix(steel,glass,face);
+ color*=.61+.39*max(v.z/h,0.);
+ color+=vec3(.08,.44,.85)*exp(-abs(sep)*5.);
+ color+=vec3(.12,.68,1.)*lit*(.27+1.65*face+gloss*3.);
+ color+=vec3(.35,.66,1.)*exp(-abs(acos(clamp(d.x,-1.,1.))-.735)*12.)*.17*smoothstep(65.,95.,seconds);
+ color*=exp(-.035*(t-16.9));
+ return color;
+}
+void main(){
+ vec2 q=(gl_FragCoord.xy-cen)/(unit*zoom);float r=length(q);
+ vec3 col=field(q+vec2(yaw*.05,0.));
+ float phi=atan(q.y,q.x);
+ if(solar>0.){
+  vec2 v=q/.29;float a=length(v);
+  vec3 n=vec3(v,sqrt(max(0.,1.-a*a)));n.yz=turn(tilt)*n.yz;n.xz=turn(yaw+.8*p)*n.xz;
+  float hot=fb(n*3.+vec3(0.,0.,p*2.)),fire=fb(n*14.+hot*3.5),speck=fb(n*90.+fire*2.);
+  float ray=fb(vec3(5.*cos(phi),5.*sin(phi),2.4*a-4.*p));
+  float plume=fb(vec3(37.*cos(phi),37.*sin(phi),3.*a-7.*p+hot));
+  vec3 s=vec3(1.,.28,.033)*(.21+ray*ray*1.6)*exp(-max(0.,a-1.)*(4.+17.*plume));
+  s+=vec3(1.,.12,.006)*(.10+pow(ray,4.))*exp(-abs(a-1.)*2.8);
+  if(a<=1.){
+   float k=.12+.98*pow(speck*1.54,3.)*pow(fire*1.9,2.1)*(.63+hot);
+   s=vec3(2.45,.56,.068)*k+vec3(1.,.69,.21)*pow(max(0.,1.-a*a),.5)*k*.5;
+   float sector=1.-smoothstep(.624,.64,abs(phi));
+   vec3 core=mix(vec3(5.,3.8,1.65),vec3(.43,.04,.006),sqrt(a))*(.52+.62*fire);
+   core+=vec3(.85,.36,.06)*exp(-abs(a-.709)*125.);
+   s=mix(s,core,sector);
+  }
+  col+=solar*(s+vec3(2.,.86,.26)*exp(-abs(a-1.)*163.));
+ }
+ if(geo>0.){
+  float a=r/.31;
+  vec3 n=vec3(q/.31,sqrt(max(0.,1.-a*a)));n.yz=turn(tilt)*n.yz;n.xz=turn(yaw+p*2.)*n.xz;
+  float cloud=fb(n*6.),rock=fb(n*24.+cloud*6.);
+  vec3 s=vec3(.09,.4,1.)*exp(-abs(a-1.)*22.);
+  if(a<1.){
+   s+=mix(vec3(.015,.10,.25),vec3(.13,.52,.71),rock*cloud);
+   if(a<.93)s=mix(vec3(.10,.033,.051),vec3(.48,.102,.043),rock*rock+.12+cloud*.5);
+   if(a<.546)s=vec3(1.,.31,.046)*(.26+.84*rock);
+   if(a<.192)s=vec3(2.5,1.52,.44)*(.61+.69*cloud);
+   s+=vec3(.74,.38,.22)*.36*exp(-88.*min(abs(a-.546),abs(a-.192)));
+  }
+  col+=geo*s;
+ }
+ if(water>.0)col=mix(col,detector(q)*.88,water);
+ if(p>.74){
+  vec2 b=q-vec2(.0,.02);float a=length(b);
+  float f=fb(vec3(b*6.,p*2.));vec3 v=vec3(.24,.085,.23)*pow(f,2.)*3.;
+  v+=vec3(.5,.28,.095)*exp(-abs(a-.31-.08*(f-.5))*35.);
+  col+=smoothstep(.74,.84,p)*v*mix(1.,.13,smoothstep(.79,.845,p));
+  col+=vec3(.7,.88,1.)*exp(-abs(p-.794)*78.)*(.1/(a+.006)+exp(-abs(b.y)*127.)*.64);
+ }
+ frag=vec4(film(col),1.);
+}`;
+function drawSun(s,a){
+ const t=sr(s),r=R*.29*st.zoom;
+ ctx.globalAlpha=a;const rng=seed(127);
+ for(let j=0;j<240;j++){
+  const angle=rng()*ta,dist=r*((s*9+2*rng())%2);
+  const x=X+dist*Math.cos(angle),y=Y+dist*Math.sin(angle);
+  const r0=clamp((dist/r-.05)/.95),pick=rng();
+  const col=colors[pick<at(sun,r0,0)?0:pick<1-at(sun,r0,2)?1:2];dot(x,y,F*.084,col);glow(x,y,F*.52,col+'77')
+ }
+ path([[X+.05*r,Y],[X+r,Y]],'#ffe9af99',1.15);
+ glow(X+t*r,Y,F*2.6,'#ffffffcc');dot(X+t*r,Y,F*.35,'white');
+ ctx.globalAlpha=1
+}
+function drawEarth(s,a){
+ const k=er(s),r=R*.31*st.zoom,theta=.36+st.yaw;
+ const map=x=>{const d=(2*x-1)*.94*r,h=Math.sqrt(1-.94*.94)*r;return [X+Math.cos(theta)*d-Math.sin(theta)*h,Y-Math.sin(theta)*d-Math.cos(theta)*h]};
+ ctx.globalAlpha=a;
+ for(let i=0;i<180;i++){
+  const t=i/180,col='rgb('+[[119,255,236],[237,216,158],[255,153,255]].map(k=>Math.round(k.reduce((s,v,j)=>s+v*at(track,t,j),0))).join(',')+')';
+  path([map(t),map((i+1.25)/180)],col,F*.55)
+ }
+ path([map(0),map(1)],'#ffffff75',1);
+ const [x,y]=map(k);glow(x,y,F*2.7,'#c5eaff');dot(x,y,.34*F,'white');
+ ctx.globalAlpha=1
+}
+function record(p){
+ const t=snTime(p),a=ease(.785,.823,p);ctx.globalAlpha=a;
+ const {L,B,w,h}=plotBox('SN 1987A','相对时间 / s','可见能量 / MeV',x=>24*x,y=>48*y);
+ for(let i=0;i<3;i++)label(L(.43+.225*i),B(.885),['Kamiokande-II','IMB','Baksan'][i],colors[i]);
+ path([[L(t/24),B(0)],[L(t/24),B(1)]],'#ffd28e99',1.2);
+ for(const [t0,e,err,b,i] of events){
+  if(t<t0)continue;
+  const x=L(t0/24),y=B(e/48),col=colors[i];
+  path([[x,B((e-err)/48)],[x,B((e+err)/48)]],col,F*.09);
+  glow(x,y,F*(.8+2*Math.exp(-8*(t-t0))),col+'88');dot(x,y,F*.24,col);
+  if(b)dot(x,y,F*.135,'#050d1e')
+ }
+ ctx.globalAlpha=1
+}
+function scene(u){
+ const p=u.p,geo=ease(.216,.28,p)*(1-ease(.483,.55,p)),solar=1-ease(.216,.28,p),water=ease(.483,.55,p)*(1-ease(.742,.804,p)),seconds=detTime(p);
+ paint({...u,geo,solar,water,seconds,layoutT:[L.nphi,L.nz,L.dz],cap:[L.s/100,L.W2],hits:0},shader);
+ if(solar)drawSun(p,solar);if(geo)drawEarth(p,geo);
+ if(p>.785)record(p);
+ if(p<.26){
+  const v=ease(0,.216,p);graph(t=>at(sun,t,0),v,'#83eaff');
+  return ['太阳内部　/　相位平均','太阳中微子的味转化','太阳核心产生的电子中微子在传播中发生味转化。剖面的白点标记计算位置，曲线给出大量中微子中电子味所占的比例。','距太阳中心',sr(p).toFixed(2)+' R☉','能量 '+sol.toFixed(2)+' MeV','电子味比例',(100*at(sun,v,0)).toFixed(1)+'%','0.05 R☉','太阳表面']
+ }
+ if(p<.53){
+  const v=er(p);graph(t=>at(track,t,0),v,'#82e8ff');
+  return ['大气中微子　/　三味振荡','穿过地球的中微子','选取一束穿过地核的 μ 子中微子。沿路径的密度变化会影响振荡。白点标记传播位置，曲线表示转化为电子中微子的概率。','传播距离',Math.round(v*earth.L)+' km','能量 '+atm.toFixed(1)+' GeV','转化概率  P(νμ → νₑ)',(at(track,v,0)*100).toFixed(1)+'%','产生处','探测点']
+ }
+ if(p<.80){
+  const n=event.th.reduce((s,t)=>s+(t<=seconds),0);
+  graph(x=>at(pulses,x,0)/Math.max(1,pulses[240][0]),seconds/130);
+  return ['水切伦科夫探测　/　模拟','带电粒子的切伦科夫环','中微子相互作用产生的带电粒子可在水中发出切伦科夫光。这里模拟动能 800 MeV 的'+(kind==='mu'?' μ 子':'电子')+'，亮点表示已接收到光的光电倍增管。','事件时间',seconds.toFixed(1)+' ns','自粒子产生起算','已触发的光电倍增管',String(n),'0 ns','130 ns']
+ }
+ const t=snTime(p),n=events.filter(e=>e[0]<=t).length;
+ graph(x=>events.filter(e=>e[0]<=24*x).length/events.length,t/24);
+ return ['SN 1987A　/　三台探测器','超新星中微子候选事件','各台探测器以首个候选事件为零点。空心点标出文献中曾被归为背景的记录。这里保留表中全部候选事件。','相对时间',t.toFixed(2)+' s','各台分别计时','累计候选事件',n+' / '+events.length,'0 s','24 s']
+}
+let pulses;
+function simulate(){observe();const times=Array.from(event.th).filter(x=>x<1e7);pulses=Array.from({length:241},(_,i)=>[times.filter(t=>t<=i*130/240).length])}
+function sync(){
+ $('sol').value=sol;$('atm').value=atm;write('solv',sol.toFixed(2)+' MeV');write('atmV',atm.toFixed(1)+' GeV');
+ all('#particles button').forEach((b,i)=>b.setAttribute('aria-pressed',(kind==='mu')===!i));
+ lineGraph($('profile'),x=>at(track,x,0),er(st.p),'#74e4ff');
+ write('probs','曲线表示沿地球剖面的转化概率 P(νμ → νₑ)。终点为 '+(100*track[240][0]).toFixed(2)+'%。太阳表面的电子味比例为 '+(100*sun[240][0]).toFixed(2)+'%。')
+}
+function resetAll(){sol=10;atm=5.5;kind='mu';cache();simulate();sync()}
+async function boot(){
+ bind();shader=program(fsrc);texture(0,gl.NEAREST);
+ for(const id of ['sol','atm'])$(id).oninput=()=>{sol=+$('sol').value;atm=+$('atm').value;cache();sync();render()};
+ for(const [txt,k] of [['μ 子','mu'],['电子','e']])button('particles',txt,()=>{kind=k;simulate();sync();render()});
+ button('extra','味转化概率',()=>panel('lab'));button('extra','专题计算',()=>panel('geometry'));
+ $('restore').onclick=()=>{resetAll();render()};resetAll()
+}
+let anim,prev;
+function play(yes){
+ cancelAnimationFrame(anim);st.playing=yes;prev=performance.now();
+ $('symbol').setAttribute('d',yes?'M5 4h5v16H5zM14 4h5v16h-5z':'M7 4v16l13-8z');
+ $('play').setAttribute('aria-label',yes?'暂停':'播放');
+ if(yes){
+   if(st.p>=1)render(0);
+   anim=requestAnimationFrame(frame)
+ }
+}
+function frame(ts){
+ if(!st.playing)return;
+ const dt=clamp(ts-prev,0,250);prev=ts;
+ if(!document.hidden)render(st.p+dt*st.speed/120000);
+ if(st.p>=1)play(false);else anim=requestAnimationFrame(frame)
+}
+function jump(p){
+ resume=false;if($('info').open)$('info').close();
+ play(false);render(p)
+}
+function reset(){st.yaw=st.tilt=0;st.zoom=1;render()}
+$('play').onclick=()=>play(!st.playing);
+$('replay').onclick=()=>{st.p=0;resetAll();reset();play(true)};
+$('view').onclick=reset;
+$('quality').onclick=()=>{st.quality=(st.quality+1)%3;quality();render()};
+function quality(){write('quality',['省电','标准','高清'][st.quality])}
+$('speed').onclick=()=>{
+ const opts=[.25,.5,1,1.5,2,4];st.speed=opts[(opts.indexOf(st.speed)+1)%opts.length];write('speed',st.speed+'×')
+};
+const scrub=$('scrub');
+scrub.onpointerdown=()=>play(false);
+scrub.oninput=()=>jump(+scrub.value/1e6);
+scrub.onpointermove=e=>{
+ if(e.pointerType==='touch'||e.buttons){$('hover').hidden=true;return}
+ const rect=scrub.getBoundingClientRect(),x=clamp((e.clientX-rect.left-7)/(rect.width-14));
+ $('hover').hidden=false;$('hover').style.left=clamp(e.clientX-rect.left,65,rect.width-65)+'px';
+ write('hover',stamp(x))
+};
+scrub.onpointerleave=()=>$('hover').hidden=true;
+if(!document.fullscreenEnabled)$('full').hidden=true;
+$('full').onclick=async()=>{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else await document.documentElement.requestFullscreen()
+};
+const inputs=new Map();
+function spread(){
+ const [a,b]=inputs.values();
+ return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))
+}
+canvas.onpointerdown=e=>{inputs.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+ const a=inputs.get(e.pointerId);if(!a)return;
+ if(inputs.size===1){st.yaw+=(e.x-a.x)*.005;st.tilt=clamp(st.tilt+(e.y-a.y)*.005,-1.85,1.85);inputs.set(e.pointerId,e)}
+ else{const old=spread();inputs.set(e.pointerId,e);st.zoom=clamp(st.zoom*spread()/old,.48,3)}
+ if(!st.playing)render()
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>inputs.delete(e.pointerId);
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();st.zoom=clamp(st.zoom*Math.exp(-e.deltaY*.0015),.48,3);if(!st.playing)render()
+},{passive:false});
+canvas.ondblclick=reset;
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();play(false)});
+canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+addEventListener('keydown',e=>{
+ if(!$('detail').hidden||$('info').open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();play(!st.playing)}
+ else if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+  e.preventDefault();jump(e.key==='Home'?0:e.key==='End'?1:st.p+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey ? .04 : .002))
+ }
+});
+function start(){
+ const item=points.find(a=>a[2]===location.hash.slice(1));
+ quality();render(item?item[1]:0);play(!reduced&&!item)
+}
+addEventListener('hashchange',start);
+addEventListener('resize',()=>render());
+document.addEventListener('visibilitychange',()=>prev=performance.now());
+boot().then(()=>{start();window.__WORK__={ready:true,st,canvas,gl,render,jump,play,points,stamp}}).catch(err=>{console.error(err);document.getElementById("extra").textContent="请启用 WebGL 2 后重新加载页面"});
 </script>
 </body>
 </html>

@@ -24,7 +24,7 @@ h1 small{display:block;font-size:13px;letter-spacing:5px;color:var(--dim);font-w
 .card{position:relative;display:block;text-decoration:none;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px 16px;transition:transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(3px)}
 .card:hover{transform:translateY(-4px);border-color:rgba(255,210,122,.55);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 26px rgba(255,210,122,.07)}
 .card .no{position:absolute;top:16px;right:18px;font-size:11px;color:var(--dim);letter-spacing:1px;border:1px solid var(--line);border-radius:10px;padding:1px 8px}
-.card:not(.birth):not(.genesis):not(.merger):not(.crab):not(.flight):not(.future):not(.atlas){padding-top:48px}
+.card:not(.birth):not(.genesis):not(.merger):not(.crab):not(.flight):not(.future):not(.atlas):not(.study){padding-top:48px}
 .card h2{font-size:17.5px;color:var(--gold);font-weight:700;margin-bottom:6px;letter-spacing:.5px}
 .card h2 small{color:var(--dim);font-weight:400;font-size:11.5px;display:block;letter-spacing:1px}
 .card p{font-size:13px;color:var(--tx);opacity:.92;margin-bottom:12px;min-height:58px}
@@ -86,10 +86,26 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
  .future p{max-width:none}.future h2{font-size:18px}
 }
 .card.atlas{padding-top:134px;background:linear-gradient(180deg,#050b1800 27%,#070e1cd6 43%,#0a1020 62%),var(--cover) center -14px / 100% auto no-repeat,#0a1020}
+.atlas[href^="tides/"] .no{left:16px;right:auto}
 .atlas .no{color:#fff1d8;background:#080e1dcc}
 .atlas h2 small{color:#d7dbe3}
 .atlas h2{margin-bottom:8px}
 @media(max-width:721px){.card.atlas{padding-top:clamp(115px,37vw,197px);background-position:center,center clamp(-60px,48px - 15vw,0px)}}
+
+.card.wide.study{padding:0;grid-template-columns:1fr 1.35fr;overflow:hidden;gap:0}
+.study .primary{display:flex;justify-content:flex-end;flex-direction:column;align-self:stretch;position:relative;min-height:265px;padding:144px 24px 18px;text-decoration:none;color:inherit;background:linear-gradient(0deg,#090f1f 1%,#090f1fe0 37%,transparent 65%),var(--cover) center -32px / 100% auto no-repeat,#03070e}
+.study .primary:focus-visible{outline-offset:-3px}
+.study .primary .no{color:#fce6bf;background:#090d1bcd}
+.study .primary:hover h2{color:#ffebc5}
+.study h2{font-size:21px}
+.study h2 small{color:#ccd4df}
+.study p{min-height:0;margin:0}
+.study .sub{padding:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.study .sub a{display:flex;justify-content:center;flex-direction:column;min-height:69px}
+.study .sub a:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:1080px){.grid.scales{grid-template-columns:repeat(2,minmax(0,1fr))}.scales .atlas{padding-top:174px;background-position:center,center -38px}}
+@media(max-width:890px){.card.wide.study{grid-template-columns:1fr}.study .primary{background-size:auto,min(100%,540px) auto;background-position:center,center -20px}.study .sub{padding:0 18px 18px}.study .sub a{padding:9px}}
+@media(max-width:520px){.study .primary{min-height:245px;padding:128px 16px 15px;background-position:center,center -9px}.study .sub{padding:0 15px 15px}.study h2{font-size:18px}}
 </style>
 </head>
 <body>
@@ -121,10 +137,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 </div>
 
 <div class="sect"><b>宇宙演化与大尺度结构</b></div>
-<div class="grid">
-  <a class="card" href="expansion/"><span class="no">第十四作</span>
+<div class="grid scales">
+  <a class="card atlas" style="--cover:url('expansion/cover.webp')" href="expansion/index.html"><span class="no">第十四作</span>
     <h2>宇宙膨胀与红移<small>COSMIC EXPANSION</small></h2>
-    <p>比较三种膨胀模型中的尺度因子、星系间距与光子波长，计算不同模型对应的宇宙年龄。</p>
+    <p>追踪星系之间的光信号，比较静态、匀速膨胀和 ΛCDM 模型中的波长与传播距离。</p>
     <div class="chips"><span>哈勃定律</span><span>宇宙学红移</span></div></a>
   <a class="card genesis" href="bigbang/index.html"><span class="no">第二作</span>
     <h2>早期宇宙的演化<small>EARLY UNIVERSE</small></h2>
@@ -142,16 +158,15 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 
 <div class="sect"><b>观测宇宙学</b></div>
 <div class="grid">
-  <div class="card wide"><div><span class="no">第二十作</span>
-    <h2>宇宙微波背景<small>COSMIC MICROWAVE BACKGROUND</small></h2>
-    <p style="min-height:0">光子与普通物质退耦后，辐射温度随宇宙膨胀逐渐降低。求解玻尔兹曼方程，计算今天的温度起伏角功率谱，并与普朗克卫星数据比较。</p>
-    <div class="chips"><span>复合史</span><span>声学峰</span><span>引力透镜</span></div></div>
-    <div class="sub" style="grid-template-columns:repeat(3,1fr)">
-      <a href="cmb/#fog"><b>光子退耦</b><i>自由电子密度与散射概率</i></a>
-      <a href="cmb/#bb"><b>黑体辐射</b><i>COBE / FIRAS 观测光谱</i></a>
-      <a href="cmb/#sound"><b>原初声波</b><i>声视界与重子声学振荡</i></a>
-      <a href="cmb/#sky"><b>全天温度分布</b><i>随机模拟与 Planck 观测</i></a>
-      <a href="cmb/#lab"><b>宇宙学参数</b><i>参数变化对功率谱的影响</i></a>
+  <div class="card wide study" style="--cover:url('cmb/cover.webp')">
+    <a class="primary" href="cmb/index.html"><span class="no">第二十作</span>
+      <h2>宇宙微波背景<small>COSMIC MICROWAVE BACKGROUND</small></h2><p>计算退耦时的声视界，比较黑体光谱、全天温差与角功率谱。</p></a>
+    <div class="sub">
+      <a href="cmb/index.html#sound"><b>原初声波</b><i>共动声视界</i></a>
+      <a href="cmb/index.html#fog"><b>光子退耦</b><i>自由电子丰度</i></a>
+      <a href="cmb/index.html#bb"><b>黑体光谱</b><i>COBE / FIRAS</i></a>
+      <a href="cmb/index.html#sky"><b>全天温度图</b><i>Planck · 角尺度</i></a>
+      <a href="cmb/index.html#lab"><b>角功率谱</b><i>温度起伏与声学峰</i></a>
     </div></div>
 </div>
 
@@ -161,9 +176,9 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
     <h2>超新星 SN 1054 与蟹状星云<small>CRAB NEBULA</small></h2>
     <p>根据宋代客星记录估计亮度变化，比较蟹状星云中丝状气体与脉冲星风云的膨胀过程。</p>
     <div class="chips"><span>光变曲线</span><span>同步辐射</span><span>薄壳模型</span></div></a>
-  <a class="card" href="pulsar/"><span class="no">第十三作</span>
+  <a class="card atlas" style="--cover:url('pulsar/cover.webp')" href="pulsar/index.html"><span class="no">第十三作</span>
     <h2>脉冲星的辐射与自转<small>PULSAR EMISSION</small></h2>
-    <p>根据磁轴、自转轴和视线的相对方向计算脉冲轮廓，比较蟹状星云脉冲星与毫秒脉冲星的周期。</p>
+    <p>改变磁轴和视线方向，计算脉冲轮廓。比较不同脉冲星的自转减慢与射电脉冲的色散。</p>
     <div class="chips"><span>辐射束几何</span><span>脉冲轮廓</span><span>消色散</span></div></a>
   <a class="card atlas" style="--cover:url('gw170817/cover.webp')" href="gw170817/index.html"><span class="no">第六作</span>
     <h2>双中子星并合<small>GW170817</small></h2>
@@ -181,13 +196,13 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
       <a href="blackhole/tde.html"><b>Ⅱ · 潮汐瓦解</b><i>恒星的形变与物质流</i></a>
       <a href="blackhole/bbh.html"><b>Ⅲ · 双黑洞并合</b><i>GW150914 的引力波信号</i></a>
     </div></div>
-  <a class="card" href="collapse/"><span class="no">第十六作</span>
+  <a class="card atlas" style="--cover:url('collapse/cover.webp')" href="collapse/index.html"><span class="no">第十六作</span>
     <h2>球对称引力坍缩<small>OPPENHEIMER–SNYDER COLLAPSE</small></h2>
     <p>在奥本海默–斯奈德尘埃球模型中，比较随物质下落的观测者与远处观测者对坍缩过程的计时。</p>
     <div class="chips"><span>固有时</span><span>坐标时</span><span>事件视界</span></div></a>
-  <a class="card" href="gargantua/"><span class="no">第十二作</span>
+  <a class="card atlas" style="--cover:url('gargantua/cover.webp')" href="gargantua/index.html"><span class="no">第十二作</span>
     <h2>黑洞吸积盘成像<small>ACCRETION DISK IMAGING</small></h2>
-    <p>数值积分施瓦西时空中的光线轨迹，分析光线偏折对黑洞阴影和吸积盘多重像的影响。</p>
+    <p>点选吸积盘上的像素追踪光路，比较引力偏折、多普勒频移与高阶像对成像的影响。</p>
     <div class="chips"><span>零测地线</span><span>光子球</span></div></a>
   <a class="card atlas" style="--cover:url('wormhole/cover.webp')" href="wormhole/index.html"><span class="no">第八作</span>
     <h2>虫洞时空中的光线传播<small>WORMHOLE LENSING</small></h2>
@@ -197,11 +212,11 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 
 <div class="sect"><b>动力学、相对论与微观物理</b></div>
 <div class="grid">
-  <a class="card" href="trisolaris/"><span class="no">第十七作</span>
+  <a class="card atlas" style="--cover:url('trisolaris/cover.webp')" href="trisolaris/index.html"><span class="no">第十七作</span>
     <h2>三体问题的周期解与混沌<small>THREE-BODY DYNAMICS</small></h2>
-    <p>比较多组周期轨道，计算初始位置只有微小差异的两条轨迹如何随时间分离。</p>
-    <div class="chips"><span>周期解</span><span>李雅普诺夫指数</span></div></a>
-  <a class="card" href="tides/"><span class="no">第十八作</span>
+    <p>比较八组周期轨道，测量微小初始位移引起的轨迹分离，并计算试验行星的平衡温度。</p>
+    <div class="chips"><span>周期解</span><span>初值敏感性</span></div></a>
+  <a class="card atlas" style="--cover:url('tides/cover.webp')" href="tides/index.html"><span class="no">第十八作</span>
     <h2>地月系统的潮汐演化<small>EARTH–MOON TIDES</small></h2>
     <p>结合月球激光测距和地质记录，分析月球轨道半径与地球自转周期的变化，检验恒定潮汐耗散参数的适用范围。</p>
     <div class="chips"><span>角动量守恒</span><span>地质记录</span></div></a>
@@ -209,9 +224,9 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
     <h2>相对论性运动中的星空<small>RELATIVISTIC ABERRATION</small></h2>
     <p>沿织女星方向飞行 25 光年，比较飞船与地球系的计时，观察飞行速度和位置对恒星视方向、颜色和亮度的影响。</p>
     <div class="chips"><span>光行差</span><span>多普勒频移</span><span>时间膨胀</span></div></a>
-  <a class="card" href="voyager/"><span class="no">第十五作</span>
+  <a class="card atlas" style="--cover:url('voyager/cover.webp')" href="voyager/index.html"><span class="no">第十五作</span>
     <h2>旅行者探测器的引力助推<small>GRAVITY ASSIST</small></h2>
-    <p>用多体引力模型重建旅行者探测器的行星交会轨道，比较飞掠前后的日心速度。</p>
+    <p>用 JPL 星历重建两艘探测器的六次行星飞掠，对照任务记录，比较日心速度的变化。</p>
     <div class="chips"><span>行星交会</span><span>轨道转移</span></div></a>
   <a class="card atlas" style="--cover:url('saturn-rings/cover.webp')" href="saturn-rings/index.html"><span class="no">第十作</span>
     <h2>土星环的轨道共振<small>SATURN’S RINGS</small></h2>
@@ -225,15 +240,14 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 
 <div class="sect"><b>中微子物理</b></div>
 <div class="grid">
-  <div class="card wide"><div><span class="no">第十九作</span>
-    <h2>中微子振荡与探测<small>NEUTRINO OSCILLATIONS</small></h2>
-    <p style="min-height:0">计算中微子在太阳和地球内部传播时的味转化概率，模拟水切伦科夫探测器的响应，并展示超新星 SN 1987A 的中微子事件。</p>
-    <div class="chips"><span>物质效应</span><span>切伦科夫辐射</span></div></div>
-    <div class="sub" style="grid-template-columns:repeat(2,1fr)">
-      <a href="neutrino/#sun"><b>太阳中微子</b><i>物质效应与存活概率</i></a>
-      <a href="neutrino/#lab"><b>中微子振荡</b><i>传播距离和能量的影响</i></a>
-      <a href="neutrino/#det"><b>超级神冈探测器</b><i>不同粒子的切伦科夫环</i></a>
-      <a href="neutrino/#sn"><b>超新星 SN 1987A</b><i>三台探测器的事件时间分布</i></a>
+  <div class="card wide study" style="--cover:url('neutrino/cover.webp')">
+    <a class="primary" href="neutrino/index.html"><span class="no">第十九作</span>
+      <h2>中微子振荡与探测<small>NEUTRINO OSCILLATIONS</small></h2><p>计算太阳和大气中微子的味转化，模拟切伦科夫光环，查看超新星候选事件的时间分布。</p></a>
+    <div class="sub">
+      <a href="neutrino/index.html#sun"><b>太阳中微子</b><i>电子味比例</i></a>
+      <a href="neutrino/index.html#lab"><b>大气中微子</b><i>地球内部的物质效应</i></a>
+      <a href="neutrino/index.html#det"><b>水切伦科夫探测</b><i>μ 子与电子的光环</i></a>
+      <a href="neutrino/index.html#sn"><b>SN 1987A</b><i>三台探测器的记录</i></a>
     </div></div>
 </div>
 

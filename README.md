@@ -114,4 +114,23 @@ WebGL 2 的变换反馈按固定步长推进示踪粒子，三个画质档分别
 - [霍金温度](https://doi.org/10.1007/BF02345020)与[视界面积黑体近似](https://arxiv.org/pdf/2008.09683#page=23)用于孤立、无自旋黑洞算例。计时从背景温度等于初始霍金温度开始，忽略吸积、灰体因子与末期量子引力效应。图中亮带采用人工背光。数值积分 Schwarzschild 零测地线求散射角，在 GPU 上按冲量参数查表，阴影半径随剩余质量变化。
 - `node cosmic-future/verify.mjs` 核对 Friedmann 方程、冷却律、衰减、黑洞质量变化、光线偏折、时间轴单调性和反解。`python3 cosmic-future/verify_web.py` 通过 Playwright 和 Chrome 检查渲染、拖动回看、情景切换及 12 种屏幕布局。
 
+## 第十二至第二十作
+
+每作的 `index.html` 可以单独离线运行。默认播放两分钟，拖动时间轴可定位或回看。首页的 `cover.webp` 是从实时画面导出的静帧。各页的原理说明列出数据出处、模型假设和适用范围。切换脉冲星、中微子、微波背景的专题计算时，程序暂停主画面，单独加载实验。返回演示后释放实验资源。
+
+| 作品与入口 | 可比较的量 | 解释范围 |
+|---|---|---|
+| [黑洞吸积盘成像](gargantua/index.html#lens) | 盘面倾角、光线偏折、多普勒频移与高阶像 | 施瓦西黑洞与不透明薄盘。沿零测地线追踪，忽略光行时差。见 [Gralla 等](https://arxiv.org/abs/1906.00873)。 |
+| [脉冲星的辐射与自转](pulsar/index.html#beam) | 两个磁极的脉冲轮廓、自转减慢与消色散 | 周期取近似参考值。辐射束几何为演示设定，声音由脉冲轮廓合成。参见 [ATNF 脉冲星表](https://arxiv.org/abs/astro-ph/0412641)。 |
+| [宇宙膨胀与红移](expansion/index.html#light) | 静态、匀速膨胀与平直 ΛCDM 三种模型中的光程和波长 | 主模型在演示时段内忽略辐射、本动与引力红移。参见 [Planck 2018 VI](https://arxiv.org/abs/1807.06209)。 |
+| [旅行者探测器的引力助推](voyager/index.html#jupiter) | 两艘探测器的六次飞掠与日心速度变化 | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/manual.html) 早期轨迹为近似解，飞掠表另列 [NASA 任务记录](https://nssdc.gsfc.nasa.gov/planetary/voyager-periapse.html)。独立双曲线实验用于解释能量交换。 |
+| [球对称引力坍缩](collapse/index.html#horizon) | 物质表面固有时、事件视界与远方接收时刻 | 采用 [Oppenheimer–Snyder 均匀无压球](https://doi.org/10.1103/PhysRev.56.455)和径向光信号。剖面展示几何关系。 |
+| [三体问题的周期解与混沌](trisolaris/index.html#orbit) | 八组平面周期解、初始条件微扰与试验行星辐照 | [八字形轨道](https://arxiv.org/abs/math/0011268)等算例独立积分，微扰实验测量有限时间内的位置差。 |
+| [地月系统的潮汐演化](tides/index.html#wumishan) | 月地距离、地球日长与全食几何 | 以地质记录约束距离，按近似角动量守恒计算日长。未来的全食条件取决于耗散模型。见 [Lantink 等](https://doi.org/10.1073/pnas.2117146119)。 |
+| [中微子振荡与探测](neutrino/index.html#det) | 太阳与地球中的味转化、模拟光环、超新星候选事件 | 使用 [NuFIT 6.0](https://arxiv.org/abs/2410.05380)。[SN 1987A 表 3](https://arxiv.org/abs/astro-ph/0107260)全样本含 29 条记录，专题计数给 Kamiokande-II 加上 7.5 MeV 阈值后合计 24 条。 |
+| [宇宙微波背景](cmb/index.html#sky) | 声视界、[FIRAS 光谱](https://lambda.gsfc.nasa.gov/product/cobe/firas_monopole_get.html)、[Planck 温度图](https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/)与角功率谱 | 温度图保留 ℓ = 2–600。主画面的角功率谱取自独立的 TT 分箱表。专题计算可在浏览器内重新求解玻尔兹曼方程。 |
+
+在仓库根目录运行 `node cmb/verify.mjs` 可核对参考值、黑体拟合、声视界与球谐合成。运行 `python3 cmb/verify_web.py` 可用 Playwright 和 Chrome 检查布局、画面、时间轴与专题入口。替换目录名即可核验其他作品。
+
+
 Built with Claude · 2026

@@ -1,627 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>宇宙未来年表 · 从最后一颗恒星到最后一个黑洞</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040815">
+<meta name="description" content="比较宇宙膨胀、低质量恒星演化、白矮星冷却、星系弛豫与黑洞蒸发的时间尺度。可切换黑洞初始质量和质子寿命假设。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%23fcd69f'/><path d='M16 4V16L24 20' fill='none' stroke='%23fcd69f' stroke-width='2'/></svg>">
+<title>宇宙的长期演化 · 恒星、星系与黑洞的时间尺度</title>
 <style>
-:root{--fg:#d6dae4;--dim:#878e9e;--acc:#c9a5ff;--acc2:#ffd9a0;--bg:#030307}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-.panel{position:fixed;background:rgba(8,8,16,.8);border:1px solid rgba(201,165,255,.16);border-radius:10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:10px 14px}
-#top{top:12px;left:12px;max-width:min(460px,92vw)}
-#top h1{margin:0 0 2px;font-size:17px;color:#fff;font-weight:700;letter-spacing:.5px}
-#top .sub{color:var(--dim);font-size:12px}
-#ctrl{top:12px;right:12px;max-width:min(300px,88vw);font-size:12.5px}
-#ctrl .row{margin:6px 0}
-#ctrl label{color:var(--dim)}
-#ctrl input[type=range]{width:100%;accent-color:var(--acc)}
-#ctrl .bh{display:flex;gap:5px;margin-top:4px}
-.mbtn{background:rgba(201,165,255,.08);border:1px solid rgba(201,165,255,.28);color:var(--fg);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px}
-.mbtn.on{background:rgba(201,165,255,.3);color:#fff;border-color:var(--acc)}
-.mbtn:hover{border-color:var(--acc)}
-#story{left:12px;bottom:118px;max-width:min(450px,90vw)}
-#story .st{color:var(--acc2);font-weight:700;font-size:15px;margin-bottom:3px}
-#story .sb{font-size:13px}
-#story .sc{font-size:11.5px;color:var(--dim);margin-top:5px;border-top:1px dashed rgba(135,142,158,.35);padding-top:4px}
-#bar{left:12px;right:12px;bottom:12px;padding:8px 14px 12px}
-#tl{position:relative;height:34px;cursor:pointer}
-#tl canvas{position:absolute;inset:0;width:100%;height:100%}
-#barrow{display:flex;align-items:center;gap:10px;margin-top:4px}
-#cruise{white-space:nowrap}
-#tnow{font:600 12.5px ui-monospace,Menlo,monospace;color:var(--acc2);min-width:210px}
-#chart{right:12px;bottom:118px;width:min(440px,92vw);padding:8px}
-#chart canvas{display:block;width:100%}
-#chart .tabs{display:flex;gap:5px;margin-bottom:4px}
-#dict{right:12px;top:150px;width:min(330px,88vw);display:none;max-height:56vh;overflow:auto;z-index:5}
-#dict h3{margin:0 0 4px;color:var(--acc2);font-size:15px}
-#dict .row{display:flex;justify-content:space-between;font-size:12.5px;padding:1.5px 0;border-bottom:1px dotted rgba(135,142,158,.2)}
-#dict .row b{color:var(--acc);font-weight:600;font-family:ui-monospace,monospace;text-align:right}
-#dict .blurb{font-size:12.5px;margin-top:6px}
-#dict .x{float:right;cursor:pointer;color:var(--dim);font-size:16px;padding:0 4px}
-#note{position:fixed;left:12px;bottom:118px;max-width:min(450px,90vw);display:none;max-height:56vh;overflow:auto}
-#note h4{margin:0 0 4px;color:var(--acc);font-size:13px}
-#note div{font-size:11.5px;color:var(--dim)}
-#foot{position:fixed;right:14px;top:8px;font-size:11px;color:var(--dim);cursor:pointer;text-decoration:underline dotted;z-index:6}
-@media(max-width:760px){#chart{display:none}#story{bottom:104px}}
+:root{color-scheme:dark;--paper:#fffaf0;--gold:#ffdc9e;--low:#c5cfde;--faint:#99a9c1;--line:#b2c6e43a;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif;--num:Georgia,"Times New Roman",serif;--edge:max(4.4vw,env(safe-area-inset-left),env(safe-area-inset-right));--bottom:max(3.2vh,env(safe-area-inset-bottom));--top:max(4.2vh,env(safe-area-inset-top));--foot:116px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#02050d;color:var(--paper);overflow:hidden;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.02em;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit;letter-spacing:inherit;text-decoration:none;touch-action:manipulation}
+button{cursor:pointer;background:none;border:0;white-space:nowrap}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;width:19px;height:19px;flex-shrink:0}
+#universe,#shade{display:block;position:fixed;inset:0;width:100%;height:100%}
+#universe{touch-action:none;cursor:grab}
+#universe:active{cursor:grabbing}
+#shade{pointer-events:none;background:linear-gradient(0deg,#01040dec 0%,#01040dc2 18%,transparent 44%,transparent 77%,#01040d92 100%),radial-gradient(ellipse at 0 80%,#020613ae,transparent 46%),radial-gradient(ellipse at 97% 82%,#020610ad,transparent 32%)}
+header,#readout,footer{position:fixed;left:var(--edge);right:var(--edge)}
+header,.brand,.tools,.tools button,#readout,.controls,.controls button,nav,.choices,.jump{display:flex;align-items:center}
+header,#readout{justify-content:space-between;pointer-events:none}
+header{top:var(--top);z-index:2}
+.brand,.tools,#metric{pointer-events:auto}
+.brand{font:600 clamp(18px,1.4vw,27px)/1.25 var(--serif);letter-spacing:.12em;text-shadow:0 1px 8px #000;gap:13px}
+.brand svg{width:41px;height:41px;stroke-width:1.4;color:var(--gold)}
+.brand small{display:block;color:var(--gold);font:600 9px/1.2 Menlo,monospace;letter-spacing:.22em;margin-top:6px}
+.tools{gap:9px}
+.tools button{border:1px solid var(--line);border-radius:30px;background:#060a15a8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);height:38px;gap:8px;font-size:12px;padding:0 17px;letter-spacing:.07em}
+.tools svg{color:var(--gold);width:16px;height:16px}
+.tools .round{width:38px;padding:0;justify-content:center}
+.tools .round svg{color:inherit;width:18px;height:18px}
+.tools button:hover,.choices button:hover,.jump button:hover{border-color:var(--gold)}
+#date{position:fixed;top:calc(var(--top) + 10vh + 23px);left:var(--edge);pointer-events:none}
+#date,#readout,#end{filter:drop-shadow(0px 2px 5px #0009);text-shadow:0 1px 14px #000,0 1px 4px #000}
+#date span,#variable{display:block;color:var(--low);font-size:12px;letter-spacing:.14em}
+#date strong,#metric strong{display:block;font:normal clamp(29px,2.55vw,48px)/1.3 var(--num);color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#date small,#axis{font-size:12px;color:var(--low);letter-spacing:.04em}
+#readout{bottom:calc(var(--bottom) + var(--foot) + 3vh);align-items:flex-end}
+article{width:clamp(420px,40vw,730px)}
+#tag{color:var(--gold);font-size:12px;letter-spacing:.17em;font-weight:500;display:flex;align-items:center;gap:12px}
+#tag:before{content:"";background:var(--gold);width:30px;height:1px}
+h1{font:600 clamp(34px,3.1vw,62px)/1.38 var(--serif);letter-spacing:.08em;margin:9px 0}
+#text{color:#e1e6ef;max-width:33em;line-height:1.88;font-size:clamp(14px,1.02vw,19px);letter-spacing:.044em;min-height:3.76em;text-wrap:pretty}
+#metric{text-align:right;color:var(--gold);width:min(27vw,324px)}
+#variable:after{content:" ↗";color:var(--gold)}
+#metric strong{font-size:clamp(23px,1.98vw,40px);color:var(--paper)}
+#metric:hover strong{color:var(--gold)}
+#curve{width:100%;height:auto;margin:6px 0 3px;overflow:visible}
+#axis{display:flex;justify-content:space-between;font-size:11px}
+footer{bottom:var(--bottom);height:var(--foot);font-size:12px}
+.track{position:relative;height:60px}
+#rail,#ticks,#scrub{position:absolute;inset:0;width:100%}
+#rail{height:2px;top:16px;background:linear-gradient(to right,var(--gold) var(--pos),#d3e3ff42 var(--pos))}
+#scrub{margin:0;appearance:none;-webkit-appearance:none;display:block;cursor:pointer;background:transparent;height:34px;touch-action:none}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff9e8;box-shadow:0 0 6px #ffc569,0 0 16px #ffd791;border:3px solid var(--gold)}
+#scrub::-moz-range-thumb{width:10px;height:10px;border:2px solid var(--gold);background:white;border-radius:50%}
+#ticks{height:34px}
+#ticks button{position:absolute;top:27px;transform:translateX(-50%);height:29px;color:var(--low);letter-spacing:.09em}
+#ticks button:before{position:absolute;content:"";height:9px;width:1px;background:currentColor;top:-14px;left:50%}
+#ticks button:first-child{transform:none}
+#ticks button:first-child:before{left:0}
+#ticks button:last-child{transform:translateX(-100%)}
+#ticks button:last-child:before{left:100%}
+#ticks button:hover,#ticks button.active{color:var(--gold)}
+#hover{position:absolute;bottom:58px;font-size:12px;color:var(--gold);background:#070b16ed;border:1px solid var(--line);padding:4px 10px;border-radius:6px;transform:translateX(-50%);pointer-events:none;white-space:nowrap}
+.controls{position:absolute;bottom:0;width:100%;gap:10px;color:var(--low)}
+.controls button{justify-content:center;width:38px;height:38px;border-radius:50%;font-weight:500}
+.controls button:hover{background:#c9d6e520}
+#play{width:42px;height:42px;color:#141521;background:var(--gold);margin-right:5px}
+#play:hover{background:var(--paper)}
+#play svg{width:22px;height:22px}
+#counter{font:11px Menlo,monospace;letter-spacing:.045em;color:var(--faint);margin-right:auto}
+#elapsed{color:var(--paper)}
+#hint{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.07em;font-size:11.5px}
+#end{position:fixed;left:50%;top:39%;transform:translate(-50%,-50%);max-width:800px;width:70vw;text-align:center}
+#result{display:grid;grid-template-columns:repeat(3,1fr);margin-top:3vh}
+#result svg{width:clamp(65px,13vh,165px);height:auto;margin:0 auto 2vh}
+#result button{display:flex;align-items:center;flex-direction:column;gap:5px;color:var(--low);font-size:14px}
+#result button:hover{color:var(--gold)}
+#result strong{color:var(--gold);font:normal clamp(19px,1.7vw,32px) var(--num)}
+dialog{background:#090f1df7;margin:auto;width:min(655px,94vw);max-width:none;max-height:88dvh;padding:0;border:1px solid var(--line);border-radius:18px;color:inherit;box-shadow:0 25px 120px #000c;overscroll-behavior:contain}
+dialog::backdrop{background:#01040ba8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+nav{position:sticky;top:0;z-index:3;background:#0a101e;padding:0 26px;gap:24px;border-bottom:1px solid var(--line)}
+nav button{height:57px;font-size:13px;color:var(--low);border-bottom:2px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--gold)}
+#close{margin-left:auto;display:grid;place-items:center;width:27px}
+section{padding:26px 30px 30px;font-size:13px;line-height:1.84;user-select:text;-webkit-user-select:text}
+h2{font:600 22px/1.4 var(--serif);letter-spacing:.07em}
+section h2:not(:first-child){margin-top:26px}
+section p{color:var(--low);margin-top:10px}
+section a,.eq{color:var(--gold)}
+section a{text-decoration:underline;text-underline-offset:3px}
+.eq,.values{font:16px/1.75 var(--num)}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{margin-top:20px}
+summary{cursor:pointer;font-size:15px}
+details[open] summary{color:var(--gold)}
+.choices,.jump{flex-wrap:wrap;gap:7px;margin:14px 0}
+.choices button,.jump button{border:1px solid var(--line);border-radius:24px;padding:6px 13px;color:var(--low)}
+.choices button[aria-pressed=true]{border-color:#ffdc9eb0;background:#ffdc9e16;color:var(--gold)}
+.jump button{color:var(--gold);padding:5px 13px;font-size:12px}
+.jump button:after{content:"　↗"}
+.values{display:flex;font-size:17px;justify-content:space-between;gap:6px;margin:17px 0;color:var(--gold)}
+.values span{display:block;font:12px/1.85 -apple-system,sans-serif;color:var(--low)}
+#events{margin:16px 0}
+#events button{display:flex;position:relative;justify-content:space-between;gap:6px;width:100%;align-items:center;height:44px}
+#events button:after{position:absolute;content:"";bottom:0;width:100%;height:2px;background:linear-gradient(to right,#ffdb96 var(--fill),#2d3546 var(--fill))}
+#events b{font:normal 15px var(--num);color:var(--gold)}
+#largePlot svg{width:100%;height:auto;overflow:visible;margin-top:14px}
+@media(max-width:940px){
+ :root{--edge:4vw}
+ h1{font-size:30px}
+ article{width:54vw}
+ #metric{width:31vw}
+ #ticks button{font-size:11px}
+ #hint{display:none}
+}
+@media(max-width:720px) and (orientation:portrait),(max-width:520px){
+ :root{--edge:4.6vw;--foot:101px;--top:max(2.55vh,env(safe-area-inset-top));--bottom:max(2.4vh,env(safe-area-inset-bottom))}
+ .brand{font-size:15px;letter-spacing:.05em}.brand small{font-size:8px;letter-spacing:.13em}
+ .brand svg,.tools svg,#full,#dateNote,#curve,#axis{display:none}
+ .tools{gap:5px}.tools button{font-size:11px;height:33px;padding:0 10px;letter-spacing:.02em}
+ #date,#metric{position:fixed;top:calc(var(--top) + 63px);width:auto;max-width:47%}
+ #metric{right:var(--edge);max-width:50%}
+ #date span,#variable{font-size:11px;letter-spacing:.06em}
+ #date strong,#metric strong{font-size:clamp(17px,5.25vw,27px);line-height:1.58}
+ #readout{bottom:calc(var(--bottom) + var(--foot) + 1.5vh);filter:none}
+ article{width:100%}#tag{font-size:10px;gap:9px}
+ h1{font-size:clamp(23px,6.95vw,33px);margin:6px 0}
+ #text{font-size:13px;line-height:1.75;min-height:5.25em;max-width:none;letter-spacing:.02em}
+ #ticks button{font-size:11px;letter-spacing:.02em}
+ #ticks button:nth-child(2),#ticks button:nth-child(5),#ticks button:nth-child(8){display:none}
+ .controls{gap:5px}.controls button{width:32px;height:35px;font-size:11px}
+ #play{width:37px;height:37px;margin-right:2px}#counter{font-size:10px}
+ #end{width:92vw;top:39%}
+ #result{margin-top:22px}
+ #result button{font-size:12px}
+ #result strong{font-size:clamp(13px,3.7vw,20px)}
+ #result svg{width:18vw;margin-bottom:8px}
+ h2{font-size:18px}#shade{background:linear-gradient(#01040d9e 0%,#01040d91 14%,transparent 28%,transparent 46%,#030610a8 65%,#02050ef2 87%)}
+}
+@media(max-width:620px),(max-height:550px){
+ nav{padding:0 14px;gap:14px}nav button{font-size:12px;height:48px}section{padding:17px 15px;font-size:12px}
+ .values{font-size:14px}.values span{font-size:10px}.choices button{padding:5px 10px}
+ #events button{font-size:11px}#events b{font-size:13px}
+}
+@media(max-width:360px),(max-height:660px) and (orientation:portrait){
+ :root{--foot:94px}
+ .brand{font-size:13px}.tools button{font-size:10px;padding:0 8px}
+ #date,#metric{top:calc(var(--top) + 48px)}#tag{display:none}
+ h1{font-size:22px;margin:2px 0}#text{font-size:12px;line-height:1.58;min-height:4.74em}
+ .controls{gap:2px}#counter{letter-spacing:0}
+ #ticks button{font-size:10px}
+ #end{top:37%}#result{margin-top:10px}#result svg{width:14vw}
+}
+@media(max-height:700px) and (orientation:landscape){
+ :root{--top:max(12px,2.9vh);--bottom:max(9px,2.5vh);--foot:86px}
+ .brand{font-size:15px}.brand svg{width:29px;height:29px}.brand small{font-size:8px;margin-top:3px}
+ .tools button{height:32px;font-size:11px;padding:0 11px}.tools .round{width:32px}
+ #date{top:calc(var(--top) + 9vh + 20px)}#date strong{font-size:23px}#dateNote{font-size:10px!important}
+ #readout{bottom:calc(var(--bottom) + var(--foot) + 2vh)}
+ #text{font-size:12px;min-height:3.3em;line-height:1.65}h1{font-size:25px;margin:5px 0}
+ #tag{font-size:10px}
+ #curve{width:80%;margin-left:auto}#axis{margin-left:20%;font-size:10px}
+ #ticks button{font-size:10px;top:20px}#ticks button:before{top:-7px}
+ .controls button,#play{width:33px;height:33px}#end{width:60vw;top:36%}
+}
+@media(max-height:500px) and (orientation:landscape){
+ :root{--foot:75px;--top:9px;--bottom:5px;--edge:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .brand svg,.tools svg,#curve,#axis,#tag,#dateNote{display:none}
+ .tools button{font-size:10px;padding:0 10px;height:29px}#full{display:none}
+ #date{top:52px}#date span,#variable{font-size:10px}#date strong,#metric strong{font-size:17px}
+ #readout{bottom:calc(var(--bottom) + var(--foot) + 4px);align-items:center}
+ article{width:65vw}h1{font-size:19px;margin:1px 0}#text{font-size:11px;line-height:1.48;min-height:0}
+ #metric{width:auto}#ticks button:nth-child(2),#ticks button:nth-child(5),#ticks button:nth-child(8){display:none}
+ #play,.controls button{width:28px;height:28px;font-size:10px}
+ #play svg{width:17px}#counter{font-size:10px}
+ #end{top:34%;width:58vw}#result{margin-top:9px}#result button{font-size:10px;gap:2px}
+ #result strong{font-size:13px}#result svg{width:12vh;margin-bottom:1px}
+ h2{font-size:15px}
+}
+@media(max-width:720px) and (orientation:portrait),(max-width:520px){
+ #ticks button:nth-child(3){transform:translateX(-75%)}
+ #ticks button:nth-child(3):before{left:75%}
+ #ticks button:nth-child(4){transform:translateX(-26%)}
+ #ticks button:nth-child(4):before{left:26%}
+ #ticks button:nth-child(6){transform:translateX(-76%)}
+ #ticks button:nth-child(6):before{left:76%}
+ #ticks button:nth-child(7){transform:translateX(-26%)}
+ #ticks button:nth-child(7):before{left:26%}
+}
+@media(max-width:360px),(max-height:660px) and (orientation:portrait){
+ #tag{display:flex;font-size:9px;letter-spacing:.08em}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #dateNote{display:none}
+}
+@media(max-height:500px) and (orientation:landscape){
+ :root{--foot:82px}
+ #ticks button{height:20px;top:34px}
+ #ticks button:before{top:-21px}
+ #end{width:55vw;left:56%;top:33%}
+ #result{margin-top:4px}
+ #result svg{width:11vh}
+ #date strong{font-size:15px}
+}
+#end h2{width:fit-content;margin:auto}
+@media(min-height:501px){
+ #ticks button{height:23px;top:34px}
+ #ticks button:before{top:-21px}
+}
+@media(min-height:501px) and (max-height:700px) and (orientation:landscape){
+ #ticks button{height:19px;top:34px}
+}
+@media(max-width:360px),(max-height:660px) and (orientation:portrait){
+ #ticks button{height:20px}
+}
 </style>
-<canvas id="gl"></canvas>
-<div class="panel" id="top"><h1>宇宙未来年表</h1><div class="sub">从最后一颗恒星熄灭，到最后一个黑洞蒸发 —— 对数时间轴横跨 92 个数量级</div></div>
-<div class="panel" id="ctrl">
-  <div class="row"><label>质子会衰变吗？（未证实：实验下限 τ&gt;1.6×10³⁴ 年）</label><br>
-   <input type="range" id="sTp" min="33" max="41" step="0.5" value="36">
-   <span id="tpv" style="font:12px ui-monospace,monospace;color:var(--acc2)"></span></div>
-  <div class="row"><label>看哪个黑洞撑到最后：</label>
-   <div class="bh"><button class="mbtn on" data-b="0">恒星级 1 M☉</button><button class="mbtn" data-b="1">Sgr A* 4×10⁶</button><button class="mbtn" data-b="2">巨兽 10¹¹</button></div></div>
+</head>
+<body>
+<canvas id="universe" aria-label="宇宙演化模型，可拖动旋转、双指或滚轮缩放"></canvas>
+<div id="shade"></div>
+<header>
+ <a class="brand" href="../index.html" title="返回宇宙可视化系列">
+  <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="18" stroke-dasharray="1.1 3.61"/><circle cx="21" cy="21" r="14.6" stroke-dasharray="66 7 12 7" transform="rotate(-39 21 21)"/><path d="M21 10v11l8 5M4 21h5M33 21h5M21 4v3M21 35v3"/><circle cx="21" cy="21" r="1.5" fill="currentColor"/><path d="M32 5q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5" fill="currentColor"/></svg>
+  <span>宇宙的长期演化<small>XI　COSMIC FUTURE</small></span>
+ </a>
+ <div class="tools">
+  <button id="compare"><svg viewBox="0 0 24 24"><path d="M4 5v15h17M8 15l4-5 3 2 5-7"/></svg>时标对照</button>
+  <button id="model"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>模型与设置</button>
+  <button id="full" class="round" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+ </div>
+</header>
+<div id="date"><span>经过时间</span><strong id="years"></strong><small id="dateNote"></small></div>
+<div id="end" hidden>
+ <h2>初始质量与蒸发时间</h2>
+ <div id="result"></div>
 </div>
-<div class="panel" id="story"><div class="st"></div><div class="sb"></div><div class="sc"></div></div>
-<div class="panel" id="bar">
-  <div id="tl"><canvas id="tlc"></canvas></div>
-  <div id="barrow">
-    <button class="mbtn" id="cruise">▶ 快进未来</button>
-    <div id="tnow"></div>
-  </div>
+<div id="readout">
+ <article><div id="tag"></div><h1></h1><p id="text"></p></article>
+ <button id="metric" title="查看模型曲线及计算方法">
+  <span id="variable"></span><strong id="number"></strong>
+  <svg id="curve" viewBox="0 0 286 60" aria-hidden="true"></svg>
+  <small id="axis"></small>
+ </button>
 </div>
-<div class="panel" id="chart">
-  <div class="tabs"><button class="mbtn on" data-c="lum">宇宙光度史</button><button class="mbtn" data-c="temp">三条温度线</button><button class="mbtn" data-c="bh">黑洞蒸发</button></div>
-  <canvas id="cv" width="880" height="330"></canvas>
-</div>
-<div class="panel" id="dict"><span class="x" onclick="dict.style.display='none'">✕</span><h3></h3><div class="rows"></div><div class="blurb"></div></div>
-<div class="panel" id="note"><h4>诚实声明：哪些是真算、哪些是示意</h4><div id="notetxt"></div></div>
-<div id="foot">近似声明</div>
+<footer>
+ <div class="track">
+  <div id="rail"></div><div id="ticks"></div>
+  <input type="range" id="scrub" aria-label="演化进度" min="0" max="1000000" step="1" value="0">
+  <output id="hover" hidden></output>
+ </div>
+ <div class="controls">
+  <button id="play" title="播放或暂停（空格）" aria-label="播放"><svg viewBox="0 0 24 24"><path id="symbol" fill="currentColor" stroke="none" d="M7 4v16l13-8z"/></svg></button>
+  <div id="counter"><span id="elapsed">00:00</span>　/　02:00</div>
+  <div id="hint">拖动旋转　·　滚轮缩放　·　非匀速时间轴</div>
+  <button id="speed" title="播放速度">1×</button>
+  <button id="quality" title="渲染精度">标准</button>
+  <button class="icon" id="view" title="复位视角" aria-label="复位视角"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button>
+  <button class="icon" id="replay" aria-label="重新播放" title="重新播放"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button>
+ </div>
+</footer>
+<dialog id="info" aria-label="宇宙演化模型">
+ <nav><button data-tab="times">时标对照</button><button data-tab="options">模型设置</button><button data-tab="methods">计算与来源</button><button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></nav>
+ <section id="times">
+  <h2>演化时标</h2>
+  <p>点击任一行，跳到对应时刻。线段长度按经过时间经过年数的常用对数绘制。各行代表不同的模型或假设。</p>
+  <div id="events"></div>
+  <p>黑洞一栏采用孤立、无自旋黑洞的黑体近似。切换质量或寿命假设后，表中相应数值会更新。</p>
+ </section>
+ <section id="options" hidden>
+  <h2>黑洞初始质量</h2>
+  <div class="choices" id="holes"></div>
+  <div class="values" id="hstats"></div>
+  <p>三种质量均为算例。比较时固定蒸发寿命中已过的比例，该段时间轴随质量调整。也可以直接查看背景温度与霍金温度相等的时刻。</p>
+  <div class="jump"><button id="cross">温度相等时</button><button id="half">剩余一质量减半时</button></div>
+  <h2>质子平均寿命假设</h2>
+  <div class="choices" id="particles"></div>
+  <p id="pstats"></p>
+  <div class="jump"><button id="showDecay">查看质子数量变化</button></div>
+  <h2>操作</h2>
+  <p>左侧“经过时间”从今天算起。白矮星的冷却年龄、黑洞的蒸发寿命各有独立的计时起点。单击时间轴或下方标记可暂停定位。拖动画面旋转，滚轮或双指缩放。空格播放或暂停，左右键微调，Home 和 End 跳至首尾。时间轴在白矮星冷却初期和黑洞蒸发后期放慢，整个演示时长为两分钟。</p>
+ </section>
+ <section id="methods" hidden>
+  <h2 id="plotHead"></h2>
+  <div id="largePlot"></div><p id="plotNote"></p>
+  <details id="m0"><summary>膨胀与背景温度</summary>
+   <p>采用平直 ΛCDM 模型，忽略辐射对未来膨胀率的贡献。取 H₀ = 67.4 km s⁻¹ Mpc⁻¹，Ωₘ = 0.315，ΩΛ = 0.685，以今天为 Δt = 0，令尺度因子 a = 1。随哈勃流运动的两个天体之间，共动距离保持不变，固有距离随 a 成比例增大。图中的星系受自身引力束缚，旋臂和星点为示意。切换天体时，画面比例尺也随之改变。</p>
+   <p class="eq">a = [sinh(η + 1.5 H₀ √ΩΛ Δt) / sinh η]²ᐟ³<br>η = asinh √(ΩΛ / Ωₘ)　　T = 2.72548 K / a</p>
+   <p>把宇宙微波背景降至所选黑洞初始霍金温度的时间作为蒸发计时起点。这一近似忽略周围物质、其他辐射和黑洞对背景的吸收。温度相等仅表示热浴与黑洞之间的一项能量平衡条件。</p>
+   <p><a href="https://arxiv.org/abs/1807.06209">Planck 合作组，2018 年结果 VI</a>　<a href="https://arxiv.org/abs/0911.1955">Fixsen，2009</a>　<a href="https://ned.ipac.caltech.edu/level5/Hogg/paper.pdf#page=4">Hogg，§ 4</a></p>
+  </details>
+  <details id="m1"><summary>低质量恒星与白矮星冷却</summary>
+   <p>M☉ 表示太阳质量。假定两颗恒星今天形成，初始成分相同。按 Laughlin 等的计算，0.08 M☉ 和 0.10 M☉ 恒星的核燃烧时标分别约为 10 万亿年和 6 万亿年。金属丰度也会影响结果。恒星表面细节与颜色仅示意演化趋势。</p>
+   <p>另取一颗 0.6 M☉ 白矮星作为冷却算例，假定从现在起经过 2 × 10¹³ 年时，它已冷却 10⁸ 年，有效温度为 12,000 K。令 x 为冷却年龄与 10⁸ 年之比。固定半径，按 Mestel 定律和维恩位移定律计算。</p>
+   <p class="eq">L / L₀ = x⁻⁷ᐟ⁵　　T / T₀ = x⁻⁷ᐟ²⁰<br>λ峰 T ≈ 2,898 μm K</p>
+   <p>经典冷却律未处理结晶、德拜冷却等效应。低温段仅作幂律外推，用伪彩色保留轮廓，不能用来确定白矮星完全变暗的日期。</p>
+   <p><a href="https://doi.org/10.1086/304125">Laughlin 等，1997</a>　<a href="https://arxiv.org/pdf/astro-ph/9701131#page=6">Adams 与 Laughlin，1997，§ II</a>　<a href="https://doi.org/10.1093/mnras/112.6.583">Mestel，1952</a></p>
+  </details>
+  <details id="m2"><summary>星系中天体的引力散射</summary>
+   <p>取半径 R = 10 kpc，速度尺度 v = 40 km/s，天体数 N = 10¹¹。大量微弱的引力偏转使天体交换能量，少数天体达到逃逸速度。用两体弛豫时间的 100 倍估计逃逸时标。</p>
+   <p class="eq">tᵣ = (R/v) N / [12 ln(N/2)]　　tₑ ≈ 100 tᵣ</p>
+   <p>为展示趋势，令受束缚比例按 exp(−Δt/tₑ) 下降。轨迹和亮点用于标出遗迹的位置。暗物质晕、双星和星系并合均可能改变结果。</p>
+   <p><a href="https://arxiv.org/pdf/astro-ph/9701131#page=12">Adams 与 Laughlin，1997，式 3.1–3.2</a></p>
+  </details>
+  <details id="m3"><summary>质子衰变的实验限制</summary>
+   <p>超级神冈探测器在 2020 年发表的研究中未发现显著信号。对 p → e⁺π⁰ 通道，部分寿命 τ/B 的 90% 置信水平下限为 2.4 × 10³⁴ 年。B 为该通道的分支比，实验没有给出质子的总寿命。</p>
+   <p class="eq">N / N₀ = exp(−Δt / τₚ)</p>
+   <p>假定单个质子以恒定概率独立衰变，取若干平均寿命与稳定情景比较。金色点代表尚未衰变的样本，蓝色轮廓标出初始范围。图形仅表示数量，不表示粒子内部结构或运动轨迹。</p>
+   <p><a href="https://arxiv.org/abs/2010.16098">Super-Kamiokande 合作组，2020</a></p>
+  </details>
+  <details id="m4"><summary>黑洞蒸发与光线偏折</summary>
+   <p>把孤立、不带电、无自旋的黑洞近似为按视界面积辐射的黑体。质量 M 随时间下降，霍金温度上升。初始质量为 M₀，s 是从背景温度降到初始霍金温度起算的时间。</p>
+   <p class="eq">T = ℏc³ / (8πGMk<sub>B</sub>)　　τ = 5120πG²M₀³ / (ℏc⁴)<br>M / M₀ = (1 − s/τ)¹ᐟ³</p>
+   <p>估算忽略灰体因子、粒子种类、吸积与并合。蒸发末期的量子引力效应尚不明确。时间轴的终点 10¹⁰¹ 年覆盖了这三个算例的寿命，不能据此推定宇宙达到热平衡的时间。各算例的初始黑洞阴影在屏幕上等大，之后半径与质量成正比。</p>
+   <p>人工背光用于显示引力偏折。以 Schwarzschild 时空的零测地线方程计算从无穷远到无穷远的散射角。冲量参数小于临界值 3√3 GM/c² 的光线被俘获。亮带来自背景光源，霍金辐射的强度与颜色未作可见光渲染。</p>
+   <p><a href="https://doi.org/10.1007/BF02345020">Hawking，1975</a>　<a href="https://arxiv.org/pdf/2008.09683#page=23">黑体近似，附录 A</a>　<a href="https://arxiv.org/abs/1906.00873">Gralla 等，2019</a></p>
+  </details>
+ </section>
+</dialog>
+<noscript>此交互演示需要 JavaScript。</noscript>
 <script>
 'use strict';
-/* ══════════ 宇宙未来年表 —— 物理内核（与 proto.mjs 对拍） ══════════ */
-const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
-const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t;
-const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-
-/* ── 1. Friedmann / CMB（ΛCDM 解析未来解） ── */
-const H0=67.4,Om=0.315,OL=0.685,H0yr=H0*1.02273e-12;
-const Egy=a=>Math.sqrt(Om/a**3+OL);
-function ageOf(a){const N=8000;let s=0;for(let i=1;i<=N;i++){const xm=a*(i-0.5)/N;s+=1/(xm*Egy(xm))*(a/N)}return s/H0yr}
-const T0AGE=ageOf(1);
-const aOf=t=>Math.pow(Om/OL,1/3)*Math.pow(Math.sinh(1.5*Math.sqrt(OL)*H0yr*t),2/3)/(Math.pow(Om/OL,1/3)*Math.pow(Math.sinh(1.5*Math.sqrt(OL)*H0yr*T0AGE),2/3));
-const Tcmb=t=>2.725/aOf(t);
-/* ── 2. 恒星：寿命/IMF 存活光度 ── */
-const fBurn=M=>M<0.5?1+7*(0.5-M)/0.42:1;
-const tMS=M=>1e10*Math.pow(M,-2.5)*fBurn(M);
-let T_LAST=0;for(let M=0.08;M<0.3;M+=0.001)if(tMS(M)>T_LAST)T_LAST=tMS(M);
-const LUMT=[];  // lumFrac 预计算表 [log t, frac]
-(()=>{const N=2000,pts=[];
- for(let i=0;i<N;i++){const lg=-1.097+(2+1.097)*(i+0.5)/N,M=Math.pow(10,lg),
-  dM=M*Math.LN10*(2+1.097)/N,
-  imf=M<0.5?Math.pow(M,-1.3)*2:Math.pow(0.5,-2.3)*Math.pow(M/0.5,-2.3);
-  pts.push([tMS(M),imf*dM*Math.pow(M,3.5)])}
- const all=pts.reduce((s,p)=>s+p[1],0);
- for(let lg=9;lg<=15;lg+=0.05){const t=Math.pow(10,lg);
-  LUMT.push([lg,pts.reduce((s,p)=>s+(p[0]>t?p[1]:0),0)/all])}})();
-const lumFrac=t=>{const lg=Math.log10(t);if(lg<=LUMT[0][0])return LUMT[0][1];
- if(lg>=LUMT[LUMT.length-1][0])return 0;
- const i=LUMT.findIndex(p=>p[0]>lg);return lerp(LUMT[i-1][1],LUMT[i][1],(lg-LUMT[i-1][0])/0.05)};
-/* ── 3. 白矮星 Mestel ── */
-const TAU0=6.2e6, LWD=t=>Math.pow(Math.max(t,TAU0*2)/TAU0,-1.4);   // L☉
-const RWD=8.8e6,SIG=5.67e-8,LSUN=3.83e26;
-const TeffWD=L=>Math.pow(L*LSUN/(4*Math.PI*RWD*RWD*SIG),0.25);
-/* ── 4. 霍金蒸发 ── */
-const hbar=1.0546e-34,cc=2.998e8,GG=6.674e-11,kB=1.3807e-23,Msun=1.989e30;
-const KH=hbar*cc**4/(15360*Math.PI*GG*GG);
-const tauH=M=>M**3/(3*KH)/3.156e7;                                  // yr
-const TH=M=>hbar*cc**3/(8*Math.PI*GG*M*kB);
-const BHS=[{n:'恒星级黑洞 1 M☉',M:Msun},{n:'Sgr A* 4×10⁶ M☉',M:4e6*Msun},{n:'巨兽 10¹¹ M☉',M:1e11*Msun}];
-BHS.forEach(b=>{b.tau=tauH(b.M);b.lgTau=Math.log10(b.tau);b.TH=TH(b.M)});
-/* T_CMB 与 T_H 交叉（涌现） */
-function crossT(THv){let lo=T0AGE,hi=1e14;
- for(let i=0;i<200;i++){const m=Math.sqrt(lo*hi);(Tcmb(m)>THv?lo=m:hi=m)}return Math.sqrt(lo*hi)}
-const TCROSS=crossT(TH(Msun));
-/* ── 5. 其它锚点 ── */
-const TGW=5*cc**5*Math.pow(1.496e11,4)/(256*GG**3*Msun*Msun*5.97e24)/3.156e7;
-const wdPower=taup=>0.6*Msun/1.673e-27*1.503e-10/(taup*3.156e7)*0.5;   // W
-const E1S=Math.pow(3*KH,1/3)*cc*cc;                                  // 末 1 秒能量 J
-
-/* ── Planck×CIE 色温（简表,系列机器精简版 1000K-40000K+外推） ── */
-function tempRGB(T){T=clamp(T,60,4e4);
- const t=T/100;let r,g,b;
- if(t<=66){r=255;g=99.47*Math.log(t)-161.1}else{r=329.7*Math.pow(t-60,-0.1332);g=288.1*Math.pow(t-60,-0.0755)}
- if(t>=66)b=255;else if(t<=19)b=0;else b=138.5*Math.log(t-10)-305;
- let out=[clamp(r/255,0,1),clamp(g/255,0,1),clamp(b/255,0,1)];
- if(T<1000){const f=Math.pow(T/1000,2);out=[out[0]*Math.max(f,T>400?0.5:f),out[1]*f,out[2]*f]} /* 低温趋暗红→黑 */
- return out}
-
-/* ══════════ 词典 ══════════ */
-const DICT={
- '红矮星':[[['质量','0.08–0.5 M☉'],['寿命','可达 ~4×10¹³ 年'],['占比','全银河 ~70% 恒星']],'宇宙最后的灯：全对流让它能烧掉几乎全部的氢，比太阳节俭一千倍。最后一颗恒星必然是一颗红矮星。'],
- '白矮星→黑矮星':[[['冷却律','L ∝ t^(-7/5)（Mestel）'],['今天最冷','~3800 K（涌现:宇宙不够老）'],['彻底黑化','~3×10¹⁴ 年']],'恒星尸体没有燃料，只有余温。它按 -7/5 幂律冷却——今天宇宙里还没有一颗真正的黑矮星，因为 138 亿年不够冷。'],
- '质子衰变':[[['实验下限','τ > 1.6×10³⁴ 年（Super-K）'],['大统一预言','10³⁴–10³⁹ 年'],['地位','未证实假说']],'大统一理论预言质子终将衰变。若为真，所有简并残骸将在 ~τ_p 时代蒸发殆尽；若为假，黑矮星能一直陪黑洞走到最后。本页给你滑杆，自己选一个宇宙。'],
- '霍金辐射':[[['温度','T ∝ 1/M（1 M☉ → 6.2×10⁻⁸ K）'],['寿命','τ ∝ M³ ≈ 2.1×10⁶⁷ 年·(M/M☉)³'],['末刻','最后 1 秒 ~10²² J']],'黑洞不是全黑：视界附近的量子涨落让它以极微弱的温度发光。越小越热、越热越快——最后一秒放出百万颗氢弹的能量，谢幕。'],
- '净蒸发的前提':[[['T_H(1 M☉)','6.17×10⁻⁸ K'],['今天 T_CMB','2.725 K'],['交叉时刻','~3×10¹¹ 年（本页真算）']],'今天的黑洞其实在变胖：宇宙微波背景比它"热"，喂进去的能量多于蒸发。要等膨胀把 CMB 冷到 10⁻⁸ K 以下，蒸发才真正开始——那是三千亿年后的事。'],
- '星系的蒸发':[[['机制','恒星两体弛豫'],['时标','~10¹⁹–10²⁰ 年'],['结局','~90% 甩出星系,~10% 喂给中心黑洞']],'引力弹弓玩了万亿亿年之后，星系把自己的恒星尸体一颗颗弹进虚空，只留下越来越胖的中心黑洞。'],
- '轨道的凋零':[[['机制','引力波辐射'],['地球轨道寿命','~10²³ 年（本页真算）'],['前提','地球活过红巨星期(未定)']],'引力波不只属于黑洞并合——任何轨道都在极缓慢地流失能量。冻结的地球终将旋进死去的太阳。'],
- '正电子偶素':[[['成分','e⁺ + e⁻ 互绕'],['黑暗时代尺寸','可比今天可观测宇宙'],['寿命','~10¹⁴¹ 年（理论推测）']],'黑暗时代的"原子"：电子与正电子结成横跨光年的巨大轨道，用亿亿亿年缓慢旋进，最后湮灭成两粒光子。'],
- '热寂与其他结局':[[['热寂','熵最大,无自由能'],['真空衰变','若希格斯真空亚稳(数据倾向临界)'],['大撕裂','需 w<−1,目前不支持'],['庞加莱回归','10^10^115 年(纯理论)']],'热寂是"默认剧本"，但不是唯一可能：真空可能衰变成新宇宙，量子涨落可能在不可想象的时间后重排一切。诚实的回答是：我们不知道。本页只演到物理学还敢下注的地方。']};
-
-/* ══════════ WebGL2 底座（系列管线） ══════════ */
-const cv=$('#gl'), gl=cv.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
-if(!gl){document.body.innerHTML='<p style="padding:40px">需要 WebGL2</p>';throw 0}
-gl.getExtension('EXT_color_buffer_float');
-function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
- if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o)+'\n'+s);return o}
-function prog(vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
- if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
-const UL=(p,n)=>gl.getUniformLocation(p,n);
-const FSVS=`#version 300 es
-void main(){vec2 v=vec2(float(gl_VertexID<<1&2),float(gl_VertexID&2))*2.0-1.0;gl_Position=vec4(v,0.,1.);}`;
-let yaw=0.35,pitch=0.12,dist=3.2,autoRot=true;
-function camBasis(){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
- const f=[cp*cy,cp*sy,sp],r=[-sy,cy,0],u=[-sp*cy,-sp*sy,cp];
- return {pos:[-f[0]*dist,-f[1]*dist,-f[2]*dist],f,r,u}}
-/* ── 恒星场：每星质量→寿命→存活/颜色（VS 内真算） ── */
-const starVS=`#version 300 es
-uniform vec3 uCam,uF,uR3,uU3;uniform vec2 uRes;uniform float uLgT,uSF,uDim;
-out vec3 vc;out float vb;
-uint pcg(uint v){v=v*747796405u+2891336453u;uint w=((v>>((v>>28u)+4u))^v)*277803737u;return (w>>22u)^w;}
-float hu(uint v){return float(pcg(v))/4294967296.;}
-vec3 tempRGB(float T){T=clamp(T,600.,40000.);float t=T/100.;float r,g,b;
- if(t<=66.){r=255.;g=99.47*log(t)-161.1;}else{r=329.7*pow(t-60.,-0.1332);g=288.1*pow(t-60.,-0.0755);}
- if(t>=66.)b=255.;else if(t<=19.)b=0.;else b=138.5*log(t-10.)-305.;
- return clamp(vec3(r,g,b)/255.,0.,1.);}
-void main(){uint id=uint(gl_VertexID)*11u;
- /* Kroupa 逆CDF 近似:70% 红矮星(0.08-0.5) 30% 幂律(0.5-1.05 存活段+短命蓝星另加) */
- float u=hu(id);
- float M;
- if(u<.72)M=.08+.42*pow(hu(id+1u),1.6);
- else M=.5+.55*pow(hu(id+2u),2.2);
- bool blue=hu(id+3u)<.06;                       /* 6%:短命大质量星(仅恒星形成期) */
- if(blue)M=2.+8.*hu(id+4u);
- /* 寿命：t=1e10·M^-2.5·f */
- float f=M<.5?1.+7.*(.5-M)/.42:1.;
- float lgLife=10.+(-2.5)*log(M)/log(10.)+log(f)/log(10.);
- float bornLg=blue?uLgT-.02*hu(id+5u):9.;       /* 蓝星在形成期不断新生 */
- bool alive;
- if(blue)alive=uSF>.5&&hu(id+9u)<uSF;
- else alive=uLgT<lgLife;
- /* 位置：盘状 */
- float ph=hu(id+6u)*6.2832,rr=.3+2.15*pow(hu(id+7u),.7),zz=(hu(id+8u)-.5)*.3;
- vec3 p=vec3(rr*cos(ph),rr*sin(ph),zz);
- vec3 rel=p-uCam;float z=dot(rel,uF);
- if(z<.05||!alive){gl_Position=vec4(0.,0.,-3.,1.);gl_PointSize=0.;vb=0.;vc=vec3(0);return;}
- float Teff=blue?12000.+8000.*hu(id+4u):5800.*pow(M,.55);
- vc=tempRGB(Teff);
- float L=pow(M,3.5);
- vb=(blue?3.2:clamp(L*3.2,.34,3.2))*uDim;
- vec3 rq=rel-uF*z;
- gl_Position=vec4(dot(rq,uR3)/(.62*z)*(uRes.y/uRes.x),dot(rq,uU3)/(.62*z),0.,1.);
- gl_PointSize=(2.0+2.6*clamp(L,.0,1.5)/1.5+(blue?1.4:0.))*(uRes.y/900.);}`;
-const starFS=`#version 300 es
-precision highp float;in vec3 vc;in float vb;out vec4 O;
-void main(){vec2 d=gl_PointCoord*2.-1.;float q=dot(d,d);if(q>1.)discard;
- O=vec4(vc*vb*exp(-q*2.2),1.);}`;
-/* ── 球（白矮星/地球/黑洞等,billboard raycast+光晕） ── */
-const sphVS=`#version 300 es
-uniform vec3 uC,uCam,uF,uR3,uU3;uniform float uRad;uniform vec2 uRes;
-out vec2 vq;
-void main(){vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;vq=c*1.9;
- vec3 w=uC+(uR3*c.x+uU3*c.y)*uRad*1.9;
- vec3 rel=w-uCam;float z=dot(rel,uF);
- if(z<.02){gl_Position=vec4(0.,0.,-3.,1.);return;}
- vec3 rr=rel-uF*z;
- gl_Position=vec4(dot(rr,uR3)/(.62*z)*(uRes.y/uRes.x),dot(rr,uU3)/(.62*z),0.,1.);}`;
-const sphFS=`#version 300 es
-precision highp float;in vec2 vq;out vec4 O;
-uniform vec3 uCol;uniform float uGlow,uMode;
-void main(){float q=length(vq);
- if(uMode<.5){ /* 实体球+柔光 */
-  if(q>1.){O=vec4(uCol*uGlow*exp(-(q-1.)*5.)*.45*smoothstep(1.9,1.3,q),1.);return;}
-  float z=sqrt(max(1.-q*q,0.));
-  O=vec4(uCol*uGlow*(.35+.65*z),1.);}
- else if(uMode<1.5){ /* 光晕 */
-  float h=exp(-q*q*3.4)+.25*exp(-q*1.7);
-  O=vec4(uCol*uGlow*h*smoothstep(1.85,1.3,q),1.);}
- else{ /* 黑洞：黑盘+光子环(示意) */
-  if(q<.72)discard;                       /* additive 下黑=不写;discard 兼防截图合成伪影 */
-  float d1=(q-.80)*14., d2=(q-1.02)*9.;
-  float ring=exp(-d1*d1)*1.6+exp(-d2*d2)*.5;
-  float glow=exp(-(q-.72)*3.)*.14;
-  O=vec4((vec3(1.,.82,.55)*ring+vec3(.7,.6,1.)*glow)*uGlow*(1.-smoothstep(1.5,1.9,q)),1.);}}`;
-/* ── 粒子（蒸发逃逸/爆闪碎屑/偶素） ── */
-const pntVS=`#version 300 es
-uniform float uT,uMode,uSpread,uSz;uniform vec3 uCam,uF,uR3,uU3;uniform vec2 uRes;
-out vec3 vc;out float va;
-uint pcg(uint v){v=v*747796405u+2891336453u;uint w=((v>>((v>>28u)+4u))^v)*277803737u;return (w>>22u)^w;}
-float hu(uint v){return float(pcg(v))/4294967296.;}
-void main(){uint id=uint(gl_VertexID)*7u;
- vec3 p;va=1.;vc=vec3(.8,.85,1.);
- if(uMode<.5){ /* 星系蒸发:粒子沿径向缓慢逃逸 */
-  float ph=hu(id)*6.2832,r0=.4+1.8*hu(id+1u);
-  float esc=step(.1,hu(id+2u));                 /* 90% 逃逸 */
-  float rr=r0+(esc>.5?uT*.14*(0.4+hu(id+3u)):-uT*.05*r0*.3);
-  rr=max(rr,.06);
-  float zz=(hu(id+4u)-.5)*.22;
-  p=vec3(rr*cos(ph+uT*.03/max(rr,.2)),rr*sin(ph+uT*.03/max(rr,.2)),zz);
-  vc=mix(vec3(1.,.5,.3),vec3(.75,.8,1.),hu(id+5u))*.8;
-  va=esc>.5?1.:1.3;
-  if(rr>3.6)va*=exp(-(rr-3.6)*1.4);}
- else if(uMode<1.5){ /* 爆闪碎屑:径向喷发 */
-  float ph=hu(id)*6.2832,ct=hu(id+1u)*2.-1.,st=sqrt(1.-ct*ct);
-  vec3 d=vec3(st*cos(ph),st*sin(ph),ct);
-  float sp=.5+1.6*hu(id+2u);
-  p=d*uT*sp;
-  vc=mix(vec3(1.,.95,.8),vec3(.75,.85,1.),hu(id+3u))*2.2;
-  va=exp(-uT*1.35);}
- else{ /* 背景幽灵微尘 */
-  p=(vec3(hu(id),hu(id+1u),hu(id+2u))*2.-1.)*uSpread;
-  float tw=1.6+2.*hu(id+3u);
-  va=.5*(0.5+0.5*sin(uT*tw+hu(id+4u)*6.28));
-  vc=vec3(.6,.65,.9);}
- vec3 rel=p-uCam;float z=dot(rel,uF);
- if(z<.05){gl_Position=vec4(0.,0.,-3.,1.);gl_PointSize=0.;return;}
- vec3 rr2=rel-uF*z;
- gl_Position=vec4(dot(rr2,uR3)/(.62*z)*(uRes.y/uRes.x),dot(rr2,uU3)/(.62*z),0.,1.);
- gl_PointSize=uSz/z*(uRes.y/900.);}`;
-const pntFS=`#version 300 es
-precision highp float;in vec3 vc;in float va;out vec4 O;
-void main(){vec2 d=gl_PointCoord*2.-1.;float q=dot(d,d);if(q>1.)discard;
- O=vec4(vc*va*exp(-q*2.6),1.);}`;
-/* ── 后处理 ── */
-const postFS=`#version 300 es
-precision highp float;out vec4 O;uniform sampler2D uTex;uniform vec2 uRes;uniform float uEx,uT,uFlash;
-vec3 ash(vec3 x){return log(x+sqrt(x*x+1.));}
-vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec2 uv=gl_FragCoord.xy/uRes;vec3 c=texture(uTex,uv).rgb;
- c=ash(c*uEx);c=aces(c*.62);
- float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.1);
- vec2 q=uv*2.-1.;c*=1.-.32*dot(q,q)*.55;
- c+=uFlash*vec3(1.,.97,.9);
- c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;
- O=vec4(c,1.);}`;
-const pStar=prog(starVS,starFS),pSph=prog(sphVS,sphFS),pPnt=prog(pntVS,pntFS),pPost=prog(FSVS,postFS);
-let W=0,H=0,fbo=null,tex=null,dpr=Math.min(devicePixelRatio||1,2),saveMode=false;
-function resize(){const d=saveMode?dpr*0.62:dpr;W=cv.width=innerWidth*d|0;H=cv.height=innerHeight*d|0;
- cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
- if(tex)gl.deleteTexture(tex);if(fbo)gl.deleteFramebuffer(fbo);
- tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
- gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16F,W,H);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
- gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
-addEventListener('resize',resize);resize();
-
-/* ══════════ 时间轴与场景状态 ══════════ */
-const LG0=Math.log10(T0AGE), LG1=102;
-let S=LG0+0.001, cruise=false, tGlob=0, EX=1.0;
-let tauP=1e36, tpOn=true, bhSel=0;
-/* 时代与幕（部分边界依赖 tauP/bhSel,动态函数） */
-function eras(){
- const lgP=tpOn?Math.log10(tauP):null;
- const lgB=BHS[bhSel].lgTau;
- return {lgLast:Math.log10(T_LAST),lgBlack:Math.log10(3.44e14),lgEvap:20,lgP,lgB}}
-function sceneOf(s){
- const E=eras(); const o={stars:0,lastStar:0,wd:0,gal:0,pdecay:0,bh:0,dark:0,flash:0,sf:0,starDim:1};
- o.stars=1-sstep(E.lgLast-0.35,E.lgLast+0.12,s);
- o.sf=1-sstep(12.6,13.2,s);                         /* 恒星形成活跃度 */
- o.starDim=1;
- o.lastStar=sstep(E.lgLast-0.9,E.lgLast-0.45,s)*(1-sstep(E.lgLast,E.lgLast+0.22,s));
- o.wd=sstep(E.lgLast+0.02,E.lgLast+0.08,s)*(1-sstep(16.6,17.6,s));
- o.gal=sstep(17.2,18.2,s)*(1-sstep(21.5,23,s));
- if(E.lgP!==null){o.pdecay=sstep(E.lgP-1.2,E.lgP-0.5,s)*(1-sstep(E.lgP+0.4,E.lgP+1,s))}
- const bhStart=E.lgP!==null?E.lgP+0.6:23;
- o.bh=sstep(bhStart,bhStart+1.2,s)*(1-sstep(E.lgB+0.02,E.lgB+0.3,s));
- /* 末刻爆闪：s 贴近 lgB */
- const dl=E.lgB-s;
- if(dl<0.05&&dl>-0.05)o.flash=Math.exp(-Math.pow(dl/0.008,2));
- o.dark=sstep(E.lgB+0.05,E.lgB+0.6,s);
- return o}
-/* WD 温度（幕3 主角=最后一代恒星尸体）：t 从 T_LAST 起算冷却 */
-const wdTemp=t=>TeffWD(LWD(Math.max(t-T_LAST,TAU0*2)));
-/* 黑洞剩余质量分数（幕6）：M(t)=(1-t/τ)^{1/3} */
-function bhFrac(t){const tau=BHS[bhSel].tau;return t>=tau?0:Math.pow(1-t/tau,1/3)}
-
-/* ══════════ 渲染 ══════════ */
-function drawSphere(c,pos,rad,col,glow,mode){gl.useProgram(pSph);
- gl.uniform3fv(UL(pSph,'uCam'),c.pos);gl.uniform3fv(UL(pSph,'uF'),c.f);
- gl.uniform3fv(UL(pSph,'uR3'),c.r);gl.uniform3fv(UL(pSph,'uU3'),c.u);
- gl.uniform2f(UL(pSph,'uRes'),W,H);
- gl.uniform3fv(UL(pSph,'uC'),pos);gl.uniform1f(UL(pSph,'uRad'),rad);
- gl.uniform3fv(UL(pSph,'uCol'),col);gl.uniform1f(UL(pSph,'uGlow'),glow);
- gl.uniform1f(UL(pSph,'uMode'),mode);
- gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-function drawPnt(c,n,mode,tt,spread,sz){gl.useProgram(pPnt);
- gl.uniform3fv(UL(pPnt,'uCam'),c.pos);gl.uniform3fv(UL(pPnt,'uF'),c.f);
- gl.uniform3fv(UL(pPnt,'uR3'),c.r);gl.uniform3fv(UL(pPnt,'uU3'),c.u);
- gl.uniform2f(UL(pPnt,'uRes'),W,H);
- gl.uniform1f(UL(pPnt,'uT'),tt);gl.uniform1f(UL(pPnt,'uMode'),mode);
- gl.uniform1f(UL(pPnt,'uSpread'),spread);gl.uniform1f(UL(pPnt,'uSz'),sz);
- gl.drawArrays(gl.POINTS,0,n)}
-let flashHold=0, evapT=0, boomT=-1;
-function render(dt){
- gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,W,H);
- gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
- gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
- const c=camBasis(), o=sceneOf(S), t=Math.pow(10,S);
- if(o.stars>0.003){ /* 幕1 恒星时代 */
-  gl.useProgram(pStar);
-  gl.uniform3fv(UL(pStar,'uCam'),c.pos);gl.uniform3fv(UL(pStar,'uF'),c.f);
-  gl.uniform3fv(UL(pStar,'uR3'),c.r);gl.uniform3fv(UL(pStar,'uU3'),c.u);
-  gl.uniform2f(UL(pStar,'uRes'),W,H);
-  gl.uniform1f(UL(pStar,'uLgT'),S);gl.uniform1f(UL(pStar,'uSF'),o.sf);
-  gl.uniform1f(UL(pStar,'uDim'),o.stars);
-  gl.drawArrays(gl.POINTS,0,5200);}
- if(o.lastStar>0.003){ /* 幕2 最后的恒星 */
-  const fade=1-sstep(Math.log10(T_LAST)-0.06,Math.log10(T_LAST),S);
-  drawSphere(c,[0,0,0],0.16,tempRGB(2900*Math.max(fade,0.2)),2.2*o.lastStar*Math.max(fade,0.04),0);
-  drawPnt(c,160,2,tGlob,3,14*o.lastStar);}
- if(o.wd>0.003){ /* 幕3 白矮星冷却（色温真算：白→橙→暗红→黑） */
-  const Tw=wdTemp(t);
-  const col=tempRGB(Tw);
-  const dim=clamp(Math.pow(Tw/900,1.1),0,1.6);
-  drawSphere(c,[0,0,0],0.14,col,(0.6+3.6*dim)*o.wd,0);
-  drawSphere(c,[0,0,0],0.15,[.14,.16,.26],0.55*o.wd*(1-sstep(300,900,Tw)),1); /* 冷后幽灵轮廓:还在,但不发光 */
-  drawPnt(c,140,2,tGlob,3,12*o.wd);}
- if(o.gal>0.003){ /* 幕4 星系蒸发+轨道凋零 */
-  evapT+=dt*0.5;
-  drawPnt(c,900,0,evapT%26,0,20*o.gal);
-  drawSphere(c,[0,0,0],0.05,[1,.6,.3],0.5*o.gal,1);   /* 中心黑洞种子(微光) */
- } else evapT=0;
- if(o.pdecay>0.003){ /* 幕5 质子衰变:黑矮星微光缩水 */
-  const ph=clamp((S-(eras().lgP-1.2))/1.6,0,1);
-  const shrink=1-0.85*ph;
-  drawSphere(c,[0,0,0],0.13*shrink,[0.85,0.45,0.3],(1.35+0.2*Math.sin(tGlob*2.3))*o.pdecay,0);
-  drawSphere(c,[0,0,0],0.55,[0.4,0.5,0.9],0.22*o.pdecay*(0.4+0.6*ph),1);
-  drawPnt(c,120,2,tGlob,2.6,14*o.pdecay);}
- if(o.bh>0.003){ /* 幕6 黑洞时代 */
-  const fr=Math.max(bhFrac(t),0.06);
-  drawSphere(c,[0,0,0],0.34*fr+0.04,[1,1,1],1.6*o.bh,2);
-  if(!tpOn){ /* 质子永生：黑矮星残骸陪到最后 */
-   drawSphere(c,[1.5,0.5,0.3],0.035,[.45,.2,.15],0.5*o.bh,1);
-   drawSphere(c,[-1.3,-0.7,-0.2],0.03,[.4,.18,.14],0.45*o.bh,1);}
-  drawPnt(c,120,2,tGlob,3.2,10*o.bh);
-  if(o.flash>0.01){flashHold=Math.max(flashHold,o.flash);boomT=boomT<0?0:boomT;}}
- if(boomT>=0){ boomT+=dt;
-  drawPnt(c,700,1,boomT*0.9,0,26);
-  if(boomT>4)boomT=-1;}
- if(o.dark>0.003){ /* 幕7 黑暗时代:正电子偶素幽灵对 */
-  const a=tGlob*0.11;
-  drawSphere(c,[Math.cos(a)*0.9,Math.sin(a)*0.9,0],0.045,[.55,.6,1],0.95*o.dark,1);
-  drawSphere(c,[-Math.cos(a)*0.9,-Math.sin(a)*0.9,0],0.045,[1,.6,.55],0.95*o.dark,1);
-  drawPnt(c,90,2,tGlob*0.5,3.4,13*o.dark);}
- /* 后处理 */
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);
- gl.disable(gl.BLEND);gl.useProgram(pPost);
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
- gl.uniform1i(UL(pPost,'uTex'),0);gl.uniform2f(UL(pPost,'uRes'),W,H);
- gl.uniform1f(UL(pPost,'uEx'),EX);gl.uniform1f(UL(pPost,'uT'),tGlob%97);
- gl.uniform1f(UL(pPost,'uFlash'),flashHold);
- gl.drawArrays(gl.TRIANGLES,0,3);
- flashHold*=Math.exp(-dt*2.8)}
-
-/* ══════════ 时间轴（canvas） ══════════ */
-const tlc=$('#tlc'),tctx=tlc.getContext('2d');
-function drawTL(){const w=tlc.width=tlc.clientWidth*2,h=tlc.height=68;
- const X=lg=>(lg-LG0)/(LG1-LG0)*(w-30)+15;
- tctx.clearRect(0,0,w,h);
- const E=eras();
- const seg=(a,b,col)=>{tctx.fillStyle=col;tctx.fillRect(X(a),26,X(b)-X(a),14)};
- seg(LG0,E.lgLast,'rgba(255,200,120,.55)');
- seg(E.lgLast,E.lgP!==null?E.lgP:40,'rgba(255,120,80,.4)');
- seg(E.lgP!==null?E.lgP:40,E.lgB,'rgba(150,110,255,.38)');
- seg(E.lgB,LG1,'rgba(90,95,120,.35)');
- tctx.font='20px sans-serif';tctx.fillStyle='#c8cede';
- tctx.fillText('恒星时代',X(11)-8,18);tctx.fillText('简并时代',X((E.lgLast+(E.lgP||40))/2)-40,18);
- tctx.fillText('黑洞时代',X(((E.lgP||40)+E.lgB)/2)-40,18);tctx.fillText('黑暗时代',X((E.lgB+LG1)/2)-40,18);
- for(let lg=20;lg<LG1;lg+=20){tctx.fillStyle='rgba(160,168,188,.6)';tctx.font='17px ui-monospace';
-  tctx.fillText('10^'+lg,X(lg)-22,62);tctx.fillRect(X(lg),40,1.5,7)}
- /* 事件刻度 */
- const evs=[[Math.log10(T_LAST),'★灭'],[Math.log10(3.44e14),'黑矮'],[Math.log10(TCROSS),'蒸发始'],[20,'星系散'],[Math.log10(TGW),'轨道亡']];
- if(E.lgP!==null)evs.push([E.lgP,'质子亡']);
- evs.push([E.lgB,'爆']);
- tctx.font='16px sans-serif';
- for(const[lg,tx]of evs){if(lg<LG0||lg>LG1)continue;
-  tctx.fillStyle='#ffd9a0';tctx.fillRect(X(lg)-1,24,2,18);
-  tctx.fillText(tx,X(lg)-14,58)}
- /* 游标 */
- tctx.fillStyle='#fff';tctx.beginPath();
- tctx.moveTo(X(S),24);tctx.lineTo(X(S)-7,12);tctx.lineTo(X(S)+7,12);tctx.fill()}
-$('#tl').addEventListener('pointerdown',e=>{tlDrag(e);addEventListener('pointermove',tlDrag);
- addEventListener('pointerup',()=>removeEventListener('pointermove',tlDrag),{once:true})});
-function tlDrag(e){const r=$('#tl').getBoundingClientRect();
- S=clamp(LG0+(e.clientX-r.left-8)/(r.width-16)*(LG1-LG0),LG0+0.001,LG1);
- cruise=false;$('#cruise').textContent='▶ 快进未来';upd()}
-
-/* ══════════ 图表 ══════════ */
-const ctx=$('#cv').getContext('2d');
-let chartTab='lum';
-$$('#chart .tabs .mbtn').forEach(b=>b.onclick=()=>{chartTab=b.dataset.c;
- $$('#chart .tabs .mbtn').forEach(x=>x.classList.toggle('on',x===b));drawChart()});
-function axes(x0,y0,x1,y1){ctx.strokeStyle='rgba(160,168,188,.5)';ctx.lineWidth=1;
- ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke()}
-const XLG=(lg,x0,x1)=>x0+(lg-LG0)/(LG1-LG0)*(x1-x0);
-function chartLum(){const w=880,h=330;ctx.clearRect(0,0,w,h);
- ctx.font='20px ui-monospace';ctx.fillStyle='#a6adc0';
- ctx.fillText('一个星系的光度史 L(t)（对数-对数,跨 ~40 个量级）',26,30);
- const x0=90,x1=850,y0=52,y1=280,lgL0=-30,lgL1=11;
- const Y=lgL=>y1-(lgL-lgL0)/(lgL1-lgL0)*(y1-y0);
- axes(x0,y0,x0,y1);ctx.beginPath();ctx.moveTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke();
- ctx.strokeStyle='#ffd9a0';ctx.lineWidth=2.5;ctx.beginPath();let pen=0;
- const E=eras();
- for(let lg=LG0;lg<=LG1;lg+=0.15){const t=Math.pow(10,lg);let L=0;
-  L+=lumFrac(t)*2e10;                                   /* 星光 */
-  if(t>T_LAST*0.5)L+=1e9*LWD(Math.max(t-T_LAST*0.3,TAU0*2)); /* 1e9 颗白矮星 Mestel */
-  if(tpOn){const wp=1e9*wdPower(tauP)/LSUN;             /* 质子衰变平台(至 τ_p) */
-   if(t<tauP*3)L+=wp*Math.exp(-t/tauP);}
-  const MB=BHS[bhSel].M*bhFrac(t);
-  if(MB>0&&t>TCROSS)L+=KH/(MB*MB)*cc*cc/LSUN;           /* 霍金光度 */
-  const lgL=Math.log10(Math.max(L,1e-30));
-  const px=XLG(lg,x0,x1),py=Y(clamp(lgL,lgL0,lgL1));
-  pen++?ctx.lineTo(px,py):ctx.moveTo(px,py)}
- ctx.stroke();
- ctx.fillStyle='#878e9e';ctx.font='15px sans-serif';
- ctx.fillText('星光时代',XLG(11,x0,x1),Y(10.4));
- ctx.fillText('白矮星余温',XLG(14.6,x0,x1)-30,Y(4));
- if(tpOn)ctx.fillText('质子衰变微光(每颗≈电水壶)',XLG(Math.log10(tauP),x0,x1)-140,Y(-13));
- ctx.fillText('霍金辐射',XLG(BHS[bhSel].lgTau-8,x0,x1)-20,Y(-24));
- ctx.fillStyle='#c9a5ff';ctx.font='16px ui-monospace';
- ctx.fillText('L☉ 10¹⁰',x0+6,Y(10)+5);ctx.fillText('10⁻²⁰',x0+6,Y(-20)+5);
- ctx.fillStyle='#878e9e';ctx.font='15px sans-serif';
- ctx.fillText('每一步阶梯都暗一亿倍——宇宙不是熄灯,是把灯拧到原子级',x0,316)}
-function chartTemp(){const w=880,h=330;ctx.clearRect(0,0,w,h);
- ctx.font='20px ui-monospace';ctx.fillStyle='#a6adc0';
- ctx.fillText('三条温度线：CMB / 白矮星 / 黑洞视界（相遇处=命运转折）',26,30);
- const x0=90,x1=850,y0=52,y1=280,lgT0=-9,lgT1=4.2;
- const Y=lg=>y1-(lg-lgT0)/(lgT1-lgT0)*(y1-y0);
- axes(x0,y0,x0,y1);ctx.beginPath();ctx.moveTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke();
- /* CMB */
- ctx.strokeStyle='#8fd4ff';ctx.lineWidth=2.5;ctx.beginPath();let pen=0;
- for(let lg=LG0;lg<=14;lg+=0.05){const T=Tcmb(Math.pow(10,lg));
-  const py=Y(clamp(Math.log10(Math.max(T,1e-9)),lgT0,lgT1));
-  pen++?ctx.lineTo(XLG(lg,x0,x1),py):ctx.moveTo(XLG(lg,x0,x1),py)}
- ctx.stroke();
- /* WD */
- ctx.strokeStyle='#ffb08a';ctx.lineWidth=2.5;ctx.beginPath();pen=0;
- for(let lg=Math.log10(T_LAST);lg<=20;lg+=0.1){const T=wdTemp(Math.pow(10,lg));
-  pen++?ctx.lineTo(XLG(lg,x0,x1),Y(clamp(Math.log10(T),lgT0,lgT1))):ctx.moveTo(XLG(lg,x0,x1),Y(clamp(Math.log10(T),lgT0,lgT1)))}
- ctx.stroke();
- /* T_H 水平线 ×3 */
- BHS.forEach((b,i)=>{ctx.strokeStyle=i===bhSel?'#c9a5ff':'rgba(201,165,255,.3)';
-  ctx.lineWidth=i===bhSel?2.5:1.5;ctx.setLineDash(i===bhSel?[]:[5,5]);
-  const py=Y(clamp(Math.log10(b.TH),lgT0,lgT1));
-  ctx.beginPath();ctx.moveTo(x0,py);ctx.lineTo(XLG(Math.min(b.lgTau,LG1),x0,x1),py);ctx.stroke();ctx.setLineDash([])});
- /* 交叉点 */
- const xX=XLG(Math.log10(TCROSS),x0,x1),yX=Y(Math.log10(TH(Msun)));
- ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(xX,yX,6,0,7);ctx.fill();
- ctx.fillStyle='#ffd9a0';ctx.font='16px ui-monospace';
- ctx.fillText(`t≈3×10¹¹ 年:CMB 冷过黑洞,净蒸发开始（真算涌现）`,xX-100,yX-14);
- ctx.fillStyle='#8fd4ff';ctx.font='15px sans-serif';ctx.fillText('CMB(指数跳水)',x0+330,Y(0.2));
- ctx.fillStyle='#ffb08a';ctx.fillText('白矮星 Mestel t^(-2/5)',x0+180,Y(3.1));
- ctx.fillStyle='#c9a5ff';ctx.fillText('黑洞 T_H∝1/M',x0+560,Y(Math.log10(BHS[bhSel].TH))-8);
- ctx.fillStyle='#878e9e';ctx.font='15px sans-serif';
- ctx.fillText('今天黑洞还在"喝"CMB 长胖——净蒸发要等三千亿年后',x0,316)}
-function chartBH(){const w=880,h=330;ctx.clearRect(0,0,w,h);
- const b=BHS[bhSel];
- ctx.font='20px ui-monospace';ctx.fillStyle='#a6adc0';
- ctx.fillText(`${b.n} 的蒸发 M(t)=(1−t/τ)^⅓ · τ=${b.tau.toExponential(1)} 年`,26,30);
- const x0=90,x1=850,y0=52,y1=280;
- axes(x0,y0,x0,y1);ctx.beginPath();ctx.moveTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke();
- ctx.strokeStyle='#c9a5ff';ctx.lineWidth=3;ctx.beginPath();
- for(let i=0;i<=400;i++){const fr=i/400,t=fr*b.tau;
-  const M=Math.pow(1-fr,1/3);
-  const px=x0+fr*(x1-x0),py=y1-M*(y1-y0);
-  i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
- ctx.stroke();
- /* 游标 */
- const t=Math.pow(10,S);
- if(t<b.tau){const fr=t/b.tau,px=x0+fr*(x1-x0),py=y1-bhFrac(t)*(y1-y0);
-  ctx.fillStyle='#ffd9a0';ctx.beginPath();ctx.arc(px,py,7,0,7);ctx.fill()}
- ctx.fillStyle='#ff8c7a';ctx.font='16px ui-monospace';
- ctx.fillText(`末 1 秒：M≈230 吨 → E≈2×10²² J ≈ 百万颗氢弹`,x0+270,y1-30);
- ctx.fillStyle='#878e9e';ctx.font='15px sans-serif';
- ctx.fillText(`前 99% 的寿命只蒸发掉 21% 的质量——最后时刻雪崩式加速（T∝1/M）`,x0,316)}
-function drawChart(){if(chartTab==='lum')chartLum();else if(chartTab==='temp')chartTemp();else chartBH()}
-
-/* ══════════ 叙事 ══════════ */
-const story=$('#story'),dict=$('#dict');
-function setStory(t,b,c){story.querySelector('.st').textContent=t;story.querySelector('.sb').textContent=b;story.querySelector('.sc').textContent=c}
-function fmtT(t){const lg=Math.log10(t);
- if(lg<11)return (t/1e9).toFixed(1)+' 十亿年';
- const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
- const e=Math.floor(lg),m=Math.pow(10,lg-e);
- const es=String(e).split('').map(c=>sup[+c]).join('');
- return `${m.toFixed(1)}×10${es} 年`}
-function updStory(){const E=eras(),s=S,t=Math.pow(10,S);
- if(s<E.lgLast-0.9)setStory('第一幕 · 恒星时代的黄昏','恒星形成在 ~10¹³ 年停止（气体耗尽）。大质量蓝星早已死绝，星场按初始质量函数一颗颗熄灭、变红——每颗星的熄灭时刻由它的质量真算决定（t∝M⁻²·⁵）。','星场 3200 颗:质量取自 Kroupa IMF,颜色=主序色温,存活判定逐星真算;蓝星仅在形成期新生。');
- else if(s<E.lgLast+0.1)setStory('第二幕 · 最后一颗恒星','它必然是一颗 0.08 M☉ 的红矮星——全对流让它烧掉全部的氢,苟到 ~4×10¹³ 年（本页由寿命函数涌现）。它熄灭之后,宇宙再无恒星点燃。','熄灭时刻 4.4×10¹³ 年=tMS(0.08 M☉) 涌现值,非硬编码。');
- else if(s<16.8)setStory('第三幕 · 白矮星的余烬','恒星尸体按 Mestel 定律冷却:L∝t^(-7/5)。今天(138 亿年)最冷的白矮星才降到 ~3800 K——白热阶段早在恒星时代内部就走完了;你眼前是最后一批尸体的余烬:数百开尔文的暗红,正滑向彻底的黑(T<100K 于 ~3×10¹⁴ 年,涌现值)。','球色=Planck 色温真算(暗红→黑);"今天最冷 3457K"与黑化时间均由 Mestel 定律涌现,见右图三温线。');
- else if(s<22.5)setStory('第四幕 · 星系散伙','引力弹弓玩了亿亿年后:~90% 的恒星尸体被甩进星系际虚空,~10% 落入中心黑洞(时标 ~10¹⁹⁻²⁰ 年)。幸存的行星轨道也在被引力波蚕食——冻结地球将于 ~10²³ 年旋进死去的太阳。','蒸发比例与时标取 Adams & Laughlin (1997);地球轨道 GW 衰减 1.1×10²³ 年为本页真算。');
- else if(E.lgP!==null&&s<E.lgP+0.5)setStory('第五幕 · 质子的死期（假设）',`若质子寿命 τ=${tauP.toExponential(0).replace('e+','×10^')} 年,黑矮星将靠核子衰变发出 ~${wdPower(tauP).toFixed(0)} 瓦的微光——一整颗恒星尸体,功率不如一台电水壶。烧完即消失,宇宙只剩黑洞。`,'质子衰变未被证实(Super-K 下限 1.6×10³⁴ 年);滑杆改 τ 即重排本幕时间。功率为真算。');
- else if(s<E.lgB+0.05)setStory('第六幕 · 黑洞时代',`只剩黑洞与虚空。${BHS[bhSel].n} 的视界温度 ${BHS[bhSel].TH.toExponential(1)} K——直到 ~3×10¹¹ 年 CMB 冷过它,蒸发才净开始。此后 (1−t/τ)^⅓ 缓慢缩水,τ=${BHS[bhSel].tau.toExponential(1)} 年。末刻:最后一秒 ~10²² 焦耳,一场迟到 10⁶⁷ 年的谢幕烟花。`,'蒸发 ODE 与解析对拍 ±2%;黑洞剪影/光子环为示意(透镜略);爆闪时长艺术化(真实<1s)。');
- else setStory('终幕 · 黑暗时代','没有恒星、没有尸骸、没有黑洞。只有稀薄到一个可观测宇宙大的正电子偶素,和趋近绝对零度的光子海。这是热寂——物理学最有把握的默认剧本。但真空衰变、玻尔兹曼涨落、新宇宙的诞生……在 10^10^115 年的尺度上,谁也不敢把话说死。','正电子偶素/庞加莱回归为理论推测;本页只演到物理学敢下注的地方。');
+// SI constants, Julian year. All dates are elapsed years from present.
+const PI=Math.PI,G=6.67430e-11,c=299792458,hbar=1.054571817e-34,k=1.380649e-23,
+  solar=1.98847e30,pc=3.085677581491367e16,yr=31557600,Om=.315,Ol=1-Om,
+  H=67.4e3/(1e6*pc)*yr,T0=2.72548,beta=1.5*Math.sqrt(Ol)*H,eta=Math.asinh(Math.sqrt(Ol/Om));
+const clamp=(x,l=0,h=1)=>Math.min(h,Math.max(l,x));
+const mix=(a,b,x)=>a+(b-a)*x;
+function smooth(a,b,value){const x=clamp((value-a)/(b-a));return x*x*(3-2*x)}
+const lnSinh=x=>x+Math.log1p(-Math.exp(-2*x))-Math.LN2;
+const logA=t=>2/3*(lnSinh(eta+beta*t)-lnSinh(eta));
+const cmb=t=>T0*Math.exp(-logA(t));
+const epochAt=T=>(Math.asinh(Math.sinh(eta)*(T0/T)**1.5)-eta)/beta;
+// Isolated Schwarzschild hole, horizon-area blackbody approximation.
+const hawking=m=>hbar*c**3/(8*PI*G*m*solar*k);
+const life=m=>5120*PI*G**2*(m*solar)**3/(hbar*c**4*yr);
+const cases=[10,4e6,1e11].map(m=>{
+  const T=hawking(m),start=epochAt(T),tau=life(m);
+  return {m,T,start,tau,stop:start+tau}
+});
+function hole(t,h){
+  const f=clamp((t-h.start)/h.tau);
+  const left=Math.cbrt(1-f);
+  return {age:f,left,mass:h.m*left,T:left>0?h.T/left:null}
+}
+const dwarfBirth=2e13,wdRef=1e8;
+function dwarf(t){
+  // A separate example: t=0 of cooling here denotes the reference state.
+  const age=Math.max(0,t-dwarfBirth),ratio=1+age/wdRef,
+    temp=12000*ratio**(-.35),wave=2897.772/temp;
+  return {age,temp,wave,L:ratio**(-1.4)}
+}
+function encounters(N=1e11,R=1e4,v=40){
+  const relax=R*pc/(v*1000*yr)*N/(12*Math.log(N/2));
+  return {relax,escape:100*relax}
+}
+const gal=encounters(),stay=(t,tau)=>Math.exp(-t/tau);
+const baseT=1e8;
+// Continuous clock. Knots redistribute screen time without changing any physical law.
+function spline(knots){
+  const n=knots.length, slopes=knots.slice(1).map(([x,y],i)=>(y-knots[i][1])/(x-knots[i][0]));
+  const tangent=[slopes[0],...slopes.slice(1).map((v,i)=>2/(1/v+1/slopes[i])),slopes.at(-1)];
+  return x=>{
+    let i=0;while(i<n-2&&x>knots[i+1][0])i++;
+    const [a,y]=knots[i],[b,z]=knots[i+1],u=clamp((x-a)/(b-a));
+    return mix(y,z,u*u*(3-2*u))+(b-a)*u*(1-u)*((1-u)*tangent[i]-u*tangent[i+1])
+  }
+}
+const logStep=t=>Math.log1p(t/baseT);
+const early=spline([[0,0],[.06,4e9],[.142,1e11],[.194,8e11],[.25,3e12],[.315,1.1e13],[.342,dwarfBirth]].map(([p,t])=>[p,logStep(t)]));
+const mid=spline([[.445,1e16],[.484,gal.relax],[.532,gal.escape],[.564,2e20],[.60,1e33],[.645,1e36],[.683,1e39],[.713,1e43]].map(([p,t])=>[p,Math.log(t)]));
+function clock(p,h){
+  if(p<=.342)return p===.342?dwarfBirth:baseT*Math.expm1(early(p));
+  if(p<=.445)return dwarfBirth+wdRef*Math.expm1(logStep(1e16-dwarfBirth)*(p-.342)/.103);
+  if(p<=.713)return Math.exp(mid(p));
+  if(p<.77)return Math.exp(mix(Math.log(1e43),Math.log(h.tau*.001),smooth(.713,.77,p)));
+  if(p<.95)return h.start+h.tau*(1-.999*((.95-p)/.18)**3);
+  return h.stop*Math.exp(Math.log(1e101/h.stop)*smooth(.95,1,p))
+}
+function atYears(t,h){
+  if(t<=0)return 0;if(t>=1e101)return 1;
+  if(t===h.stop)return .95;if(t===dwarfBirth)return .342;
+  let a=0,b=1;
+  for(let i=0;i<60;i++){const m=(a+b)/2;if(clock(m,h)<t)a=m;else b=m}
+  return (a+b)/2
+}
+// Null rays from infinity to infinity. u=GM/(r_min c²), x=r_min/r=1-s²
+// eliminates the square-root turning point. b is measured in units of b_crit.
+function deflect(b,steps=192){
+  if(b<=1)return null;
+  let lo=0,hi=1/3;const inv=1/(3*Math.sqrt(3)*b);
+  for(let i=0;i<48;i++){
+    const u=(lo+hi)/2;
+    if(u*Math.sqrt(1-2*u)<inv)lo=u;else hi=u
+  }
+  const q=(lo+hi)/2;let sum=0;
+  // Composite Simpson rule. A midpoint sum leaves an offset as b tends to infinity.
+  for(let i=0;i<=steps;i++){
+    const x=1-(i/steps)**2,weight=i===0||i===steps?1:i%2?4:2;
+    sum+=weight/Math.sqrt(1+x-2*q*(1+x+x*x))
+  }
+  return 4*sum/(3*steps)-PI
+}
+// Procedural WebGL2 textures. The disc is stored in its own plane; the camera
+// integration and all stellar positions are recomputed for every view.
+const quad=`#version 300 es
+void main(){
+ vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ gl_Position=vec4(v*2.-1.,0.,1.);
+}`;
+const head=`#version 300 es
+precision highp float;
+precision highp sampler2D;
+uniform vec2 res,center;
+uniform float unit,p,zoom,yaw,tilt,mass,heat,bound,protons,scale,quality;
+uniform sampler2D noiseMap,disc,angles;
+const float pi=3.14159265;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+float sq(float x){return x*x;}
+float ss(float a,float b,float x){return smoothstep(a,b,x);}
+float outTo(float a,float b,float x){return 1.-ss(a,b,x);}
+float noise(vec2 x){
+ vec2 a=fract(x);a=a*a*(3.-2.*a);
+ return textureLod(noiseMap,(floor(x)+a+.5)/256.,0.).x;
+}
+float value(vec3 x){
+ vec3 a=fract(x);a=a*a*(3.-2.*a);
+ vec2 uv=floor(x.xy)+a.xy+floor(x.z)*vec2(37,17);
+ vec2 v=textureLod(noiseMap,(uv+.5)/256.,0.).xy;
+ return mix(v.x,v.y,a.z);
+}
+float fb(vec2 v){
+ float r=0.,amp=.5;
+ for(int i=0;i<8;i++){r+=amp*noise(v);v=mat2(1.55,1.26,-1.26,1.55)*v+3.14;amp*=.536;}
+ return r;
+}
+float clouds(vec3 v){
+ float r=0.,amp=.5;
+ for(int i=0;i<6;i++){r+=amp*value(v);v=v.yzx*2.08+2.1;amp*=.54;}
+ return r;
+}
+vec3 hash(vec2 n){
+ vec3 v=fract(vec3(n.xyx)*vec3(.1031,.1030,.0973));
+ v+=dot(v,v.yzx+33.33);
+ return fract((v.xxy+v.yzz)*v.zyx);
+}
+float arm(float r){return 3.85*log(.13+r)+.45*sin(5.*r);}
+float incl(){return clamp(1.04-.31*sin(min(p*10.,pi))+tilt,-1.38,1.38);}
+float pose(){return .37+.16*sin(p*7.);}
+float spin(){return -.48+p*4.4+yaw;}
+float speedScale(){return (.69+.35*p+.44*ss(.14,.238,p))*zoom;}
+vec2 galaxyTex(vec2 xy){return rot(-spin())*xy*.4+.5;}
+`;
+const atlasFS=head+`
+out vec4 O;
+void main(){
+ vec2 v=(gl_FragCoord.xy/res-.5)*2.5;
+ float r=length(v);float theta=atan(v.y,v.x)-arm(r);
+ vec2 w=rot(-1.72*log(.3+r))*v;
+ vec2 flow=vec2(fb(6.*w),fb(6.*w+7.))-.52;
+ vec2 x=w+flow*.066;
+ float haze=fb(x*19.),fine=fb(x*71.);
+ float bulge=exp(-5.*r);
+ float ph=theta*2.+(haze-.55)*1.65+(flow.y+flow.x)*1.5;
+ float spiral=exp((cos(ph)-1.)*3.1);
+ float extra=exp((cos(2.*ph+.7+3.*sin(3.*r)) -1.)*2.6);
+ float d=exp(-2.35*r)*outTo(.79,1.20,r+.2*(haze-.52));
+ float gas=d*(.31+1.44*spiral+.64*extra)*ss(.035,.24,r);
+ float blue=gas*exp(4.8*(haze-.5)+3.55*(fine-.56));
+ float dust=(.23+exp(1.6*(cos(ph+.45)-1.))+.48*extra)*exp(-2.*r)*ss(.025,.18,r)*outTo(.8,1.16,r);
+ dust*=exp(5.7*(fb(27.*x+2.)-.54)+2.*(fine-.52));
+ float old=(1.2*d+1.15*bulge)*(.64+.45*spiral+.26*extra)*(.6+haze)*.24;
+ float knots=max(0.,(fb(x*58.+11.)-.626))*gas*6.5;
+ O=vec4(sqrt(old),sqrt(blue*.20),sqrt(dust*.33),sqrt(knots));
+}`;
+const fieldFS=head+`
+out vec4 O;
+vec3 stars(vec2 q,float n,float tint){
+ vec2 id=floor(q*n);vec3 h=hash(id+n);
+ vec2 f=fract(q*n)-.5-(h.xy-.5)*.58;
+ float l=length(f),ps=.00044*n+.004;
+ float a=sq(h.z);a*=a;a*=a;
+ float env=exp(-sq(l/ps))*1.32+exp(-l/(ps*4.5))*.13;
+ float cross=exp(-min(abs(f.x),abs(f.y))/(.19*ps)-l/(4.*ps));
+ vec3 color=mix(vec3(.45,.68,1.),vec3(1.,.79,.54),h.x);
+ return color*(env+.45*cross*a)*tint*a*a*outTo(.10,.207,l);
+}
+vec3 sky(vec2 q){
+ float cloud=fb(q*3.+50.);
+ vec3 c=vec3(.0015,.0022,.005)+vec3(.014,.024,.048)*pow(cloud,3.);
+ c+=stars(q,127.,.20)+stars(q,48.,.40)+stars(q,15.,.87)+stars(q,6.,1.65);
+ return c;
+}
+vec3 galaxy(vec2 q){
+ vec2 a=rot(-pose())*q/speedScale();
+ float cs=cos(incl()),sn=sin(incl());
+ vec2 root=vec2(a.x,a.y/cs);
+ float x=length(root),l=length(a);
+ vec3 c=vec3(0);
+ float drift=ss(.0,.22,p);
+ if(x>1.55&&l>.56)return c;
+ vec3 warm=mix(vec3(1.13,.76,.44),vec3(1.,.40,.17),drift);
+ vec3 hot=mix(vec3(.26,.53,1.18),vec3(1.,.44,.19),drift);
+ vec3 gas=vec3(.98,.095,.22);
+ float jitter=hash(gl_FragCoord.xy).x-.5;
+ float count=quality>.5?16.:9.;
+ for(int i=0;i<16;i++){
+  if(float(i)>=count)break;
+  float z=((float(i)+.5+jitter*.47)/count-.5)*.285;
+  vec2 xy=root-vec2(0,z*sn/cs);
+  vec4 v=textureLod(disc,galaxyTex(xy),.65);
+  v*=v;
+  float g=length(vec3(xy,z*1.38));
+  float density=exp(-abs(z)*37.);
+  float sheet=exp(-abs(z)*108.);
+  vec3 extinction=v.b*vec3(8.,13.,19.)*sheet/cs*15./count;
+  c*=exp(-extinction);
+  vec3 source=warm*(v.x*.24*density+.26*exp(-17.*g));
+  source+=(hot*v.y*2.42+gas*v.w*.48)*sheet*(1.13-.63*drift);
+  c+=source*16./count/cs;
  }
-/* ══════════ UI ══════════ */
-function upd(){
- $('#tnow').textContent='t = '+fmtT(Math.pow(10,S));
- drawTL();updStory();drawChart()}
-$('#cruise').onclick=()=>{cruise=!cruise;
- if(cruise&&S>LG1-0.5)S=LG0+0.001;
- $('#cruise').textContent=cruise?'⏸ 暂停':'▶ 快进未来'};
-$('#sTp').oninput=e=>{const v=+e.target.value;
- if(v<33.6){tpOn=false;$('#tpv').textContent='关闭（质子永生）'}
- else{tpOn=true;tauP=Math.pow(10,v);$('#tpv').textContent='τ_p = 10^'+v.toFixed(1)+' 年'}
- upd()};
-$('#sTp').oninput({target:{value:36}});
-$$('#ctrl .bh .mbtn').forEach(b=>b.onclick=()=>{bhSel=+b.dataset.b;
- $$('#ctrl .bh .mbtn').forEach(x=>x.classList.toggle('on',x===b));upd()});
-/* 词典（点击场景中央对象按当前幕给卡；事件条点击） */
-cv.addEventListener('click',e=>{
- const E=eras(),s=S;
- let key=null;
- if(s<E.lgLast-0.9)key='红矮星';
- else if(s<E.lgLast+0.1)key='红矮星';
- else if(s<16.8)key='白矮星→黑矮星';
- else if(s<22.5)key=(e.clientX<innerWidth/2)?'星系的蒸发':'轨道的凋零';
- else if(E.lgP!==null&&s<E.lgP+0.5)key='质子衰变';
- else if(s<E.lgB+0.05)key=(e.clientY<innerHeight/2)?'净蒸发的前提':'霍金辐射';
- else key=(e.clientX<innerWidth/2)?'正电子偶素':'热寂与其他结局';
- showDict(key)});
-function showDict(key){const d=DICT[key];if(!d)return;
- dict.querySelector('h3').textContent=key;
- dict.querySelector('.rows').innerHTML=d[0].map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
- dict.querySelector('.blurb').textContent=d[1];
- dict.style.display='block'}
-let drag=null;
-cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];autoRot=false});
-addEventListener('pointermove',e=>{if(!drag)return;
- yaw+=(e.clientX-drag[0])*0.005;pitch=clamp(pitch+(e.clientY-drag[1])*0.005,-1.2,1.2);drag=[e.clientX,e.clientY]});
-addEventListener('pointerup',()=>drag=null);
-cv.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*0.001),1.6,7)},{passive:false});
-$('#notetxt').innerHTML=['<b style="color:#9fe6a0">真算</b>：宇宙年龄/CMB 降温=ΛCDM Friedmann 解析解(13.80 Gyr 涌现);每颗星的熄灭=寿命函数逐星判定;最后恒星 4.4×10¹³ 年、今天最冷白矮星 3457 K、黑矮星 3.4×10¹⁴ 年、T_CMB=T_H 交叉 3.2×10¹¹ 年、地球轨道 GW 1.1×10²³ 年、白矮星质子衰变功率、霍金蒸发 M(t)（ODE 对拍解析 ±2%）——全部页内计算涌现。',
-'<b style="color:#ff9e7a">示意/声明</b>：质子衰变未证实(下限 1.6×10³⁴ 年),开关由你选;Mestel 常数定标于 0.6 M☉ CO 白矮星;星系蒸发时标/比例取 Adams & Laughlin 1997;黑洞画法为黑盘+光子环示意(引力透镜略);爆闪时长放大(真实 <1 s);黑暗时代景象为理论推测;各幕时间被对数轴极度压缩。',
-'<b style="color:#8fd4ff">哲学免责</b>：以上默认 ΛCDM+标准模型无新物理。真空衰变/大撕裂/循环宇宙均未演出——不是因为不可能,而是因为没人知道。'].map(s=>`<div style="margin:4px 0">${s}</div>`).join('');
-$('#foot').onclick=()=>{const n=$('#note');n.style.display=n.style.display==='block'?'none':'block';
- story.style.display=n.style.display==='block'?'none':'block'};
-
-/* ══════════ 主循环 ══════════ */
-let last=0,fps=[],hidden=false;
-document.addEventListener('visibilitychange',()=>hidden=document.hidden);
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){saveMode=true;resize()}
-function loop(ts){requestAnimationFrame(loop);
- if(hidden)return;
- const dt=Math.min((ts-last)/1000,0.1);
- if(ts-last<1000/46)return;
- fps.push(1/(dt||0.016));if(fps.length>60)fps.shift();
- last=ts;tGlob+=dt;
- if(autoRot)yaw+=dt*0.03;
- if(cruise){S+=dt*(LG1-LG0)/95;                      /* 全程 ~95 s */
-  if(S>=LG1){S=LG1;cruise=false;$('#cruise').textContent='▶ 快进未来'}
-  upd()}
- render(dt)}
-requestAnimationFrame(loop);
-upd();
-
-/* ══════════ 验证钩子 ══════════ */
-window.__CF__={
- T0AGE,aOf,Tcmb,tMS,T_LAST,lumFrac,LWD,TeffWD,wdTemp,tauH,TH,TCROSS,TGW,wdPower,KH,E1S,BHS,eras,sceneOf,bhFrac,DICT,
- mestelSlope(){const l1=LWD(1e12),l2=LWD(1e15);return Math.log10(l2/l1)/3},
- hawkODE(){let M=Msun,t=0;const tau=tauH(Msun)*3.156e7,N=20000,dt=tau/N;
-  for(let i=0;i<N&&M>1e5;i++){M-=KH/(M*M)*dt;t+=dt}return t/tau},
- state(){return {S,cruise,tpOn,tauP,bhSel,flash:flashHold,
-  fps:fps.length?fps.reduce((a,b)=>a+b)/fps.length:0}},
- setS(v){S=clamp(v,LG0+0.001,LG1);cruise=false;upd()},
- setTp(on,tau){tpOn=on;if(tau)tauP=tau;upd()},
- setBH(i){bhSel=i;$$('#ctrl .bh .mbtn').forEach((x,k)=>x.classList.toggle('on',k===i));upd()},
- setYawPitch(y,p,d){yaw=y;pitch=p;if(d)dist=d;autoRot=false},
- stopRot(){autoRot=false},
- setChart(c){chartTab=c;drawChart()},
- openDict(k){showDict(k);return $('#dict h3').textContent},
- sample(){const px=new Uint8Array(W*H*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px);
-  let sum=0,nb=0,mx=0,cf=0;const cx2=W/2,cy2=H/2,rad=Math.min(W,H)*0.25;
-  for(let i=0;i<W*H;i++){const l=(px[i*4]+px[i*4+1]+px[i*4+2])/3;
-   sum+=l;if(l>10)nb++;if(l>mx)mx=l;
-   const x=i%W,y=(i/W)|0;
-   if((x-cx2)**2+(y-cy2)**2<rad*rad&&l>10)cf++}
-  return {mean:sum/(W*H),nonblack:nb/(W*H),max:mx,centerFrac:cf/(Math.PI*rad*rad)}},
- sampleRGB(){const px=new Uint8Array(W*H*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px);
-  let r=0,g=0,b=0;
-  for(let i=0;i<W*H;i++){r+=px[i*4];g+=px[i*4+1];b+=px[i*4+2]}
-  return {r:r/(W*H),g:g/(W*H),b:b/(W*H)}},
- setSave(v){saveMode=v;resize()},setExpo(v){EX=v}};
+ c+=vec3(1.,.73,.47)*(.98*exp(-l*29.)+.112*exp(-l*8.));
+ c+=vec3(1.,.9,.72)*4.5*exp(-l*131.);
+ return c;
+}
+vec3 photosphere(vec2 q,float r,float cool){
+ vec2 v=q/r;float d=length(v);
+ if(d>3.4)return vec3(0);
+ float z=sqrt(max(0.,1.-d*d));
+ vec3 n=normalize(vec3(v,z));
+ n.xz=rot(yaw+p*14.)*n.xz;n.yz=rot(tilt+.28)*n.yz;
+ float t=ss(.245,.32,p);
+ vec3 color=mix(vec3(1.,.20,.036),vec3(1.,.74,.49),t*t);
+ float h=heat;
+ vec3 thermal=mix(vec3(1.,.27,.065),vec3(.52,.74,1.2),ss(2800.,11700.,h));
+ thermal=mix(vec3(.06,.125,.23),thermal,ss(30.,2000.,h));
+ color=mix(color,thermal,cool);
+ vec3 b=vec3(0);
+ if(d<=1.){
+  float f=clouds(n*4.);
+  vec3 s=n+vec3(f,clouds(n*7.+.71),f)*.046;
+  float cells=clouds(s*33.+10.*p),dots=clouds(s*130.);
+  float dark=ss(.64,.71,clouds(s*10.))*ss(.39,.65,f);
+  float grain=exp((cells-.53)*3.9+(dots-.54)*2.7+(f-.53)*1.5);
+  float lum=(.28+grain*.99)*(1.-.89*dark)*(.37+.63*z);
+  vec3 fiery=color*lum*(1.22+1.58*t);
+  fiery+=vec3(.95,.54,.21)*max(0.,lum-1.32)*(.24+.4*t);
+  vec3 remnant=thermal*(.86+.32*cells+.19*f)*(.69+.31*z);
+  remnant*=.18+2.4*ss(35.,7600.,h);
+  remnant+=vec3(.25,.53,.83)*pow(1.-z,3.)*.25*outTo(1800.,5000.,h);
+  b=mix(fiery,remnant,cool);
+ }
+ float u=max(0.,d-1.);
+ vec2 dir=normalize(v+.00001);
+ float wind=fb(dir*9.+vec2(p*7.,u*2.));
+ float plume=fb(dir*44.+wind*4.+u*10.);
+ float arc=fb(dir*6.+vec2(p*8.,0.));
+ float loop=abs(u-.083*sqrt(max(0.,(arc-.54)*4.)));
+ float edge=(.06+1.8*sq(wind))*exp(-u*(15.+24.*plume))+.38*exp(-u*4.4);
+ edge+=(.76+plume)*exp(-u*119.)+1.85*exp(-loop*100.)*ss(.52,.69,arc)*plume;
+ float halo=ss(.977,1.001,d)*edge+.105*exp(-abs(d-1.)*2.6);
+ b+=color*mix(halo,.92*exp(-u*7.)*ss(.99,1.005,d)*ss(90.,6500.,h)+.13*exp(-abs(d-1.)*22.),cool);
+ return b;
+}
+// An artificial structured light source on the celestial sphere. It is used
+// only to show light bending; it does not represent emission by the hole.
+vec3 rays(vec3 dir){
+ dir.xy=rot(-.265-.15*sin(13.*p)-tilt)*dir.xy;
+ dir.yz=rot(.258+.081*sin(p*36.))*dir.yz;
+ dir.xz=rot(-.11+yaw+.26*sin(p*16.))*dir.xz;
+ vec2 v=vec2(atan(dir.x,dir.z)/pi,asin(clamp(dir.y,-1.,1.))/pi);
+ float f=clouds(dir*5.),z=dir.y+.077*(f-.53);
+ float w=clouds(dir*25.+.47*f);
+ float l=clouds(dir*93.+2.*w);
+ float u=dir.x;
+ float power=exp(4.5*(w-.53)+2.5*(l-.53));
+ vec3 spectrum=mix(vec3(.22,.48,1.13),vec3(1.16,.49,.14),ss(-.45,.62,-u));
+ vec3 st=stars(v,180.,.53)+stars(v,77.,.87)+stars(v,24.,1.26);
+ float rim=exp(-abs(z)*21.);
+ vec3 e=spectrum*(.022+.32*rim+3.9*exp(-abs(z)*123.))*power*(.22+.78*dir.z*dir.z);
+ e+=vec3(1.,.85,.68)*1.7*exp(-abs(z)*210.)*power;
+ return e+st*(.3+3.1*rim)+vec3(.006,.012,.028)*f;
+}
+vec3 shadow(vec2 q){
+ float l=length(q)/zoom;
+ float rad=.208*mass;
+ vec2 norm=q/(length(q)+.000001);
+ float b=l/max(.000001,rad);
+ if(b<=1.)return vec3(.00004,.00005,.00009);
+ float idx=clamp((log(b-1.)+13.)/23.,0.,1.)*4095.;
+ int i=min(4094,int(idx));
+ float a=mix(texelFetch(angles,ivec2(i,0),0).r,texelFetch(angles,ivec2(i+1,0),0).r,fract(idx));
+ vec3 ray=vec3(norm*sin(-a),cos(a));
+ vec3 col=rays(ray);
+ return col+.062*vec3(.98,.7,.46)*exp(-abs(b-1.)*60.);
+}
+void main(){
+ vec2 q=(gl_FragCoord.xy-center)/unit;
+ vec2 bg=rot(yaw*.045+p*.084)*q/(.85+.15*zoom)+vec2(.077*p,.036*tilt);
+ float toStar=ss(.171,.235,p),toWD=ss(.316,.342,p),toGroup=ss(.423,.480,p);
+ float toBH=ss(.688,.741,p),finish=ss(.909,.949,p);
+ vec3 base=sky(bg)*mix(.84,.084,ss(.205,.432,p));
+ vec3 color=base;
+ if(toStar<1.)color+=(1.-toStar)*galaxy(q);
+ if(toStar>0.&&toGroup<1.){
+   float radius=mix(.006,.246,toStar)*mix(1.,.614,toWD)*zoom;
+   vec3 s=photosphere(q,radius,toWD);
+   color*=1.-outTo(.99,1.,length(q)/radius)*toStar*(1.-toGroup);
+   color+=s*toStar*(1.-toGroup);
+ }
+ if(p>.41&&p<.76){
+   float r=length(q)/zoom;
+   color+=vec3(.036,.072,.133)*exp(-7.*r)*toGroup*(1.-toBH);
+ }
+ if(toBH>0.&&finish<1.) color=mix(color,shadow(q),toBH*(1.-finish));
+ color+=vec3(.01,.02,.052)*finish*exp(-3.*length(q));
+ color*=1.-.34*ss(.25,.84,length(q));
+ O=vec4(1.-exp(-color),1.);
+}`;
+const particleVS=head+`
+uniform int mode;
+out vec3 hue;
+out float intensity;
+out float flare;
+uint pcg(uint v){ v=v*747796405u+2891336453u;uint w=((v>>((v>>28u)+4u))^v)*277803737u;return (w>>22u)^w; }
+float rnd(uint v){return float(pcg(v))/4294967296.;}
+void main(){
+ uint id=uint(gl_VertexID)*13u;
+ float a=rnd(id),b=rnd(id+1u),c=rnd(id+2u),d=rnd(id+3u),e=rnd(id+4u),h=rnd(id+5u);
+ float m=rnd(id+6u),k=rnd(id+7u),l=rnd(id+8u);
+ vec2 xy;float mag=pow(e,12.);
+ float size=(2.7+3.5*mag)*scale;
+ flare=0.;
+ if(mode==0){
+   float r=1.12*pow(a,.81);
+   float angle=b*6.2831853;
+   if(h<.66)angle=arm(r)+(b<.5?pi:0.)+1.42*(k+l+c-1.5)*(.59+.5*r);
+   vec2 pos=vec2(cos(angle),sin(angle))*r;
+   vec4 v=textureLod(disc,pos*.4+.5,.5);v*=v;
+   float z=(d+m+rnd(id+9u)-1.5)*(.088+.144*outTo(.0,.32,r));
+   vec2 spinXY=rot(spin())*pos;
+   float ca=cos(incl()),sa=sin(incl());
+   float dust=textureLod(disc,galaxyTex(spinXY+vec2(0,z*sa/ca)),1.).b;
+   xy=rot(pose())*vec2(spinXY.x,spinXY.y*ca+z*sa)*speedScale();
+   float drift=ss(.035,.206,p);
+   vec3 red=vec3(1.,.67,.35);
+   hue=mix(vec3(.42,.66,1.),red,ss(.42,.86,k+.32*drift));
+   if(h>.72)hue=red;
+   float den=(.036+v.y*1.92+.41*v.x+.39*v.w);
+   intensity=den*(.29+mag*4.)*(1.-ss(.175,.23,p))*outTo(.86,1.14,r);
+   intensity*=mix(1.,exp(-dust*dust*39.),outTo(-.05,.064,z));
+   if(h<.35)intensity*=1.-.79*drift;
+   flare=ss(.991,.9999,e)*ss(.47,.95,b);
+   size*=1.+3.9*flare;
+ }else{
+   float merge=ss(.51,.595,p);
+   float phase=6.28318531*a;
+   float y=2.*b-1.,xz=sqrt(1.-y*y);
+   vec3 norm=vec3(xz*cos(phase),y,xz*sin(phase));
+   float escape=ss(d-.035,d+.035,1.-bound);
+   float travel=ss(.47+d*.055,.55+d*.055,p);
+   float radius=.45*pow(c,1.25);
+   vec3 cloud=vec3(cos(phase)*radius,y*.13*(.4+.7*c),sin(phase)*radius);
+   cloud.xz=rot(16.*p+1.22*travel+.15/radius)*cloud.xz;
+   cloud+=norm*travel*escape*(.32+k*.67);
+   cloud.yz=rot(.46+tilt*.65)*cloud.yz;cloud.xy=rot(.42)*cloud.xy;
+   vec3 pt=norm*mix(pow(c,.333),1.,step(.82,h))*.203;
+   if(h<.09){
+     float ring=float(int(id/13u)%5);
+     pt=vec3(cos(phase),0,sin(phase))*(.254+.052*ring+.002*c);
+     pt.xy=rot(ring*.719+1.16)*pt.xy;
+     pt.yz=rot(.5+ring*1.37)*pt.yz;
+   }
+   pt.xz=rot(11.*p+.46*pt.y)*pt.xz;pt.yz=rot(.42+tilt)*pt.yz;
+   vec3 obj=mix(cloud,pt,merge);obj.xz=rot(yaw+9.*p)*obj.xz;
+   xy=zoom*obj.xy*(1.+.21*obj.z);
+   hue=mix(vec3(.38,.64,1.),vec3(1.,.76,.50),ss(.46,.98,k));
+   float shell=h>.82?1.:.40;
+   float vis=ss(d,min(1.,d+.004),protons);
+   float halo=ss(.715,.95,h)*.18;
+   float weight=h<.09?.65:max(halo,vis)*shell;if(h<.09)vis=0.;
+   hue=mix(hue,mix(vec3(.25,.57,1.),mix(vec3(.36,.63,1.),vec3(1.,.66,.26),vis),vis),merge);
+   intensity=mix(.56-.34*escape,.81*weight,merge)*(.33+3.*mag);
+   intensity*=ss(.422,.475,p)*(1.-ss(.684,.731,p))*(.86+.9*obj.z);
+   flare=ss(.994,.999,e)*(.95-.68*merge);
+   size*=1.+flare*3.;
+ }
+ gl_Position=vec4((center+xy*unit)*2./res-1.,0,1);
+ gl_PointSize=max(1.,size);
+}`;
+const particleFS=`#version 300 es
+precision highp float;
+in vec3 hue;in float intensity;in float flare;out vec4 O;
+void main(){
+ vec2 v=gl_PointCoord*2.-1.;float l=length(v);if(l>1.)discard;
+ float r=l*(1.+flare*3.9);
+ float a=intensity*(.56*exp(-r*r*6.1)+.069*exp(-r*2.2));
+ if(flare>.01)a+=intensity*flare*(.6*exp(-r*.92)+.38*exp(-min(abs(v.x),abs(v.y))*52.-l*3.));
+ O=vec4(hue*a*(1.-smoothstep(.6,1.,l)),1.);
+}`;
+const finalFS=head+`
+uniform sampler2D frame;
+out vec4 O;
+void main(){
+ vec2 uv=gl_FragCoord.xy/res;
+ vec3 v=textureLod(frame,uv,0.).rgb;
+ float lod=clamp(log2(unit/700.),-1.,2.);
+ vec3 close=textureLod(frame,uv,2.6+lod).rgb;
+ vec3 fog=textureLod(frame,uv,5.3+lod).rgb;
+ vec3 light=textureLod(frame,uv,6.8+lod).rgb;
+ vec3 t=1.-exp(-v*1.58-close*.16-fog*.29-light*.15);
+ t=pow(t,vec3(.71));
+ t*=.98+.11*ss(.05,.4,t.g);
+ t+=vec3(.061,.054,.041)*ss(.72,1.,v.r);
+ t+=.014*(hash(gl_FragCoord.xy).x-.5);
+ O=vec4(t,1.);
+}`;
+function renderer(canvas){
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,depth:false});
+ if(!gl)throw Error('需要启用 WebGL 2');
+ function make(v,f){
+   const program=gl.createProgram();
+   for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+    const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program,s);gl.deleteShader(s)
+   }
+   gl.linkProgram(program);
+   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+   const loc={};
+   for(let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++){
+     const {name}=gl.getActiveUniform(program,i);loc[name]=gl.getUniformLocation(program,name);
+   }
+   return (settings,mode=0)=>{
+     gl.useProgram(program);
+     for(const [k,p] of Object.entries(loc)){
+       if(k in samplers)gl.uniform1i(p,samplers[k]);
+       else if(k==='mode')gl.uniform1i(p,mode);
+       else if(k==='res'||k==='center')gl.uniform2fv(p,settings[k]);
+       else gl.uniform1f(p,settings[k]);
+     }
+   }
+ }
+ const terrain=make(quad,atlasFS),scene=make(quad,fieldFS),lights=make(particleVS,particleFS),finish=make(quad,finalFS);
+ const fb=gl.createFramebuffer(),samplers={noiseMap:0,disc:1,angles:2,frame:3};
+ function texture(index,repeat=false,nearest=false){
+   const o=gl.createTexture();gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,o);
+   for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,nearest?gl.NEAREST:gl.LINEAR);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,nearest?gl.NEAREST:repeat?gl.LINEAR:gl.LINEAR_MIPMAP_LINEAR);
+   return o
+ }
+ function target(tex){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+ }
+ const plane=(w,h)=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ let seed=8873;
+ const data=new Uint8Array(256*256*2);
+ for(let i=0;i<65536;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i*2]=seed>>>24
+ }
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++)data[(y*256+x)*2+1]=data[2*(((y+17)&255)*256+((x+37)&255))];
+ texture(0,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,256,256,0,gl.RG,gl.UNSIGNED_BYTE,data);
+ texture(2,false,true);
+ const lut=Float32Array.from({length:4096},(_,i)=>deflect(1+Math.exp(-13+23*i/4095)));
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,lut.length,1,0,gl.RED,gl.FLOAT,lut);
+ const n=2048,atlas=texture(1);
+ plane(n,n);target(atlas);gl.viewport(0,0,n,n);
+ terrain({res:[n,n]});gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ const frame=texture(3);target(frame);
+ const half=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
+ let w=0,h=0;
+ function paint(u){
+   if(w!==u.res[0]||h!==u.res[1]){
+     [w,h]=u.res;canvas.width=w;canvas.height=h;
+     gl.viewport(0,0,w,h);if(half)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);else plane(w,h)
+   }
+   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);scene(u);gl.drawArrays(gl.TRIANGLES,0,3);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+   if(u.p<.23){lights(u,0);gl.drawArrays(gl.POINTS,0,156000)}
+   if(u.p>.422&&u.p<.731){lights(u,1);gl.drawArrays(gl.POINTS,0,44000)}
+   gl.disable(gl.BLEND);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.generateMipmap(gl.TEXTURE_2D);
+   finish(u);gl.drawArrays(gl.TRIANGLES,0,3)
+ }
+ return {gl,paint}
+}
+const $=id=>document.getElementById(id),$all=q=>[...document.querySelectorAll(q)];
+const canvas=$('universe'),mobile=matchMedia('(pointer:coarse)').matches;
+const st={p:0,bh:1,tau:1e36,playing:false,speed:1,yaw:0,tilt:0,zoom:1,quality:mobile?0:1};
+let gpu=null;
+try{gpu=renderer(canvas)}catch(err){
+ const warning=document.createElement('p');
+ warning.style='position:fixed;top:35%;left:5%;right:5%;text-align:center';
+ warning.innerText='三维画面需要 WebGL 2。时间轴、曲线和模型设置仍可使用。';document.body.append(warning);
+ console.warn(err)
+}
+const superN=n=>String(n).split('').map(x=>x==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+x]).join('');
+const power=n=>'10'+superN(n);
+const sig=(x,k=3)=>Number(x.toPrecision(k)).toLocaleString('en-US',{maximumSignificantDigits:k,useGrouping:false});
+function sci(x,k=3){
+ if(!x)return '0';const [a,b]=x.toExponential(k-1).split('e');
+ return (+a===1?'':+a+' × ')+power(+b)
+}
+const label=m=>m<1000?String(m):sci(m);
+function years(t,k=3){
+ if(t<1)return '0 年';
+ if(t<1e4)return sig(t)+' 年';
+ if(t<1e8)return sig(t/1e4)+' 万年';
+ if(t<1e12)return sig(t/1e8,k)+' 亿年';
+ if(t<1e16)return sig(t/1e12,k)+' 万亿年';
+ return sci(t,k)+' 年'
+}
+const percent=x=>x<.0005?'< 0.05%':x<1&&x>.9995?'> 99.95%':(100*x).toFixed(1)+'%';
+const write=(id,str)=>{const a=$(id);if(a.textContent!==str)a.textContent=str};
+const stateFor=p=>{
+ const h=cases[st.bh],t=clock(p,h);
+ return {p,h,t,wd:dwarf(t),bh:hole(t,h),bound:stay(t,gal.escape),protons:stay(t,st.tau)}
+};
+const points=[
+ ['现在',0,'now'],['背景降温',.145,'cmb'],['红矮星',.264,'dwarf'],['白矮星',.366,'cooling'],
+ ['星系弛豫',.496,'escape'],['质子寿命',.645,'proton'],['黑洞蒸发',.767,'blackhole'],['质量减半',.95-.18*Math.cbrt(.125/.999),'half'],['比较',1,'comparison']
+];
+const massTitle=m=>label(m)+' M☉';
+const h1=document.querySelector('h1');
+const plots=[
+ s=>({name:'宇宙微波背景温度',note:'横轴为从现在起经过的年数，纵轴为温度的对数刻度。虚线标记所选黑洞的初始霍金温度。',xmin:'现在',xmax:'1.2 万亿年',ymin:'10⁻³⁰ K',ymax:'2.73 K',focus:0,
+  f:x=>1-logA(x*1.2e12)/Math.log(T0*1e30),x:s.t/1.2e12,ref:1-Math.log(T0/s.h.T)/Math.log(T0*1e30)}),
+ s=>({name:'低质量恒星的核燃烧时标',note:'横轴为从现在起经过的时间。色条表示文献给出的核燃烧时标，竖线指示当前时间。恒星初始质量越小，维持氢燃烧的时间通常越长。',xmin:'现在',xmax:'20 万亿年',focus:1,bars:true,x:s.t/2e13}),
+ s=>({name:'白矮星的有效温度',note:'横轴为冷却年龄的对数刻度，纵轴为有效温度。该算例与前一颗红矮星相互独立。',xmin:'1 亿年',xmax:'10¹⁶ 年',ymin:'0 K',ymax:'12,000 K',focus:1,f:x=>10**(-8*x*.35),x:Math.log10(1+s.wd.age/wdRef)/8}),
+ s=>({name:'受引力束缚的天体比例',note:'横轴为经过的时间，以逃逸时标 tₑ 为单位。纵轴按指数模型估计仍留在星系中的天体比例。',xmin:'0',xmax:'6 tₑ',ymin:'0%',ymax:'100%',focus:2,f:x=>Math.exp(-6*x),x:s.t/(6*gal.escape)}),
+ s=>({name:'样本中剩余的质子比例',note:'横轴为从现在起经过的年数，采用对数刻度。纵轴为剩余数量与初始数量之比。稳定情景取恒定值 1。',xmin:'10³² 年',xmax:'10⁴² 年',ymin:'0%',ymax:'100%',focus:3,f:x=>stay(10**(32+10*x),st.tau),x:(Math.log10(s.t)-32)/10,ref:1}),
+ s=>({name:'黑洞的剩余质量比例',note:'横轴为已过的蒸发寿命比例，纵轴为剩余质量与初始质量之比。在该近似中，剩余质量降至一半时，已经过 87.5% 的蒸发寿命。',xmin:'0',xmax:'100% 寿命',ymin:'0%',ymax:'100%',focus:4,f:x=>Math.cbrt(1-x),x:s.bh.age,ref:.5}),
+ s=>({name:'初始质量与蒸发寿命',note:'横轴为初始质量，纵轴为蒸发寿命，均取对数刻度。圆点对应当前选定的初始质量。',xmin:'10 M☉',xmax:'10¹¹ M☉',ymin:sci(cases[0].tau)+' 年',ymax:sci(cases[2].tau)+' 年',focus:4,f:x=>x,x:(Math.log10(s.h.m)-1)/10})
+];
+function stage(p){return p<.203?0:p<.342?1:p<.445?2:p<.565?3:p<.713?4:p<.95?5:6}
+function description(s){
+ const {p,t,h,bh,wd,bound,protons}=s;
+ const T=cmb(t);
+ switch(stage(p)){
+  case 0:return [
+    '平直 ΛCDM 模型',p<.11?'宇宙膨胀与背景辐射':'宇宙微波背景的降温',
+    p<.11?'宇宙膨胀使光的波长变长。尺度因子每增大一倍，宇宙微波背景的温度就降到原来的一半。':
+    '从现在起约 '+years(h.start)+' 后，背景温度将降至 '+sci(h.T)+' K。此时它与 '+massTitle(h.m)+' 黑洞的霍金温度相等。',
+    '微波背景温度',(T<.01?sci(T):sig(T,4))+' K','尺度因子　'+(logA(t)<9?sig(Math.exp(logA(t)),4):sci(Math.exp(logA(t))))];
+  case 1:return [
+    '恒星演化模型　/　核燃烧时标','低质量恒星的氢燃烧',
+    t<1.1e13?'恒星内部的对流把氢输送到核心。在这一模型中，质量为太阳 8% 的恒星可维持氢燃烧约 10 万亿年。':
+     '在这一演化模型中，恒星在形成约 11 万亿年后出现辐射核。随着氢逐渐耗尽，它将收缩为氦白矮星。',
+    '恒星初始质量','0.08 M☉','假设恒星在今天形成'];
+  case 2:return [
+    'Mestel 冷却模型　/　独立算例','白矮星的冷却',
+    '另取一颗质量为太阳 60% 的白矮星。随着表面降温，辐射峰值移向长波，约为 '+sig(wd.wave)+' μm。'+(wd.temp<2200?'低温段用伪彩色显示。':''),
+    '有效温度',sig(wd.temp)+' K','冷却年龄　'+years(wd.age+wdRef)];
+  case 3:return [
+    '两体弛豫　/　位置示意','恒星遗迹的逃逸',
+    '天体在反复相遇时通过引力交换能量，部分天体达到逃逸速度，脱离星系。此算例的逃逸时标约为 '+years(gal.escape)+'。',
+    '仍受束缚的比例',percent(bound),'弛豫时间　'+years(gal.relax)];
+  case 4:return [
+    '假设情景　/　质子衰变尚未证实','质子的平均寿命',
+    st.tau===Infinity?'若质子稳定，样本中的质子数量保持不变。可在模型设置中选取有限寿命，比较两种情景。':
+    '假定质子平均寿命为 '+years(st.tau)+'。经过一个平均寿命，初始样本中约 36.8% 的质子仍未衰变。金色点表示剩余样本。',
+    '剩余质子比例',percent(protons),st.tau===Infinity?'稳定情景':'假设寿命　'+years(st.tau)];
+  case 5:return [
+    '黑体近似　/　人工背光','黑洞的霍金蒸发',
+    p<.82?'初始质量为 '+massTitle(h.m)+' 的黑洞，估计蒸发寿命为 '+years(h.tau)+'。背景亮带用于显示光线偏折。':
+    '质量越小，霍金温度越高，质量损失也越快。当质量减半时，已经过蒸发寿命的 87.5%。背光下的阴影半径与质量成正比。',
+    '黑洞剩余质量比例',percent(bh.left),'霍金温度　'+(bh.T?sci(bh.T)+' K':'模型终点')];
+  default:return [
+    '孤立黑洞　/　理论外推','黑洞蒸发的时间尺度',
+    '黑洞的初始质量增至十倍，蒸发寿命就增至千倍。宇宙能否达到热平衡，还取决于暗能量的性质和粒子的稳定性。',
+    '所选黑洞的寿命',years(h.tau),'初始质量　'+massTitle(h.m)];
+ }
+}
+function plot(el,a,big){
+ const w=big?542:286,h=big?182:60,x0=big?126:2,x1=big?w-12:w-2,y0=big?16:4,y1=big?h-30:h-5;
+ const X=x=>mix(x0,x1,clamp(x)),Y=y=>mix(y1,y0,clamp(y));
+ if(a.bars){
+  const pos=big?115:62,len=x1-pos;
+  el.innerHTML=[.50,.30].map((ratio,i)=>{
+   const y=big?43+75*i:15+31*i;
+   return '<text x="1" y="'+(y+4)+'" stroke="none" fill="#e4ebfb" font-size="'+(big?16:11)+'">'+['0.08','0.10'][i]+' M☉</text><path d="M'+pos+' '+y+'h'+len*ratio+'" stroke="'+(i?'#abcaf9':'#ffda9f')+'" stroke-width="'+(big?7:4)+'"/><text x="'+(pos+len*ratio+10)+'" y="'+(y+4)+'" fill="#ffffff" stroke="none" font-size="'+(big?15:11)+'">'+(i?'6':'10')+' 万亿年</text>'
+  }).join('')+'<line y1="5" y2="'+y1+'" stroke="white" stroke-dasharray="2 3"/>'+
+   (big?'<text x="115" y="175" fill="#d3dced" stroke="none" font-size="17">现在</text><text x="528" y="175" text-anchor="end" fill="#d3dced" stroke="none" font-size="17">20 万亿年</text>':'');
+  const line=el.querySelector('line'),move=x=>{for(const attr of ['x1','x2'])line.setAttribute(attr,pos+len*clamp(x))};
+  move(a.x);return move;
+ }
+ let d='',grid='';
+ for(let i=0;i<=160;i++){
+  const u=a.focus===4&&a.ref===.5?1-(1-i/160)**3:i/160;
+  d+=(i?'L':'M')+X(u).toFixed(2)+' '+Y(a.f(u)).toFixed(2)
+ }
+ for(let i=0;i<=4;i++)grid+='<path d="M'+X(i/4)+' '+y0+'V'+y1+'"/>';
+ let ref=a.ref===undefined?'':'<path d="M'+x0+' '+Y(a.ref)+'H'+x1+'" stroke="#fbedd2" stroke-opacity=".57" stroke-dasharray="4 4"/>';
+ const text=(s,x,y,side)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+side+'" font-size="17" stroke="none" fill="#d2dced">'+s+'</text>';
+ el.innerHTML='<g stroke="#99afd4" stroke-width=".8" opacity=".39">'+grid+'<path d="M'+x0+' '+y1+'H'+x1+'"/></g>'+ref+
+ '<path d="'+d+'" stroke="#ffdaa0" stroke-width="1.65"/><circle r="4" fill="#ffdfaa" stroke="#3d2c1c"/>'+
+ (big?text(a.ymin,x0-9,y1,'end')+text(a.ymax,x0-9,y0+5,'end')+text(a.xmin,x0,h-6,'start')+text(a.xmax,x1,h-6,'end'):'');
+ const spot=el.querySelector('circle');
+ const move=x=>{spot.setAttribute('cx',X(x));spot.setAttribute('cy',Y(a.f(clamp(x))))};move(a.x);return move
+}
+let plotKey='',dot,prevStage=-1;
+function paintUI(s){
+ const {p,t}=s,idx=stage(p);
+ const [tag,title,body,name,value,note]=description(s);
+ write('tag',tag);if(h1.textContent!==title)h1.textContent=title;
+ write('text',body);write('variable',name);write('number',value);write('dateNote',note);
+ const date=years(t,idx===5?4:3);
+ write('years',date);
+ const a=plots[idx](s),key=idx+'/'+st.bh+'/'+st.tau;
+ if(key!==plotKey){
+  dot=plot($('curve'),a,false);
+  $('axis').style.paddingLeft=a.bars?'21%':'';
+  $('axis').innerHTML='<span>'+a.xmin+'</span><span>'+a.xmax+'</span>';plotKey=key;
+ }
+ dot(a.x);
+ $('scrub').value=Math.round(p*1e6);$('scrub').setAttribute('aria-valuetext',date+'，'+title);
+ $('rail').style.setProperty('--pos',(p*100)+'%');
+ const seconds=Math.floor(120*p);
+ write('elapsed',String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'));
+ const active=[p<.11?0:1,2,3,4,5,p<points[7][1]?6:7,8][idx];
+ [...$('ticks').children].forEach((b,i)=>b.classList.toggle('active',i===active));
+ $('end').hidden=p<.929;$('end').style.opacity=smooth(.929,.96,p);
+ $('hint').textContent=idx===6?'点击初始质量，回看蒸发过程':'拖动旋转　·　滚轮缩放　·　非匀速时间轴';
+ if(prevStage!==idx){
+  if(prevStage!==-1&&!reduced&&st.playing)document.querySelector('article').animate([{opacity:.14,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:440});
+  prevStage=idx
+ }
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function viewport(w,h){
+ const vertical=w<=720&&h>w,land=h<=500&&w>h;
+ const unit=Math.min(w*(vertical ? 1.02 : .84),h*(land ? .68 : vertical ? .63 : .91));
+ return {unit,center:[w*(land ? .57 : .515),h*(land ? .638 : vertical ? .584 : .597)]}
+}
+function render(p=st.p){
+ st.p=clamp(p);
+ const s=stateFor(st.p);paintUI(s);
+ if(!gpu)return;
+ const {innerWidth:x,innerHeight:y}=window;
+ const dpr=Math.min(Math.max(1,devicePixelRatio),[1,1.5,2.4][st.quality],Math.sqrt([1.2e6,2.45e6,7e6][st.quality]/(x*y)));
+ const w=Math.round(x*dpr),h=Math.round(y*dpr),{unit,center}=viewport(w,h);
+ gpu.paint({res:[w,h],center,unit,p:st.p,quality:st.quality,zoom:st.zoom,yaw:st.yaw,tilt:st.tilt,
+  mass:s.bh.left,heat:s.wd.temp,bound:s.bound,protons:s.protons,scale:clamp(unit/610,.7,3)})
+}
+function button(parent,text,fn){
+ const a=document.createElement('button');a.textContent=text;a.onclick=fn;$(parent).append(a);return a
+}
+for(const [name,p] of points){
+ const b=button('ticks',name,()=>jump(p));b.style.left=(p*100)+'%';
+}
+for(const [i,h] of cases.entries()){
+ const btn=button('result','',()=>{st.bh=i;jump(.769)});
+ btn.innerHTML='<svg viewBox="0 0 104 104" style="color:#ffdda5"><circle cx="52" cy="52" r="48" stroke-dasharray="1 4" stroke-width="1" opacity=".44"/><circle cx="52" cy="52" r="'+[17,27,39][i]+'" stroke-width="1" opacity=".8"/><ellipse cx="52" cy="52" rx="47" ry="8" transform="rotate(-21 52 52)" stroke-width=".65"/><circle cx="52" cy="52" r="'+[13,23,35][i]+'" fill="#01030b" stroke-width="2.2"/></svg><span>'+massTitle(h.m)+'</span><strong>'+years(h.tau)+'</strong>';
+ button('holes',massTitle(h.m),()=>{st.bh=i;settings();render()})
+}
+const choices=[Infinity,1e35,1e36,1e38,1e40];
+for(const tau of choices)button('particles',tau===Infinity?'稳定':years(tau),()=>{st.tau=tau;settings();render()});
+function mark(container,i){[...$(container).children].forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))}
+function settings(){
+ const h=cases[st.bh];
+ mark('holes',st.bh);mark('particles',choices.indexOf(st.tau));
+ $('hstats').innerHTML=[['初始霍金温度',sci(h.T)+' K'],['温度相等时',years(h.start)],['蒸发寿命',years(h.tau)]].map(([k,v])=>'<div><span>'+k+'</span>'+v+'</div>').join('');
+ write('pstats',st.tau===Infinity?'假定质子稳定，样本总数保持不变。':'假设平均寿命为 '+years(st.tau)+'，约 '+years(Math.LN2*st.tau)+' 后样本中剩余一半质子。实验尚未证实质子衰变。');
+}
+function events(){
+ const h=cases[st.bh],items=[
+  ['背景温度降至一半',epochAt(T0/2)],['背景与黑洞温度相等',h.start],
+  ['红矮星形成辐射核',1.1e13],['白矮星冷却算例起点',dwarfBirth],['星系两体弛豫',gal.relax],['星系逃逸时标',gal.escape],
+  ...cases.map((q,i)=>[massTitle(q.m)+' 黑洞蒸发寿命',q.stop,i])
+ ];
+ if(Number.isFinite(st.tau))items.push(['质子平均寿命（假设）',st.tau]);
+ $('events').replaceChildren();
+ for(const [name,t,i] of items.sort((a,b)=>a[1]-b[1])){
+  const e=button('events',name,()=>{
+    if(i!==undefined)st.bh=i;
+    jump(atYears(t,cases[st.bh]))
+  });
+  e.style.setProperty('--fill',Math.log10(t)/101*100+'%');
+  e.insertAdjacentHTML('beforeend','<b>'+years(t)+'</b>')
+ }
+}
+let resume=false;
+function tab(name){
+ $('info').scrollTop=0;
+ for(const b of $all('[data-tab]')){
+   const on=b.dataset.tab===name;b.setAttribute('aria-pressed',String(on));$(b.dataset.tab).hidden=!on
+ }
+ if(name==='times')events();
+ if(name==='options')settings();
+ if(name==='methods'){
+  const a=plots[stage(st.p)](stateFor(st.p));
+  write('plotHead',a.name);write('plotNote',a.note);
+  $('largePlot').innerHTML='<svg viewBox="0 0 542 182"></svg>';plot($('largePlot').firstElementChild,a,true);
+  $('methods').insertBefore($('m'+a.focus),$('methods').querySelector('details'));
+  for(let i=0;i<=4;i++)$('m'+i).open=i===a.focus;
+ }
+}
+function openTab(page){
+ resume=st.playing;play(false);tab(page);$('info').showModal()
+}
+$('compare').onclick=()=>openTab('times');$('model').onclick=()=>openTab('options');$('metric').onclick=()=>openTab('methods');
+$('close').onclick=()=>$('info').close();
+$('info').onclick=e=>{if(e.target!==$('info'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('info').close()};
+$('info').onclose=()=>{if(resume)play(true);resume=false};
+$all('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$all('section a').forEach(a=>{a.target='_blank';a.rel='noopener'});
+$('cross').onclick=()=>jump(atYears(cases[st.bh].start,cases[st.bh]));
+$('half').onclick=()=>jump(atYears(.875*cases[st.bh].tau,cases[st.bh]));
+$('showDecay').onclick=()=>jump(atYears(Number.isFinite(st.tau)?st.tau:1e36,cases[st.bh]));
+let anim,prev;
+function play(yes){
+ cancelAnimationFrame(anim);st.playing=yes;prev=performance.now();
+ $('symbol').setAttribute('d',yes?'M5 4h5v16H5zM14 4h5v16h-5z':'M7 4v16l13-8z');
+ $('play').setAttribute('aria-label',yes?'暂停':'播放');
+ if(yes){
+   if(st.p>=1)render(0);
+   anim=requestAnimationFrame(frame)
+ }
+}
+function frame(ts){
+ if(!st.playing)return;
+ const dt=clamp(ts-prev,0,250);prev=ts;
+ if(!document.hidden)render(st.p+dt*st.speed/120000);
+ if(st.p>=1)play(false);else anim=requestAnimationFrame(frame)
+}
+function jump(p){
+ resume=false;if($('info').open)$('info').close();
+ play(false);render(p)
+}
+function reset(){st.yaw=st.tilt=0;st.zoom=1;render()}
+$('play').onclick=()=>play(!st.playing);
+$('replay').onclick=()=>{st.p=0;reset();play(true)};
+$('view').onclick=reset;
+$('quality').onclick=()=>{st.quality=(st.quality+1)%3;quality();render()};
+function quality(){write('quality',['省电','标准','高清'][st.quality])}
+$('speed').onclick=()=>{
+ const opts=[.25,.5,1,1.5,2,4];st.speed=opts[(opts.indexOf(st.speed)+1)%opts.length];write('speed',st.speed+'×')
+};
+const scrub=$('scrub');
+scrub.onpointerdown=()=>play(false);
+scrub.oninput=()=>jump(+scrub.value/1e6);
+scrub.onpointermove=e=>{
+ if(e.pointerType==='touch'||e.buttons){$('hover').hidden=true;return}
+ const rect=scrub.getBoundingClientRect(),x=clamp((e.clientX-rect.left-7)/(rect.width-14));
+ $('hover').hidden=false;$('hover').style.left=clamp(e.clientX-rect.left,65,rect.width-65)+'px';
+ write('hover',years(clock(x,cases[st.bh])))
+};
+scrub.onpointerleave=()=>$('hover').hidden=true;
+if(!document.fullscreenEnabled)$('full').hidden=true;
+$('full').onclick=async()=>{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else await document.documentElement.requestFullscreen()
+};
+const inputs=new Map();
+function spread(){
+ const [a,b]=inputs.values();
+ return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))
+}
+canvas.onpointerdown=e=>{inputs.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+ const a=inputs.get(e.pointerId);if(!a)return;
+ if(inputs.size===1){st.yaw+=(e.x-a.x)*.005;st.tilt=clamp(st.tilt+(e.y-a.y)*.005,-1.85,1.85);inputs.set(e.pointerId,e)}
+ else{const old=spread();inputs.set(e.pointerId,e);st.zoom=clamp(st.zoom*spread()/old,.48,3)}
+ if(!st.playing)render()
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>inputs.delete(e.pointerId);
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();st.zoom=clamp(st.zoom*Math.exp(-e.deltaY*.0015),.48,3);if(!st.playing)render()
+},{passive:false});
+canvas.ondblclick=reset;
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();play(false)});
+canvas.addEventListener('webglcontextrestored',()=>{gpu=renderer(canvas);render()});
+addEventListener('keydown',e=>{
+ if($('info').open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();play(!st.playing)}
+ else if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+  e.preventDefault();jump(e.key==='Home'?0:e.key==='End'?1:st.p+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey ? .04 : .002))
+ }
+});
+function start(){
+ const item=points.find(a=>a[2]===location.hash.slice(1));
+ quality();render(item?item[1]:0);play(!reduced&&!item)
+}
+addEventListener('hashchange',start);
+addEventListener('resize',()=>render());
+document.addEventListener('visibilitychange',()=>prev=performance.now());
+start();
+window.__FUTURE__={canvas,st,render,jump,play,stateFor,points,clock,atYears,cases,gl:gpu?.gl};
 </script>
+</body>
+</html>

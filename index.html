@@ -24,7 +24,7 @@ h1 small{display:block;font-size:13px;letter-spacing:5px;color:var(--dim);font-w
 .card{position:relative;display:block;text-decoration:none;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px 16px;transition:transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(3px)}
 .card:hover{transform:translateY(-4px);border-color:rgba(255,210,122,.55);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 26px rgba(255,210,122,.07)}
 .card .no{position:absolute;top:16px;right:18px;font-size:11px;color:var(--dim);letter-spacing:1px;border:1px solid var(--line);border-radius:10px;padding:1px 8px}
-.card:not(.birth):not(.genesis):not(.merger):not(.crab):not(.flight){padding-top:48px}
+.card:not(.birth):not(.genesis):not(.merger):not(.crab):not(.flight):not(.future){padding-top:48px}
 .card h2{font-size:17.5px;color:var(--gold);font-weight:700;margin-bottom:6px;letter-spacing:.5px}
 .card h2 small{color:var(--dim);font-weight:400;font-size:11.5px;display:block;letter-spacing:1px}
 .card p{font-size:13px;color:var(--tx);opacity:.92;margin-bottom:12px;min-height:58px}
@@ -76,6 +76,14 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
   .sub a{padding:10px}.card{padding-inline:15px}
   .birth .cover{padding:16px}
   .birth .cover h2{font-size:20px}
+}
+.card.future{grid-column:1/-1;min-height:242px;display:flex;flex-direction:column;justify-content:center;padding:32px 4%;background:linear-gradient(90deg,#080f1e 0%,#080e1df5 31%,#080f1e00 73%),url("cosmic-future/cover.webp") right 45% / 57% auto no-repeat,#080f1e}
+.future p{max-width:48%;min-height:0;line-height:1.85}
+.future h2{font-size:21px}.future h2 small{color:#d1c9bc;letter-spacing:.12em}
+.future .no{color:#ffe4b9;background:#080f1eb5}
+@media(max-width:680px){
+ .card.future{padding:150px 18px 19px;background:linear-gradient(0deg,#080e1d 0%,#080e1df7 45%,transparent 73%),url("cosmic-future/cover.webp") center -10px / 100% auto no-repeat,#080e1d}
+ .future p{max-width:none}.future h2{font-size:18px}
 }
 </style>
 </head>
@@ -226,10 +234,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 
 <div class="sect"><b>宇宙的长期演化</b></div>
 <div class="grid">
-  <a class="card" href="cosmic-future/" style="grid-column:1/-1"><span class="no">第十一作</span>
+  <a class="card future" href="cosmic-future/index.html"><span class="no">第十一作</span>
     <h2>宇宙的长期演化<small>LONG-TERM COSMIC EVOLUTION</small></h2>
-    <p style="min-height:0">按对数时间尺度比较恒星演化、白矮星冷却和黑洞蒸发的理论时标。质子衰变部分采用假设寿命。</p>
-    <div class="chips"><span>恒星遗迹</span><span>霍金辐射</span></div></a>
+    <p>比较宇宙微波背景降温、恒星演化和星系弛豫的时间尺度。改变黑洞初始质量，查看霍金温度与蒸发寿命的变化。</p>
+    <div class="chips"><span>白矮星冷却</span><span>质子寿命假设</span><span>霍金辐射</span></div></a>
 </div>
 
 </main>

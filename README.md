@@ -80,4 +80,14 @@ WebGL 2 的变换反馈按固定步长推进示踪粒子，三个画质档分别
 - `node sn1054/verify.mjs` 检查时间映射、星等换算、速度和功率的数值导数、薄壳能量上限与步长收敛性。
 - `python3 sn1054/verify_web.py` 使用 Playwright 和 Chrome 检查实际渲染、回看一致性、图层、时间轴、模型参数与 12 种屏幕尺寸。
 
+## 第十一作 · 宇宙的长期演化
+
+[单文件演示](cosmic-future/index.html)以两分钟连续展示从现在至 10¹⁰¹ 年后的若干演化时标。进度条采用非匀速时间映射，展开白矮星冷却初期和黑洞蒸发后期。点击曲线可查看公式、假设与来源。“时标对照”按年数的常用对数比较时间，点击任一行可定位。支持离线运行与 `#now`、`#cmb`、`#dwarf`、`#cooling`、`#escape`、`#proton`、`#blackhole`、`#half`、`#comparison` 链接。
+
+- 宇宙微波背景采用 [Planck 2018 VI](https://arxiv.org/abs/1807.06209) 的平直 ΛCDM 参数和 [Fixsen（2009）](https://arxiv.org/abs/0911.1955) 的背景温度。以今天为时间零点，比较背景温度与三种黑洞的初始霍金温度。
+- 低质量恒星的核燃烧时标来自 [Laughlin 等（1997）](https://doi.org/10.1086/304125)。白矮星为独立算例，假定经过 2 × 10¹³ 年时冷却年龄为 10⁸ 年、有效温度为 12,000 K，按 [Mestel（1952）](https://doi.org/10.1093/mnras/112.6.583) 定律外推。低温采用伪彩色。星系逃逸时标按 [Adams 与 Laughlin（1997）](https://arxiv.org/pdf/astro-ph/9701131#page=12) 的式 3.1–3.2 估算。受束缚比例采用指数衰减示例。恒星表面、星系形态和散射轨迹均为示意。
+- 质子可设为稳定或给定假设平均寿命。实验对特定衰变通道给出部分寿命下限，见 [Super-Kamiokande 合作组（2020）](https://arxiv.org/abs/2010.16098)。
+- [霍金温度](https://doi.org/10.1007/BF02345020)与[视界面积黑体近似](https://arxiv.org/pdf/2008.09683#page=23)用于孤立、无自旋黑洞算例。计时从背景温度等于初始霍金温度开始，忽略吸积、灰体因子与末期量子引力效应。图中亮带采用人工背光。数值积分 Schwarzschild 零测地线求散射角，在 GPU 上按冲量参数查表，阴影半径随剩余质量变化。
+- `node cosmic-future/verify.mjs` 核对 Friedmann 方程、冷却律、衰减、黑洞质量变化、光线偏折、时间轴单调性和反解。`python3 cosmic-future/verify_web.py` 通过 Playwright 和 Chrome 检查渲染、拖动回看、情景切换及 12 种屏幕布局。
+
 Built with Claude · 2026

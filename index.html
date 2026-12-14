@@ -1,290 +1,421 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>宇宙可视化系列 · A Computed Universe</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffc483' d='M16 0Q17 15 32 16Q17 17 16 32Q15 17 0 16Q15 15 16 0'/></svg>">
-<meta name="description" content="21 项交互式物理可视化，涵盖宇宙学、恒星演化、引力与轨道动力学、粒子物理。">
-<style>
-:root{--bg:#04060c;--panel:rgba(13,18,30,.82);--line:rgba(120,150,200,.15);--gold:#ffd27a;--cyan:#6fd7ff;--teal:#37e0c8;--tx:#d7e3f4;--dim:#8fa3c0}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--tx);font:15px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;min-height:100vh;overflow-x:hidden}
-#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
-main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:56px 22px 40px}
-header{text-align:center;margin-bottom:14px}
-h1{font-size:clamp(30px,5vw,46px);letter-spacing:6px;color:var(--gold);font-weight:800;text-shadow:0 0 34px rgba(255,210,122,.25)}
-h1 small{display:block;font-size:13px;letter-spacing:5px;color:var(--dim);font-weight:400;margin-top:10px}
-.ribbon{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 8px;font-size:12.5px;color:var(--cyan)}
-.ribbon span{padding:3px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(111,215,255,.05)}
-.creed{text-align:center;color:var(--dim);font-size:13.5px;max-width:760px;margin:10px auto 40px}
-.creed b{color:var(--gold);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}
-.card{position:relative;display:block;text-decoration:none;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px 16px;transition:transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(3px)}
-.card:hover{transform:translateY(-4px);border-color:rgba(255,210,122,.55);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 26px rgba(255,210,122,.07)}
-.card .no{position:absolute;top:16px;right:18px;font-size:11px;color:var(--dim);letter-spacing:1px;border:1px solid var(--line);border-radius:10px;padding:1px 8px}
-.card:not(.birth):not(.genesis):not(.merger):not(.crab):not(.flight):not(.future):not(.atlas):not(.study){padding-top:48px}
-.card h2{font-size:17.5px;color:var(--gold);font-weight:700;margin-bottom:6px;letter-spacing:.5px}
-.card h2 small{color:var(--dim);font-weight:400;font-size:11.5px;display:block;letter-spacing:1px}
-.card p{font-size:13px;color:var(--tx);opacity:.92;margin-bottom:12px;min-height:58px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips span{font-size:11px;color:var(--cyan);border:1px solid rgba(111,215,255,.25);border-radius:10px;padding:1px 8px;background:rgba(111,215,255,.05)}
-.card.wide{grid-column:1/-1;display:grid;grid-template-columns:1.15fr 2fr;gap:20px;align-items:center}
-.sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.sub a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--tx);transition:border-color .15s,background .15s}
-.sub a:hover{border-color:rgba(111,215,255,.6);background:rgba(111,215,255,.06)}
-.sub a b{display:block;color:var(--cyan);font-size:14px;margin-bottom:3px}
-.sub a i{font-style:normal;font-size:11.5px;color:var(--dim)}
-.sect{margin:44px 0 14px;text-align:center;color:var(--dim);font-size:12px;letter-spacing:4px}
-.sect b{color:var(--cyan);font-weight:600}
-footer{position:relative;z-index:1;text-align:center;padding:44px 20px 60px;color:var(--dim);font-size:12.5px;line-height:2}
-footer a{color:var(--cyan);text-decoration:none}
-footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
-@media(max-width:760px){.card.wide{grid-template-columns:1fr}.card p{min-height:0}}
-
-.card.birth{margin:0 0 20px;padding:0;overflow:hidden;gap:0;grid-template-columns:1.05fr 1.25fr}
-.birth .cover{display:flex;align-items:end;min-height:238px;height:100%;padding:22px 26px;color:var(--tx);text-decoration:none;background:linear-gradient(0deg,#030713fa,transparent 87%),url('starbirth/cover.webp') center/cover}
-.birth .cover h2{font-size:clamp(22px,2.2vw,31px);font-family:"Songti SC",serif;color:#fff6e4;letter-spacing:.08em;line-height:1.4;text-shadow:0 2px 8px #000}
-.birth .cover h2 small{color:#fff0db;display:block;font-size:15px;margin:4px 0 12px}
-.birth .cover p{font-size:12px;letter-spacing:.13em;color:#ffdbac;margin:0 0 8px;min-height:0}
-.birth .jump{font-size:12px;color:#ffe3b8}
-.birth .chapters{padding:20px 22px}
-.birth .chapters>p{min-height:0;font-size:13.5px;line-height:1.75}
-.birth .sub{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.birth .sub a{padding:8px 10px}.birth .sub b{font-size:13px}
-@media(max-width:480px){header h1 small{font-size:11px;letter-spacing:clamp(1px,.5vw,2px);white-space:nowrap}}
-@media(max-width:840px){.card.birth{grid-template-columns:1fr}.birth .cover{min-height:200px}.birth .chapters{padding:16px}.birth .sub{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.card.genesis{background:linear-gradient(180deg,#03051118,#060b19ef 42%,#0a1020 100%),url("bigbang/cover.webp") center 39%/cover}
-.genesis .no{color:#fff0d9;background:#090f21ac}
-.genesis h2{margin-top:40px}
-.genesis h2 small{color:#ded8cf}
-.card.merger{background:linear-gradient(180deg,transparent 6%,#070c1ae8 45%,#0a1020 80%),url("milkomeda/cover.webp") center -31px/cover}
-.merger .no{color:#fff0d9;background:#090f21ac}
-.merger h2{margin-top:66px}
-.merger h2 small,.crab h2 small{color:#ded8cf}
-.card.crab{background:linear-gradient(180deg,transparent 5%,#060b19eb 45%,#0a1020 78%),url("sn1054/cover.webp") center -37px/cover}
-.crab .no{color:#fff0d9;background:#090f21ac}
-.crab h2,.flight h2{margin-top:80px}
-.card.flight{background:linear-gradient(180deg,transparent 6%,#060b19e6 43%,#0a1020 82%),url("starflight/cover.webp") center -34px/cover}
-.flight .no{color:#fff0d9;background:#090f21ac}
-.flight h2 small{color:#ded8cf}
-@media(max-width:580px){
-  main{padding:34px 14px}
-  header h1{letter-spacing:3px}
-  .card.wide:not(.birth) .sub{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .sub a{padding:10px}.card{padding-inline:15px}
-  .birth .cover{padding:16px}
-  .birth .cover h2{font-size:20px}
-}
-.card.future{grid-column:1/-1;min-height:242px;display:flex;flex-direction:column;justify-content:center;padding:32px 4%;background:linear-gradient(90deg,#080f1e 0%,#080e1df5 31%,#080f1e00 73%),url("cosmic-future/cover.webp") right 45% / 57% auto no-repeat,#080f1e}
-.future p{max-width:48%;min-height:0;line-height:1.85}
-.future h2{font-size:21px}.future h2 small{color:#d1c9bc;letter-spacing:.12em}
-.future .no{color:#ffe4b9;background:#080f1eb5}
-@media(max-width:680px){
- .card.future{padding:150px 18px 19px;background:linear-gradient(0deg,#080e1d 0%,#080e1df7 45%,transparent 73%),url("cosmic-future/cover.webp") center -10px / 100% auto no-repeat,#080e1d}
- .future p{max-width:none}.future h2{font-size:18px}
-}
-.card.atlas{padding-top:134px;background:linear-gradient(180deg,#050b1800 27%,#070e1cd6 43%,#0a1020 62%),var(--cover) center -14px / 100% auto no-repeat,#0a1020}
-.atlas[href^="tides/"] .no{left:16px;right:auto}
-.atlas .no{color:#fff1d8;background:#080e1dcc}
-.atlas h2 small{color:#d7dbe3}
-.atlas h2{margin-bottom:8px}
-@media(max-width:721px){.card.atlas{padding-top:clamp(115px,37vw,197px);background-position:center,center clamp(-60px,48px - 15vw,0px)}}
-
-.card.wide.study{padding:0;grid-template-columns:1fr 1.35fr;overflow:hidden;gap:0}
-.study .primary{display:flex;justify-content:flex-end;flex-direction:column;align-self:stretch;position:relative;min-height:265px;padding:144px 24px 18px;text-decoration:none;color:inherit;background:linear-gradient(0deg,#090f1f 1%,#090f1fe0 37%,transparent 65%),var(--cover) center -32px / 100% auto no-repeat,#03070e}
-.study .primary:focus-visible{outline-offset:-3px}
-.study .primary .no{color:#fce6bf;background:#090d1bcd}
-.study .primary:hover h2{color:#ffebc5}
-.study h2{font-size:21px}
-.study h2 small{color:#ccd4df}
-.study p{min-height:0;margin:0}
-.study .sub{padding:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.study .sub a{display:flex;justify-content:center;flex-direction:column;min-height:69px}
-.study .sub a:last-child:nth-child(odd){grid-column:1/-1}
-@media(min-width:1080px){.grid.scales{grid-template-columns:repeat(2,minmax(0,1fr))}.scales .atlas{padding-top:174px;background-position:center,center -38px}}
-@media(max-width:890px){.card.wide.study{grid-template-columns:1fr}.study .primary{background-size:auto,min(100%,540px) auto;background-position:center,center -20px}.study .sub{padding:0 18px 18px}.study .sub a{padding:9px}}
-@media(max-width:520px){.study .primary{min-height:245px;padding:128px 16px 15px;background-position:center,center -9px}.study .sub{padding:0 15px 15px}.study h2{font-size:18px}}
-</style>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080c12">
+<meta name="description" content="21 个可以动手操作的天文与物理演示。比较轨道、光路和时间，了解观测记录和物理模型各自能说明什么。">
+<title>宇宙可视化 · A Computed Universe</title>
+<link rel="icon" href="atlas/orbit.svg">
+<link rel="stylesheet" href="atlas/home.css">
+<script defer src="atlas/home.js"></script>
 </head>
-<body>
-<canvas id="sky"></canvas>
+<body id="top">
+<!-- Lucide, ISC license in atlas/LUCIDE-LICENSE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+<symbol id="i-orbit" viewBox="0 0 24 24"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" />
+  <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" />
+  <circle cx="12" cy="12" r="3" />
+  <circle cx="19" cy="5" r="2" />
+  <circle cx="5" cy="19" r="2" /></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" />
+  <path d="M12 19V5" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol>
+<symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="3" rx="1" />
+  <rect width="7" height="7" x="14" y="14" rx="1" />
+  <rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01" />
+  <path d="M3 12h.01" />
+  <path d="M3 19h.01" />
+  <path d="M8 5h13" />
+  <path d="M8 12h13" />
+  <path d="M8 19h13" /></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+</svg>
+<a class="skip" href="#catalog">跳到演示目录</a>
+<header><div class="wrap mast">
+  <h1><a class="brand" href="#top"><svg class="icon orbit" aria-hidden="true"><use href="#i-orbit"/></svg><span>宇宙可视化<small lang="en">A COMPUTED UNIVERSE</small></span></a></h1>
+  <nav aria-label="主导航">
+    <a href="#catalog" aria-current="page"><span>演示</span>目录</a><a href="#paths">学习路线</a><a href="#terms">概念索引</a>
+  </nav>
+  <a class="github" href="https://github.com/zhaopuyuan001-lgtm/cosmos-visualizations">GitHub <svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+</div></header>
 <main>
-<header>
-  <h1>宇宙可视化系列<small>A&nbsp;COMPUTED&nbsp;UNIVERSE</small></h1>
-  <div class="ribbon"><span>21 项交互演示</span><span>数值模拟与观测数据</span><span>WebGL 2</span></div>
-  <p class="creed">各页介绍物理模型、初始条件和观测依据。调整参数或时间，可比较不同条件下的计算结果。</p>
-</header>
-
-<div class="card wide birth">
-  <a href="starbirth/index.html" class="cover">
-    <div><p>第二十一作　·　STELLAR BIRTH</p>
-    <h2>恒星与行星系统的形成<small>分子云、原恒星与太阳系</small></h2>
-    <span class="jump">从头播放　·　03:00　→</span></div>
-  </a>
-  <div class="chapters">
-    <p>从温度约 10 K 的分子云开始，依次模拟云核坍缩、原恒星吸积、盘内物质分布和星子碰撞，最后展示太阳系八颗行星的轨道。</p>
-    <div class="sub">
-      <a href="starbirth/index.html#cloud"><b>分子云</b><i>金斯长度与声波</i></a>
-      <a href="starbirth/index.html#collapse"><b>云核坍缩</b><i>气体压强与自引力</i></a>
-      <a href="starbirth/index.html#protostar"><b>原恒星</b><i>吸积光度与双极空腔</i></a>
-      <a href="starbirth/index.html#disk"><b>原行星盘</b><i>环隙与毫米波观测</i></a>
-      <a href="starbirth/index.html#solids"><b>星子聚合</b><i>128 个岩块的碰撞</i></a>
-      <a href="starbirth/index.html#solar"><b>太阳系</b><i>八颗行星的轨道</i></a>
-    </div>
+  <div id="home">
+    <section class="showcase" aria-label="精选演示" aria-roledescription="轮播">
+      <canvas id="stars" aria-hidden="true"></canvas>
+      <div class="featured active" data-number="10" aria-hidden="false">
+        <div class="scene"><img src="saturn-rings/cover.webp" alt="" fetchpriority="high"></div>
+        <div class="wrap"><div class="intro">
+          <div class="eyebrow"><span>精选演示</span><i></i>太阳系与轨道</div>
+          <h2>土星环的轨道共振</h2>
+          <p>土卫一是土星的一颗卫星。它每绕土星<span>一圈，</span>B 环外缘的粒子约绕<span>两圈。</span>卫星的引力反复作用，使粒子沿半径方向的振动增强。</p>
+          <div class="actions"><a class="start" href="saturn-rings/index.html"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>开始演示</a><button class="secondary guide" data-work="10" aria-haspopup="dialog"><svg class="icon book-open" aria-hidden="true"><use href="#i-book-open"/></svg>观察指南</button></div>
+        </div></div>
+      </div>
+      <div class="featured " data-number="21" aria-hidden="true" inert>
+        <div class="scene"><img src="starbirth/cover.webp" alt="" fetchpriority="low"></div>
+        <div class="wrap"><div class="intro">
+          <div class="eyebrow"><span>精选演示</span><i></i>恒星演化</div>
+          <h2>恒星与行星系统的形成</h2>
+          <p>分子云里的气体在自身引力作用下聚集，形成原恒星。观察周围气体和尘埃形成的盘，再比较不同大小的岩块碰撞后的运动。</p>
+          <div class="actions"><a class="start" href="starbirth/index.html"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>开始演示</a><button class="secondary guide" data-work="21" aria-haspopup="dialog"><svg class="icon book-open" aria-hidden="true"><use href="#i-book-open"/></svg>观察指南</button></div>
+        </div></div>
+      </div>
+      <div class="featured " data-number="12" aria-hidden="true" inert>
+        <div class="scene"><img src="gargantua/cover.webp" alt="" fetchpriority="low"></div>
+        <div class="wrap"><div class="intro">
+          <div class="eyebrow"><span>精选演示</span><i></i>黑洞与相对论</div>
+          <h2>黑洞吸积盘成像</h2>
+          <p>吸积盘背面的光经过黑洞附近时发生偏折，形成了阴影上方的亮弧。点选亮弧，可以沿光路找到它在盘面上的位置。</p>
+          <div class="actions"><a class="start" href="gargantua/index.html"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>开始演示</a><button class="secondary guide" data-work="12" aria-haspopup="dialog"><svg class="icon book-open" aria-hidden="true"><use href="#i-book-open"/></svg>观察指南</button></div>
+        </div></div>
+      </div>
+      <div class="featured " data-number="18" aria-hidden="true" inert>
+        <div class="scene"><img src="tides/cover.webp" alt="" fetchpriority="low"></div>
+        <div class="wrap"><div class="intro">
+          <div class="eyebrow"><span>精选演示</span><i></i>太阳系与轨道</div>
+          <h2>地月系统的潮汐演化</h2>
+          <p>月球逐渐远离地球，地球自转也在变慢。对照古老岩层和现代观测提供的数据，看看一天的长度怎样变化。</p>
+          <div class="actions"><a class="start" href="tides/index.html"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>开始演示</a><button class="secondary guide" data-work="18" aria-haspopup="dialog"><svg class="icon book-open" aria-hidden="true"><use href="#i-book-open"/></svg>观察指南</button></div>
+        </div></div>
+      </div>
+      <div class="wrap paging">
+        <div class="progress"><span id="current">01</span>
+          <div class="ticks"><button aria-label="查看土星环的轨道共振" aria-pressed="true"></button><button aria-label="查看恒星与行星系统的形成" aria-pressed="false"></button><button aria-label="查看黑洞吸积盘成像" aria-pressed="false"></button><button aria-label="查看地月系统的潮汐演化" aria-pressed="false"></button></div>
+          <span>04</span></div>
+        <div class="arrows"><button id="prev" aria-label="上一个精选演示"><svg class="icon chevron-left" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button id="next" aria-label="下一个精选演示"><svg class="icon chevron-right" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+        <span class="sr" id="announcement" aria-live="polite"></span>
+      </div>
+    </section>
+    <section class="wrap" id="catalog" aria-label="演示目录">
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="主题筛选">
+          <button aria-pressed="true" data-group="">全部 <span>21</span></button>
+          <button aria-pressed="false" data-group="太阳系与轨道">太阳系与轨道</button><button aria-pressed="false" data-group="恒星演化">恒星演化</button><button aria-pressed="false" data-group="黑洞与相对论">黑洞与相对论</button><button aria-pressed="false" data-group="星系与宇宙">星系与宇宙</button><button aria-pressed="false" data-group="粒子物理">粒子物理</button>
+        </div>
+        <div class="tools">
+          <label class="query"><svg class="icon search" aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="搜索演示或概念" aria-label="搜索演示、概念或编号" maxlength="60" id="query" autocomplete="off"><kbd>/</kbd></label>
+          <div class="switch" role="group" aria-label="目录视图"><button aria-label="网格视图" title="网格视图" aria-pressed="true"><svg class="icon layout-grid" aria-hidden="true"><use href="#i-layout-grid"/></svg></button><button aria-label="列表视图" aria-pressed="false" title="列表视图"><svg class="icon list" aria-hidden="true"><use href="#i-list"/></svg></button></div>
+        </div>
+      </div>
+      <div id="result" hidden><span role="status"></span><button class="clear">清除筛选 <svg class="icon x" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="collection">
+      <article id="work-18" data-topic="太阳系与轨道" data-tags="地球 月球 月亮 自转 角动量 日食">
+        <a class="entry" href="tides/index.html">
+          <div class="poster"><img src="tides/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">18</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>地月系统的潮汐演化</h3><p>比较 14.8 亿年前和今天的地月距离与日长。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>拖到 14.8 亿年前，记下地月距离和一天的长度，再与今天对照。古代距离由岩层记录推算，演示根据角动量近似守恒计算日长。两个记录点之间的变化由模型补出。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="tides/index.html#wumishan">14.8 亿年前<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="tides/index.html#elatina">6.2 亿年前<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="tides/index.html#today">现代<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="tides/index.html#eclipse">日全食<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-21" data-topic="恒星演化" data-tags="恒星的诞生 太阳系 星云 引力 金斯长度 吸积 角动量 星子">
+        <a class="entry" href="starbirth/index.html">
+          <div class="poster"><img src="starbirth/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">21</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>恒星与行星系统的形成</h3><p>跟踪一团气体的收缩，再观察年轻恒星周围的岩块如何碰撞、聚集。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>气体向云团中心聚集，部分气体和尘埃在年轻恒星周围形成扁平的盘。试着在盘里找出暗环。暗环的位置取自对金牛座 HL 的观测。各阶段使用不同的模型，不能把整条时间轴当作太阳系形成的实录。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="starbirth/index.html#cloud">分子云<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starbirth/index.html#collapse">云核坍缩<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starbirth/index.html#protostar">原恒星<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starbirth/index.html#disk">原行星盘<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starbirth/index.html#solids">星子聚合<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starbirth/index.html#solar">太阳系<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-12" data-topic="黑洞与相对论" data-tags="引力透镜 多普勒 光线 吸积盘 阴影 光子环">
+        <a class="entry" href="gargantua/index.html">
+          <div class="poster"><img src="gargantua/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">12</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>黑洞吸积盘成像</h3><p>点选亮弧，沿光线反向追踪，找到光在吸积盘上的出发点。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>吸积盘是黑洞周围高速旋转的发光物质。切换观察角度，辨认哪些光来自圆盘背面。演示假定黑洞不自转，圆盘很薄且不透明，图像由光线追踪计算得到。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="gargantua/index.html#pole">正面观察<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gargantua/index.html#shift">频移<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gargantua/index.html#lens">光线偏折<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gargantua/index.html#ring">高阶像<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-10" data-topic="太阳系与轨道" data-tags="引力 公转周期 土卫一 卡西尼 冰粒 行星环">
+        <a class="entry" href="saturn-rings/index.html">
+          <div class="poster"><img src="saturn-rings/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">10</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>土星环的轨道共振</h3><p>开启或关闭土卫一的引力，比较 B 环外缘附近粒子的振幅。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>土星的 B 环位于 C 环和 A 环之间。在 B 环外缘，试着关闭土卫一的引力，看看粒子沿半径方向来回移动的幅度怎样变化。这里仅计算卫星引起的振动。环缝边界采用观测值，不随开关改变。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="saturn-rings/index.html#shear">差速旋转<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="saturn-rings/index.html#mimas">B 环外缘<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="saturn-rings/index.html#encke">恩克环缝<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="saturn-rings/index.html#keeler">基勒环缝<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-3" data-topic="星系与宇宙" data-tags="星系碰撞 银河仙女并合 引力 横向速度 M31">
+        <a class="entry" href="milkomeda/index.html">
+          <div class="poster"><img src="milkomeda/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">03</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>银河系与仙女座星系的轨道演化</h3><p>在同一时刻切换两种横向速度，比较两个星系相距多远。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>先看两座星系第一次接近，再切换到“远掠”。两组计算只改变初始横向速度，忽略了周围其他星系的影响。它们展示可能的轨道，无法确定真实星系是否会并合。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="milkomeda/index.html#passage">首次接近<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="milkomeda/index.html#tails">潮汐尾<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="milkomeda/index.html#merge">并合<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="milkomeda/index.html#flyby">远掠<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-5" data-topic="恒星演化" data-tags="超新星纪元 1054 客星 爆发 遗迹 脉冲星 光变 膨胀">
+        <a class="entry" href="sn1054/index.html">
+          <div class="poster"><img src="sn1054/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">05</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>超新星 SN 1054 与蟹状星云</h3><p>对照宋代的客星记录，观察爆发后抛出的气体怎样向外扩展。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>宋代史料记下了这颗星能被看见多久。亮度曲线采用示例数值，星云大小随时间的变化参考后来的膨胀测量。对照两种资料，看看它们分别能告诉我们什么。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="sn1054/index.html#record">客星记录<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="sn1054/index.html#light">亮度变化<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="sn1054/index.html#ejecta">抛射物<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="sn1054/index.html#core">星云中心<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="sn1054/index.html#crab">蟹状星云<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-15" data-topic="太阳系与轨道" data-tags="行星 飞船 木星 土星 速度 太阳系 引力弹弓 Voyager">
+        <a class="entry" href="voyager/index.html">
+          <div class="poster"><img src="voyager/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">15</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>旅行者探测器的引力助推</h3><p>选择一次飞掠，比较探测器接近和离开木星时相对太阳的速度。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>先确认速度是以太阳还是以行星为参照，再比较飞掠前后的读数。演示中的早期轨迹采用近似解，最近距离和时刻可查阅任务记录。单次飞掠实验单独计算能量交换。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="voyager/index.html#earth">地球出发<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="voyager/index.html#jupiter">飞掠木星<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="voyager/index.html#saturn">飞掠土星<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="voyager/index.html#outbound">远航<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-13" data-topic="恒星演化" data-tags="中子星 灯塔 电波 自转 信号 色散 射电">
+        <a class="entry" href="pulsar/index.html">
+          <div class="poster"><img src="pulsar/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">13</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>脉冲星的辐射与自转</h3><p>观察辐射束扫过视线的时刻，再数一圈自转中出现几次脉冲。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>脉冲星是快速自转的中子星。辐射束扫过观测者时，信号出现峰值。模型用选定的角度展示这种几何关系，页面上的声音由脉冲信号合成。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="pulsar/index.html#field">磁场<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="pulsar/index.html#beam">视线与辐射束<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="pulsar/index.html#spin">自转<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="pulsar/index.html#dm">色散<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="pulsar/index.html#aligned">色散校正<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-14" data-topic="星系与宇宙" data-tags="波长 光谱 哈勃 红移 速度 宇宙学 ΛCDM">
+        <a class="entry" href="expansion/index.html">
+          <div class="poster"><img src="expansion/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">14</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>宇宙膨胀与红移</h3><p>让同一束光在静态和膨胀的空间中传播，比较接收时的波长。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>发射波长相同时，收到的光波长越长，红移就越大。比较静态空间、匀速膨胀和加速膨胀阶段的读数。这里只计算由宇宙膨胀引起的变化。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="expansion/index.html#emit">光的发射<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="expansion/index.html#light">红移<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="expansion/index.html#today">今天<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="expansion/index.html#horizon">视界<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-17" data-topic="太阳系与轨道" data-tags="引力 混沌 八字形 周期 稳定性 初始条件">
+        <a class="entry" href="trisolaris/index.html">
+          <div class="poster"><img src="trisolaris/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">17</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>三体问题的周期解与混沌</h3><p>给一组初始条件加上微小变化，看两条轨道从什么时候开始分开。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>先观察三个物体沿八字形路线运行，再比较两组起点非常接近的轨道。曲线记录的是这段时间内的位置差，单次计算无法证明一条轨道永远稳定或必然混沌。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="trisolaris/index.html#eight">八字形<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="trisolaris/index.html#orbit">重复周期<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="trisolaris/index.html#moth">飞蛾轨道<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="trisolaris/index.html#diverge">轨道分离<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="trisolaris/index.html#planet">行星辐照<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-6" data-topic="恒星演化" data-tags="千新星 引力波 伽马射线 旋近 光度 GW170817">
+        <a class="entry" href="gw170817/index.html">
+          <div class="poster"><img src="gw170817/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">06</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>双中子星并合</h3><p>观察两颗中子星靠近时的绕转速度，再对照三种信号的观测记录。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>在 GW170817 的观测记录中，分别找出引力波、伽马射线和可见光的观测时刻。光学发现时间还取决于望远镜何时观测。画面中星体的形变和喷流是示意。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="gw170817/index.html#tidal">潮汐形变<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gw170817/index.html#contact">并合<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gw170817/index.html#jet">伽马暴<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="gw170817/index.html#optical">光学发现<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-4" data-topic="黑洞与相对论" data-tags="星际漫游 飞船 织女星 光速 光行差 多普勒 狭义相对论 时间膨胀">
+        <a class="entry" href="starflight/index.html">
+          <div class="poster"><img src="starflight/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">04</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>相对论性运动中的星空</h3><p>在飞船上选一颗星，切换到静止对照，观察它的方向和亮度。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>飞船沿织女星方向航行 25 光年。静止对照把观测者放在飞船所在的位置，只把速度改为零。这样可以单独比较运动引起的变化。星表位置固定，航程由相对论公式计算。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="starflight/index.html#departure">出发<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starflight/index.html#aberration">光行差<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starflight/index.html#midpoint">航程中点<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starflight/index.html#braking">减速<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="starflight/index.html#arrival">抵达<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-2" data-topic="星系与宇宙" data-tags="大爆炸创生 暴胀 光子 温度 元素 核合成 夸克 原子 第一代恒星">
+        <a class="entry" href="bigbang/index.html">
+          <div class="poster"><img src="bigbang/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">02</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>早期宇宙的演化</h3><p>沿时间轴追踪温度下降的过程，找出原子核和中性原子形成的先后。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>先停在核合成阶段，随后观察电子与原子核结合时，光的传播怎样改变。进度条为不同阶段分配了不同的播放时长，比较时间间隔要看物理读数。暴胀段显示相对膨胀倍数。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="bigbang/index.html#夸克">夸克<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="bigbang/index.html#核合成">原初核合成<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="bigbang/index.html#声波">声波<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="bigbang/index.html#暗时代">暗时代<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="bigbang/index.html#恒星">早期恒星<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-20" data-topic="星系与宇宙" data-tags="CMB 宇宙学 温度 声学峰 黑体 光谱 Planck 大爆炸 光子">
+        <a class="entry" href="cmb/index.html">
+          <div class="poster"><img src="cmb/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">20</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>宇宙微波背景</h3><p>在全天图上比较不同方向的温度，再看哪种尺度的起伏最明显。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>图上的颜色表示温度相对平均值的微小偏差。天图来自经过角尺度筛选的 Planck 观测数据。角功率谱表示不同角尺度上起伏的强弱，主画面使用独立的观测数据表。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="cmb/index.html#sound">原初声波<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cmb/index.html#fog">光子退耦<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cmb/index.html#bb">黑体光谱<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cmb/index.html#sky">全天温度图<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cmb/index.html#lab">角功率谱<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-7" data-topic="星系与宇宙" data-tags="宇宙网 暗物质 星系团 丝状结构 引力 密度 空洞">
+        <a class="entry" href="cosmic-web/index.html">
+          <div class="poster"><img src="cosmic-web/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">07</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>宇宙大尺度结构的形成</h3><p>给三维分布做一张切片，比较细丝交会处和空洞里的物质密度。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>从早期较均匀的分布开始，在相同视角下观察物质如何聚集。图中的粒子代表模型中的物质，单个亮点不能直接对应一座星系。计算网格也无法分辨星系内部的结构。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="cosmic-web/index.html#initial">初始分布<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-web/index.html#sheets">片状结构<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-web/index.html#filaments">丝状结构<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-web/index.html#nodes">节点<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-web/index.html#today">今天<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-1" data-topic="黑洞与相对论" data-tags="黑洞 引力波 施瓦西 自旋 吸积盘 潮汐力 双黑洞 GW150914">
+        <a class="entry" href="blackhole/index.html">
+          <div class="poster"><img src="blackhole/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">01</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>黑洞轨道、潮汐瓦解与并合</h3><p>观察恒星靠近黑洞时，朝向黑洞的一侧和背向黑洞的一侧怎样运动。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>恒星两侧受到的引力不同，差异足够大时恒星可能被瓦解。三个演示分别计算轨道、物质流和双黑洞的近似图像。并合部分参考 GW150914 的参数，波形为模拟结果。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="blackhole/orbit.html">施瓦西黑洞<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="blackhole/tde.html">潮汐瓦解<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="blackhole/bbh.html">双黑洞并合<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-16" data-topic="黑洞与相对论" data-tags="黑洞 引力 广义相对论 事件视界 时间 光信号">
+        <a class="entry" href="collapse/index.html">
+          <div class="poster"><img src="collapse/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">16</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>球对称引力坍缩</h3><p>比较物体表面发出光信号的时刻和远处观测者收到信号的时刻。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>让收缩球面上的时钟随物质一起运动，再读远方观测者的时钟。两者记录的是不同事件。这个算例假设物质起初密度均匀、没有压强，并且始终保持球对称。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="collapse/index.html#fall">球面收缩<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="collapse/index.html#birth">视界形成<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="collapse/index.html#horizon">视界扩展<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="collapse/index.html#crossing">穿越视界<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-8" data-topic="黑洞与相对论" data-tags="假说 广义相对论 引力透镜 多重像 银河系 光路 Ellis">
+        <a class="entry" href="wormhole/index.html">
+          <div class="poster"><img src="wormhole/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">08</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>虫洞时空中的光线传播</h3><p>在假设的虫洞模型中追踪光线，观察同一光源怎样形成多个像。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>虫洞是理论假设。这里的“喉部”指连接模型两侧的狭窄区域。改变中间圆柱段的长度，比较光路和成像位置。画面展示指定几何条件下的计算结果。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="wormhole/index.html#sky">一侧的星空<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="wormhole/index.html#critical">临界像<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="wormhole/index.html#throat">喉部<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="wormhole/index.html#images">多重像<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-9" data-topic="粒子物理" data-tags="电子 原子核 氢原子 概率 云 质子 夸克 中子 β衰变 能谱">
+        <a class="entry" href="particle-zoo/index.html">
+          <div class="poster"><img src="particle-zoo/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">09</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>基本粒子与相互作用</h3><p>切换氢原子的不同状态，比较电子最可能出现的区域。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>点云显示电子可能出现的位置。点越密集，在相同体积内发现电子的概率越大。两种颜色用来区分波函数的正负号，电子的电荷保持不变。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="particle-zoo/index.html#atom">氢原子<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="particle-zoo/index.html#ground">基态<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="particle-zoo/index.html#proton">质子<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="particle-zoo/index.html#potential">夸克间的势能<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="particle-zoo/index.html#beta">中子衰变<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-19" data-topic="粒子物理" data-tags="太阳 大气 粒子 超新星 切伦科夫 电子 SN1987A">
+        <a class="entry" href="neutrino/index.html">
+          <div class="poster"><img src="neutrino/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">19</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>中微子振荡与探测</h3><p>比较电子和 μ 子在水中产生的光环，观察哪一种边缘更清楚。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>中微子与物质相互作用时可能产生带电粒子。探测器记录这些粒子在水中产生的光。光环由程序模拟，超新星 SN 1987A 的候选事件另有观测记录。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="neutrino/index.html#sun">太阳中微子<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="neutrino/index.html#lab">大气中微子<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="neutrino/index.html#det">水中探测<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="neutrino/index.html#sn">SN 1987A 记录<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-11" data-topic="星系与宇宙" data-tags="宇宙未来年表 热寂 冷却 霍金辐射 白矮星 质子衰变 黑洞蒸发">
+        <a class="entry" href="cosmic-future/index.html">
+          <div class="poster"><img src="cosmic-future/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">11</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>宇宙的长期演化</h3><p>打开时标对照，比较恒星耗尽燃料和黑洞蒸发所需的时间。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>这里用十的幂表示年数，相邻的整数指数相差十倍。白矮星冷却和黑洞蒸发分别依赖各自的模型。质子是否会衰变仍是开放问题，不能把假设的寿命当作确定日期。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="cosmic-future/index.html#cmb">背景降温<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-future/index.html#dwarf">红矮星<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-future/index.html#cooling">白矮星<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-future/index.html#escape">星系演化<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-future/index.html#proton">质子寿命<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-future/index.html#blackhole">黑洞蒸发<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="cosmic-future/index.html#comparison">时标对照<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      </div>
+      <div id="empty" hidden><h2>没有找到匹配的演示</h2><p>换一个关键词，或清除主题筛选后再试。</p><button class="clear secondary">查看全部演示</button></div>
+    </section>
   </div>
-</div>
-
-<div class="sect"><b>宇宙演化与大尺度结构</b></div>
-<div class="grid scales">
-  <a class="card atlas" style="--cover:url('expansion/cover.webp')" href="expansion/index.html"><span class="no">第十四作</span>
-    <h2>宇宙膨胀与红移<small>COSMIC EXPANSION</small></h2>
-    <p>追踪星系之间的光信号，比较静态、匀速膨胀和 ΛCDM 模型中的波长与传播距离。</p>
-    <div class="chips"><span>哈勃定律</span><span>宇宙学红移</span></div></a>
-  <a class="card genesis" href="bigbang/index.html"><span class="no">第二作</span>
-    <h2>早期宇宙的演化<small>EARLY UNIVERSE</small></h2>
-    <p>计算宇宙最初五亿年的温度与膨胀率，展示轻元素合成、光子退耦和早期结构形成。</p>
-    <div class="chips"><span>原初核合成</span><span>Planck 全天图</span><span>密度场</span></div></a>
-  <a class="card atlas" style="--cover:url('cosmic-web/cover.webp')" href="cosmic-web/index.html"><span class="no">第七作</span>
-    <h2>宇宙大尺度结构的形成<small>COSMIC WEB</small></h2>
-    <p>从同一初始密度场出发，比较粒子网格法与泽尔多维奇近似对暗物质聚集的预测。</p>
-    <div class="chips"><span>ΛCDM</span><span>粒子网格法</span></div></a>
-  <a class="card merger" href="milkomeda/index.html"><span class="no">第三作</span>
-    <h2>银河系与仙女座星系的轨道演化<small>MILKY WAY AND ANDROMEDA</small></h2>
-    <p>将初始横向速度分别设为 26 和 75 km/s，比较两种情景下的近心距离、星盘形变和恒星轨道。</p>
-    <div class="chips"><span>双核距离</span><span>潮汐尾</span><span>太阳示踪星</span></div></a>
-</div>
-
-<div class="sect"><b>观测宇宙学</b></div>
-<div class="grid">
-  <div class="card wide study" style="--cover:url('cmb/cover.webp')">
-    <a class="primary" href="cmb/index.html"><span class="no">第二十作</span>
-      <h2>宇宙微波背景<small>COSMIC MICROWAVE BACKGROUND</small></h2><p>计算退耦时的声视界，比较黑体光谱、全天温差与角功率谱。</p></a>
-    <div class="sub">
-      <a href="cmb/index.html#sound"><b>原初声波</b><i>共动声视界</i></a>
-      <a href="cmb/index.html#fog"><b>光子退耦</b><i>自由电子丰度</i></a>
-      <a href="cmb/index.html#bb"><b>黑体光谱</b><i>COBE / FIRAS</i></a>
-      <a href="cmb/index.html#sky"><b>全天温度图</b><i>Planck · 角尺度</i></a>
-      <a href="cmb/index.html#lab"><b>角功率谱</b><i>温度起伏与声学峰</i></a>
-    </div></div>
-</div>
-
-<div class="sect"><b>恒星演化与致密天体</b></div>
-<div class="grid">
-  <a class="card crab" href="sn1054/index.html"><span class="no">第五作</span>
-    <h2>超新星 SN 1054 与蟹状星云<small>CRAB NEBULA</small></h2>
-    <p>根据宋代客星记录估计亮度变化，比较蟹状星云中丝状气体与脉冲星风云的膨胀过程。</p>
-    <div class="chips"><span>光变曲线</span><span>同步辐射</span><span>薄壳模型</span></div></a>
-  <a class="card atlas" style="--cover:url('pulsar/cover.webp')" href="pulsar/index.html"><span class="no">第十三作</span>
-    <h2>脉冲星的辐射与自转<small>PULSAR EMISSION</small></h2>
-    <p>改变磁轴和视线方向，计算脉冲轮廓。比较不同脉冲星的自转减慢与射电脉冲的色散。</p>
-    <div class="chips"><span>辐射束几何</span><span>脉冲轮廓</span><span>消色散</span></div></a>
-  <a class="card atlas" style="--cover:url('gw170817/cover.webp')" href="gw170817/index.html"><span class="no">第六作</span>
-    <h2>双中子星并合<small>GW170817</small></h2>
-    <p>以 GW170817 为例，计算双星旋近时的引力波频率，并用多波段观测检验千新星光度模型。</p>
-    <div class="chips"><span>后牛顿近似</span><span>双组分千新星</span></div></a>
-</div>
-
-<div class="sect"><b>广义相对论</b></div>
-<div class="grid">
-  <div class="card wide"><div><span class="no">第一作</span>
-    <h2>黑洞轨道、潮汐瓦解与并合<small>BLACK HOLE DYNAMICS</small></h2>
-    <p style="min-height:0">计算施瓦西时空中的粒子轨道，模拟恒星在黑洞附近的潮汐瓦解，并以 GW150914 为例展示双黑洞并合。</p></div>
-    <div class="sub">
-      <a href="blackhole/orbit.html"><b>Ⅰ · 施瓦西轨道</b><i>测地线进动 · 光子球</i></a>
-      <a href="blackhole/tde.html"><b>Ⅱ · 潮汐瓦解</b><i>恒星的形变与物质流</i></a>
-      <a href="blackhole/bbh.html"><b>Ⅲ · 双黑洞并合</b><i>GW150914 的引力波信号</i></a>
-    </div></div>
-  <a class="card atlas" style="--cover:url('collapse/cover.webp')" href="collapse/index.html"><span class="no">第十六作</span>
-    <h2>球对称引力坍缩<small>OPPENHEIMER–SNYDER COLLAPSE</small></h2>
-    <p>在奥本海默–斯奈德尘埃球模型中，比较随物质下落的观测者与远处观测者对坍缩过程的计时。</p>
-    <div class="chips"><span>固有时</span><span>坐标时</span><span>事件视界</span></div></a>
-  <a class="card atlas" style="--cover:url('gargantua/cover.webp')" href="gargantua/index.html"><span class="no">第十二作</span>
-    <h2>黑洞吸积盘成像<small>ACCRETION DISK IMAGING</small></h2>
-    <p>点选吸积盘上的像素追踪光路，比较引力偏折、多普勒频移与高阶像对成像的影响。</p>
-    <div class="chips"><span>零测地线</span><span>光子球</span></div></a>
-  <a class="card atlas" style="--cover:url('wormhole/cover.webp')" href="wormhole/index.html"><span class="no">第八作</span>
-    <h2>虫洞时空中的光线传播<small>WORMHOLE LENSING</small></h2>
-    <p>在假设的 Ellis 虫洞中追踪光线，比较不同喉部长度下的临界角、光线路径和多重像。</p>
-    <div class="chips"><span>假设性时空模型</span><span>引力透镜</span></div></a>
-</div>
-
-<div class="sect"><b>动力学、相对论与微观物理</b></div>
-<div class="grid">
-  <a class="card atlas" style="--cover:url('trisolaris/cover.webp')" href="trisolaris/index.html"><span class="no">第十七作</span>
-    <h2>三体问题的周期解与混沌<small>THREE-BODY DYNAMICS</small></h2>
-    <p>比较八组周期轨道，测量微小初始位移引起的轨迹分离，并计算试验行星的平衡温度。</p>
-    <div class="chips"><span>周期解</span><span>初值敏感性</span></div></a>
-  <a class="card atlas" style="--cover:url('tides/cover.webp')" href="tides/index.html"><span class="no">第十八作</span>
-    <h2>地月系统的潮汐演化<small>EARTH–MOON TIDES</small></h2>
-    <p>结合月球激光测距和地质记录，分析月球轨道半径与地球自转周期的变化，检验恒定潮汐耗散参数的适用范围。</p>
-    <div class="chips"><span>角动量守恒</span><span>地质记录</span></div></a>
-  <a class="card flight" href="starflight/index.html"><span class="no">第四作</span>
-    <h2>相对论性运动中的星空<small>RELATIVISTIC ABERRATION</small></h2>
-    <p>沿织女星方向飞行 25 光年，比较飞船与地球系的计时，观察飞行速度和位置对恒星视方向、颜色和亮度的影响。</p>
-    <div class="chips"><span>光行差</span><span>多普勒频移</span><span>时间膨胀</span></div></a>
-  <a class="card atlas" style="--cover:url('voyager/cover.webp')" href="voyager/index.html"><span class="no">第十五作</span>
-    <h2>旅行者探测器的引力助推<small>GRAVITY ASSIST</small></h2>
-    <p>用 JPL 星历重建两艘探测器的六次行星飞掠，对照任务记录，比较日心速度的变化。</p>
-    <div class="chips"><span>行星交会</span><span>轨道转移</span></div></a>
-  <a class="card atlas" style="--cover:url('saturn-rings/cover.webp')" href="saturn-rings/index.html"><span class="no">第十作</span>
-    <h2>土星环的轨道共振<small>SATURN’S RINGS</small></h2>
-    <p>计算土卫一与 B 环外缘的共振位置，比较有无土卫三十五引力时基勒环缝边缘的形态。</p>
-    <div class="chips"><span>轨道共振</span><span>环缘波纹</span></div></a>
-  <a class="card atlas" style="--cover:url('particle-zoo/cover.webp')" href="particle-zoo/index.html"><span class="no">第九作</span>
-    <h2>基本粒子与相互作用<small>PARTICLE PHYSICS</small></h2>
-    <p>比较氢原子的七种定态，计算夸克组合的电荷，模拟自由中子 β 衰变的电子能谱。</p>
-    <div class="chips"><span>氢原子轨道</span><span>标准模型</span></div></a>
-</div>
-
-<div class="sect"><b>中微子物理</b></div>
-<div class="grid">
-  <div class="card wide study" style="--cover:url('neutrino/cover.webp')">
-    <a class="primary" href="neutrino/index.html"><span class="no">第十九作</span>
-      <h2>中微子振荡与探测<small>NEUTRINO OSCILLATIONS</small></h2><p>计算太阳和大气中微子的味转化，模拟切伦科夫光环，查看超新星候选事件的时间分布。</p></a>
-    <div class="sub">
-      <a href="neutrino/index.html#sun"><b>太阳中微子</b><i>电子味比例</i></a>
-      <a href="neutrino/index.html#lab"><b>大气中微子</b><i>地球内部的物质效应</i></a>
-      <a href="neutrino/index.html#det"><b>水切伦科夫探测</b><i>μ 子与电子的光环</i></a>
-      <a href="neutrino/index.html#sn"><b>SN 1987A</b><i>三台探测器的记录</i></a>
-    </div></div>
-</div>
-
-<div class="sect"><b>宇宙的长期演化</b></div>
-<div class="grid">
-  <a class="card future" href="cosmic-future/index.html"><span class="no">第十一作</span>
-    <h2>宇宙的长期演化<small>LONG-TERM COSMIC EVOLUTION</small></h2>
-    <p>比较宇宙微波背景降温、恒星演化和星系弛豫的时间尺度。改变黑洞初始质量，查看霍金温度与蒸发寿命的变化。</p>
-    <div class="chips"><span>白矮星冷却</span><span>质子寿命假设</span><span>霍金辐射</span></div></a>
-</div>
-
+  <section class="wrap secondary-page" id="paths">
+    <h2>学习路线</h2><p>每条路线包含三个实验。点选图片可直接进入对应片段，可暂停播放，拖动时间轴回看。</p>
+    <section class="path"><div class="eyebrow">初中起步</div><h2>引力与轨道</h2><p>先比较公转周期，再观察引力怎样改变运动。</p>
+      <div class="steps"><a href="starbirth/index.html#solar"><div class="poster"><img src="starbirth/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>01</em>行星公转<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>切到内太阳系，在相同时间内比较水星和火星各自绕太阳转了多少圈。</p></div></a>
+<a href="saturn-rings/index.html#shear"><div class="poster"><img src="saturn-rings/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>02</em>环粒子的运动<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>观察金色标记线。经过相同的时间，内圈和外圈的粒子各转过多大角度？</p></div></a>
+<a href="voyager/index.html#jupiter"><div class="poster"><img src="voyager/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>03</em>飞掠木星<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>以太阳为参照，比较探测器在飞掠前后的速度和方向。</p></div></a>
+</div></section>
+<section class="path"><div class="eyebrow">初中起步</div><h2>恒星的形成与演化</h2><p>从恒星形成开始，再看大质量恒星爆发后可能留下什么。</p>
+      <div class="steps"><a href="starbirth/index.html#collapse"><div class="poster"><img src="starbirth/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>01</em>云核收缩<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>比较气体向内聚集的速度和中心密度，找出原恒星形成的位置。</p></div></a>
+<a href="sn1054/index.html#ejecta"><div class="poster"><img src="sn1054/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>02</em>超新星抛射物<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>换到一颗大质量恒星的例子。向前拖动，记录两个不同年份的星云半径。</p></div></a>
+<a href="pulsar/index.html#beam"><div class="poster"><img src="pulsar/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>03</em>脉冲星信号<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>一些大质量恒星爆发后会留下中子星。观察辐射束扫过视线时的信号。</p></div></a>
+</div></section>
+<section class="path"><div class="eyebrow">高中进阶</div><h2>光的传播与观测</h2><p>每次只改变一个条件，区分运动、引力和宇宙膨胀对光的影响。</p>
+      <div class="steps"><a href="starflight/index.html#midpoint"><div class="poster"><img src="starflight/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>01</em>运动和视方向<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>保持观测位置不变，对照飞行和静止时同一颗恒星所在的方向。</p></div></a>
+<a href="gargantua/index.html#lens"><div class="poster"><img src="gargantua/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>02</em>引力和光路<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>分别点选吸积盘正面和上方的亮弧，比较两条光路的弯曲程度。</p></div></a>
+<a href="expansion/index.html#light"><div class="poster"><img src="expansion/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div><div><h3><em>03</em>宇宙膨胀和波长<svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></h3><p>保持发射波长不变，切换空间模型，比较接收到的光的波长。</p></div></a>
+</div></section>
+  </section>
+  <section class="wrap secondary-page" id="terms">
+    <h2>概念索引</h2><p>点选链接，在对应的演示中观察这些现象。</p>
+    <dl>
+      <div><dt>公转周期</dt><dd>一个天体绕另一个天体运行一周所需的时间。</dd><dd><a href="saturn-rings/index.html#shear">内外环的周期<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>潮汐力</dt><dd>同一物体各部分受到的引力大小或方向不同，因而产生的相对拉伸或挤压作用。</dd><dd><a href="blackhole/tde.html">恒星的潮汐瓦解<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>轨道共振</dt><dd>当公转周期之比接近简单的整数比时，反复出现的引力扰动可能累积，明显改变轨道。</dd><dd><a href="saturn-rings/index.html#mimas">土卫一与 B 环<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>引力助推</dt><dd>探测器飞掠运动中的行星时，受其引力作用而转向，相对太阳的速度大小也可能改变。</dd><dd><a href="voyager/index.html#jupiter">旅行者飞掠木星<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>吸积盘</dt><dd>气体等物质绕中心天体旋转，并逐渐向内流动时形成的盘状结构。</dd><dd><a href="gargantua/index.html#pole">正面观察吸积盘<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>事件视界</dt><dd>黑洞周围的一道边界。从边界以内发出的光无法到达无限远处。</dd><dd><a href="collapse/index.html#horizon">视界的形成与扩展<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>光行差</dt><dd>由于观测者的运动，同一束光在不同运动状态的观测者看来，来自不同方向。</dd><dd><a href="starflight/index.html#aberration">飞船上的星空<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>红移</dt><dd>接收到的光比发射时波长更长的现象。宇宙膨胀是产生红移的一种原因。</dd><dd><a href="expansion/index.html#light">光的波长变化<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>引力波</dt><dd>时空的微小扰动向外传播。两颗中子星相互绕转并逐渐接近时会发出引力波。</dd><dd><a href="gw170817/index.html#tidal">双中子星旋近<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>宇宙微波背景</dt><dd>来自早期宇宙的辐射。随着宇宙膨胀，它的波长被拉长，今天主要分布在微波波段。</dd><dd><a href="cmb/index.html#sky">全天温度分布<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>概率密度</dt><dd>描述在某一位置附近、单位体积内找到粒子的可能性。比较时要取相同大小的体积。</dd><dd><a href="particle-zoo/index.html#atom">氢原子的电子分布<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+      <div><dt>中微子振荡</dt><dd>中微子有不同的类型。它在传播时，被测为某一类型的概率会随距离和能量变化。</dd><dd><a href="neutrino/index.html#sun">太阳中微子的类型<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></dd></div>
+    </dl>
+  </section>
 </main>
-<footer>
-  <div class="hr"></div>
-  各项演示可在支持 WebGL 2 的浏览器中运行。<br>
-
-  <a href="https://github.com/zhaopuyuan001-lgtm/cosmos-visualizations">GitHub</a> · 与 Claude 共同建造 · 2026
-</footer>
-<script>
-'use strict';
-(()=>{ // 静态星空(PCG 逐索引哈希,零动画零耗电)
- const cv=document.getElementById('sky'),ctx=cv.getContext('2d');
- const draw=()=>{
-  const w=cv.width=innerWidth*devicePixelRatio,h=cv.height=Math.max(innerHeight,document.body.scrollHeight)*devicePixelRatio;
-  cv.style.width=innerWidth+'px';cv.style.height=(h/devicePixelRatio)+'px';
-  ctx.clearRect(0,0,w,h);
-  const hash=i=>{let x=(i>>>0)*747796405+2891336453;x>>>=0;x=((x>>>((x>>>28)+4))^x)>>>0;x=(x*277803737)>>>0;return((x>>>22)^x)>>>0;};
-  const N=Math.round(w*h/9000);
-  for(let i=0;i<N;i++){
-   const a=hash(i*3),b=hash(i*3+1),c=hash(i*3+2);
-   const x=(a/4294967296)*w,y=(b/4294967296)*h,t=c/4294967296;
-   const r=t<.85?.7+t:1.4+t*1.6,al=.12+.55*Math.pow(t,3);
-   ctx.beginPath();ctx.arc(x,y,r,0,7);
-   ctx.fillStyle=`rgba(${200+Math.round(55*t)},${215+Math.round(30*(1-t))},255,${al})`;ctx.fill();}
- };
- draw();addEventListener('resize',draw);
-})();
-</script>
+<footer><div class="wrap">
+  <div><strong>宇宙可视化</strong> <a href="https://github.com/zhaopuyuan001-lgtm/cosmos-visualizations">GitHub <svg class="icon arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></div>
+  <p>封面取自演示的实时渲染。请使用支持 WebGL 2 的浏览器。<br>2026 · 与 Claude、Codex 共同制作</p>
+  <a class="up" href="#top">回到顶部 <svg class="icon arrow-up" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+</div></footer>
+<dialog aria-labelledby="guide-title">
+  <button class="close" aria-label="关闭观察指南" autofocus><svg class="icon x" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="eyebrow">观察指南</div>
+  <h2 id="guide-title"></h2><div class="body"></div>
+  <a class="start"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>打开演示</a>
+</dialog>
 </body>
 </html>

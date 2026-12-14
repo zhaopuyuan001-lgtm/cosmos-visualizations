@@ -58,6 +58,17 @@ WebGL 2 的变换反馈按固定步长推进示踪粒子，三个画质档分别
 - `node milkomeda/verify.mjs` 核验成对初值、无阻尼守恒量、减半步长收敛性和轨道事件。
 - `python3 milkomeda/verify_web.py` 用本机 Chrome 和 Playwright 比较 CPU 与 GPU 的示踪星位置，检查回看、交互、两种轨道与多种屏幕布局。
 
+## 第四作 · 相对论性运动中的星空
+
+[单文件演示](starflight/index.html)模拟沿织女星方向的 25 光年直线航程。两分钟的进度条与飞船固有时间成正比。点击星名可跟踪该星的视方向、多普勒因子和可见光亮度。“静止对照”取当前位置、速度为零的观测者。“模型与设置”中的速度实验固定当前位置，原进度条改为调节快度，范围对应 0 至 0.9999 c。退出实验后恢复原航程。可使用 `#departure`、`#aberration`、`#midpoint`、`#braking` 或 `#arrival` 定位。
+
+飞船先加速 12.5 光年，再减速 12.5 光年，固有加速度大小为 9.80665 m/s²。按[匀固有加速度运动方程](https://math.ucr.edu/home/baez/physics/Relativity/SR/Rocket/rocket.html)计算，在地球参考系中经过 26.868 年，船上经过 6.440 年。恒星位置固定在地球参考系内，暂不考虑自行、引力与星际消光的变化。终点距织女星约 0.045 光年。
+
+- 星表选自 [Astronexus HYG v4.1](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT)，保留 mag ≤ 9 或 dist ≤ 30 pc 的条目。衍生星表（包括内嵌的 `CATALOG` 和具名星索引）依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。位置、距离、视星等与 B−V 经筛选与量化。每条记录按小端序存储为 10 字节，前三个无符号 16 位整数记录赤经、赤纬和对数距离，后两个有符号 16 位整数记录千分之一星等的亮度和色指数。缺失色指数取 0.64。太阳与织女星等具名星的距离单列。另有 5,316 个条目按无限远处理。
+- 恒星色温采用 [Ballesteros（2012）](https://arxiv.org/abs/1201.1809)近似。逐星计算距离平方反比、光行差与多普勒因子，以普朗克谱和明视觉响应函数估计可见光亮度。三维空间中恒星的视差与光行差分开计算。像素亮度经过非线性压缩，定量比较采用模型读数。
+- 银河背景采用 [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/) 的赤道坐标分层 `milkyway_2020_4k.exr`，经平方根编码和 WebP 压缩内嵌。原始制图为 Ernie Wright，NASA/Goddard Space Flight Center Scientific Visualization Studio。Gaia DR2 来自 ESA/Gaia/DPAC。背景按无限远的面源处理，频移用 5,100 K 连续谱近似。
+- `node starflight/verify.mjs` 核验航程导数、洛伦兹变换及逆变换、投影、视差和距离平方反比。运行 `python3 starflight/verify_web.py` 可用 Playwright 和 Chrome 检查 WebGL 画面、时间轴、参考星读数、定点实验以及 12 种屏幕布局。
+
 ## 第五作 · 超新星 SN 1054 与蟹状星云
 
 [单文件演示](sn1054/index.html)以两分钟连续播放 1054 至 2026 年的演化。拖动进度条可回看，拖动画面可旋转视角，滚轮或双指可缩放。使用 `#record`、`#light`、`#ejecta`、`#wind`、`#core`、`#crab` 进入相应位置。支持离线查看。

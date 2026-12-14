@@ -24,7 +24,7 @@ h1 small{display:block;font-size:13px;letter-spacing:5px;color:var(--dim);font-w
 .card{position:relative;display:block;text-decoration:none;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px 16px;transition:transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(3px)}
 .card:hover{transform:translateY(-4px);border-color:rgba(255,210,122,.55);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 26px rgba(255,210,122,.07)}
 .card .no{position:absolute;top:16px;right:18px;font-size:11px;color:var(--dim);letter-spacing:1px;border:1px solid var(--line);border-radius:10px;padding:1px 8px}
-.card:not(.birth):not(.genesis):not(.merger):not(.crab){padding-top:48px}
+.card:not(.birth):not(.genesis):not(.merger):not(.crab):not(.flight){padding-top:48px}
 .card h2{font-size:17.5px;color:var(--gold);font-weight:700;margin-bottom:6px;letter-spacing:.5px}
 .card h2 small{color:var(--dim);font-weight:400;font-size:11.5px;display:block;letter-spacing:1px}
 .card p{font-size:13px;color:var(--tx);opacity:.92;margin-bottom:12px;min-height:58px}
@@ -65,7 +65,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 .merger h2 small,.crab h2 small{color:#ded8cf}
 .card.crab{background:linear-gradient(180deg,transparent 5%,#060b19eb 45%,#0a1020 78%),url("sn1054/cover.webp") center -37px/cover}
 .crab .no{color:#fff0d9;background:#090f21ac}
-.crab h2{margin-top:80px}
+.crab h2,.flight h2{margin-top:80px}
+.card.flight{background:linear-gradient(180deg,transparent 6%,#060b19e6 43%,#0a1020 82%),url("starflight/cover.webp") center -34px/cover}
+.flight .no{color:#fff0d9;background:#090f21ac}
+.flight h2 small{color:#ded8cf}
 @media(max-width:580px){
   main{padding:34px 14px}
   header h1{letter-spacing:3px}
@@ -189,10 +192,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
     <h2>地月系统的潮汐演化<small>EARTH–MOON TIDES</small></h2>
     <p>结合月球激光测距和地质记录，分析月球轨道半径与地球自转周期的变化，检验恒定潮汐耗散参数的适用范围。</p>
     <div class="chips"><span>角动量守恒</span><span>地质记录</span></div></a>
-  <a class="card" href="starflight/"><span class="no">第四作</span>
+  <a class="card flight" href="starflight/index.html"><span class="no">第四作</span>
     <h2>相对论性运动中的星空<small>RELATIVISTIC ABERRATION</small></h2>
-    <p>对星表中 9,096 颗恒星逐一进行洛伦兹变换，计算飞行速度对恒星视位置和观测频率的影响。</p>
-    <div class="chips"><span>光行差</span><span>多普勒效应</span></div></a>
+    <p>沿织女星方向飞行 25 光年，比较飞船与地球系的计时，观察飞行速度和位置对恒星视方向、颜色和亮度的影响。</p>
+    <div class="chips"><span>光行差</span><span>多普勒频移</span><span>时间膨胀</span></div></a>
   <a class="card" href="voyager/"><span class="no">第十五作</span>
     <h2>旅行者探测器的引力助推<small>GRAVITY ASSIST</small></h2>
     <p>用多体引力模型重建旅行者探测器的行星交会轨道，比较飞掠前后的日心速度。</p>

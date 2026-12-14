@@ -10,7 +10,7 @@
 | # | 作品 | 目录 |
 |---|------|------|
 | 1 | 黑洞三部曲（施瓦西轨道 / TDE / GW150914） | `blackhole/` |
-| 2 | 大爆炸创生 | `bigbang/` |
+| 2 | [大爆炸创生 · 宇宙最初五亿年](bigbang/index.html)（热史积分 / 原初核合成示意 / RECFAST / Planck 全天图 / 密度场） | `bigbang/` |
 | 3 | 银河×仙女并合 Milkomeda | `milkomeda/` |
 | 4 | 0.9c 星际漫游 | `starflight/` |
 | 5 | 超新星 SN 1054 → 蟹状星云 | `sn1054/` |
@@ -41,5 +41,13 @@
 
 - `node starbirth/verify.mjs` 从页面读取物理内核，核对解析解、分辨率、守恒量和 JPL Horizons 参照位置。
 - `python3 starbirth/verify_web.py` 用 Python Playwright 与本机 Chrome 验证渲染和交互。设置 `STARBIRTH_SHOTS` 可指定截图目录。
+
+## 第二作 · 大爆炸创生
+
+直接打开 [bigbang/index.html](bigbang/index.html) 即可离线运行。默认播放两分钟，时间轴按光子温度分配镜头时长。暴胀段以相对膨胀倍数展示。后续从 100 GeV 算到宇宙年龄五亿年。页面的“物理读数”列出模型、观测数据来源和画面中的示意部分。
+
+运行 `node bigbang/verify.mjs` 可检查物理时间单调性、原初核合成附近的温度量级、复合红移与声视界，并核验内嵌全天温差图。其球谐系数和复合内核取自第二十作，密度场使用独立的随机初始条件。
+
+运行 `python3 bigbang/verify_web.py` 可用 Python Playwright 与本机 Chrome 检查播放、进度条、转场前后帧差、回看一致性和六种视口的布局。
 
 Built with Claude · 2026

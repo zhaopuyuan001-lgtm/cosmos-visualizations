@@ -79,6 +79,54 @@ footer{display:flex;gap:14px;align-items:center;padding:4px 14px;border-top:1px 
 #splash{position:fixed;inset:0;background:#04060c;z-index:90;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}
 #splash .t{color:var(--gold);font-size:18px;letter-spacing:2px}
 #splash .s{color:var(--dim);font-size:12.5px}
+
+#mobileActions,.mobileNotes{display:none}
+@media(max-width:760px),(max-height:510px) and (max-width:960px){
+ #app{height:100dvh}
+ header{padding:7px 11px;gap:6px;align-items:center}
+ header h1{font-size:15px;margin-right:auto}header h1 small,.hspace,footer{display:none}
+ .tabs{order:2;width:100%;gap:4px}.tab{flex:1;padding:6px 2px;font-size:12px;text-align:center;white-space:nowrap}
+ .hbtn{padding:4px 9px;font-size:12px}
+ #mobileActions{display:flex;gap:9px;flex-shrink:0;align-items:center;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#090f1b;border-top:1px solid var(--line);z-index:9}
+ #mobileActions button{font:500 13px/1.2 -apple-system,"PingFang SC",sans-serif;min-height:38px;flex:1;border-radius:10px;border:1px solid #62769466;background:#121d2f;color:#d5e5f9;cursor:pointer;touch-action:manipulation}
+ #mobileActions #quickAct,#mobileActions [aria-expanded=true]{color:#121622;background:#ffda94;border-color:transparent;font-weight:600}
+ #mobileActions [hidden]{display:none}
+ .mobileNotes{display:block;border-top:1px solid var(--line);margin-top:15px;padding-top:10px;font-size:11px;line-height:1.7;color:var(--dim)}
+ main{position:relative}
+ aside{display:none;position:absolute;bottom:0;right:0;width:100%;max-height:min(56dvh,100%);background:#0d1423fa;z-index:8;border:1px solid #95aacd38;border-bottom:0;border-radius:17px 17px 0 0;padding:16px 18px;box-shadow:0 -14px 42px #0104107d;overflow-y:auto;overscroll-behavior:contain}
+ #app.adjusting aside{display:block}
+ aside .srow{margin:12px 0}aside .srow input{min-width:0}
+ .trow{min-height:30px}
+ #v3d{overflow:hidden}
+ #banner{top:9px;width:max-content;max-width:calc(100% - 24px);font-size:12px;line-height:1.55;border-radius:11px;padding:6px 11px;white-space:normal;text-align:center}
+ #read{font-size:11px;line-height:1.58;left:5px;padding:5px 9px;max-width:96%}
+ #profWrap,#chart,#charts{height:clamp(98px,16vh,138px)}
+ #clocks{top:72px;background:transparent;padding:0 5px}
+ #clocks .cl{font-size:11px;gap:6px}#clocks .cl b{font-size:14px}
+ #clocks .cl small{font-size:10px}
+ #toast{max-width:92vw;width:max-content;white-space:normal}
+ #mcard{padding:16px}
+ @media(orientation:landscape){
+   header{gap:5px;padding:4px 8px}header h1{font-size:13px}
+   .tabs{order:0;width:auto;margin-left:0}.tab{font-size:11px;padding:4px 7px}
+   aside{width:min(370px,71%);max-height:100%;border-radius:14px 0 0 0}
+   #mobileActions{padding:5px 12px}#mobileActions button{min-height:30px;font-size:12px}
+   #profWrap,#chart,#charts{height:79px}
+   #banner{left:auto;right:6px;top:5px;max-width:43%;transform:none;font-size:10px;padding:3px 6px}
+   #clocks{top:8px}#read{font-size:10px;line-height:1.4}
+ }
+
+ #read{top:auto;bottom:4px}#read b{font-size:11px}
+ #cinema{top:68px;right:6px}
+ #tl{height:49px}
+ #vecbox{width:156px;bottom:77px}#vecbox p{font-size:10px}
+ #vec{height:112px}#labvecbox{top:6px;right:6px;width:151px}
+ #labvec{height:130px} #lbls .craft2{transform:translate(-50%,65%)} #lbls .craft,#lbls .craft2{background:#050915bf;padding:0 3px;border-radius:4px}
+ @media(orientation:landscape){
+  #tl{height:45px}#read{top:2px;bottom:auto}
+  #vecbox{bottom:2px;width:134px}#vecbox p{display:none}
+ }
+}
 </style>
 <div id="app">
 <header>
@@ -157,6 +205,41 @@ footer{display:flex;gap:14px;align-items:center;padding:4px 14px;border-top:1px 
   <span>行星根数:JPL 近似平根数(1800–2050) · 飞行:N 体实时积分 · 设计:Lambert 拼接+打靶(见「声明」)</span>
   <span id="fps"></span>
 </footer>
+<div id="mobileActions">
+  <button type="button" id="quickAct" hidden></button>
+  <button type="button" id="openPanel" aria-expanded="false">参数与说明</button>
+</div>
+<script>
+(() => {
+ const app=document.getElementById('app'),toggle=document.getElementById('openPanel'),quick=document.getElementById('quickAct');
+ const actions=["playBtn", "fireBtn", null];
+ const mq=matchMedia('(max-width:760px),(max-height:510px) and (max-width:960px)');
+ let action=null;
+ function panel(state){
+  toggle.setAttribute('aria-expanded',String(state));toggle.textContent=state?'收起面板':'参数与说明';
+  app.classList.toggle('adjusting',state);
+ }
+ const sync=()=>{quick.textContent=action?.textContent||'';quick.hidden=!action};
+ const observer=new MutationObserver(sync);
+ function tab(){
+  panel(false);observer.disconnect();
+  const i=Number(document.querySelector('.tab.on')?.dataset.act||1)-1;
+  action=actions[i]?document.getElementById(actions[i]):null;
+  if(action)observer.observe(action,{childList:true,subtree:true,characterData:true});
+  sync();
+ }
+ toggle.onclick=()=>panel(!app.classList.contains('adjusting'));
+ quick.onclick=()=>{panel(false);action?.click()};
+ const tabs=document.querySelector('.tabs');
+ if(tabs)new MutationObserver(tab).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
+ document.querySelectorAll('aside').forEach(el=>{
+   const note=document.createElement('p');note.className='mobileNotes';
+   note.textContent=document.querySelector('footer span').textContent;el.append(note);
+ });
+ mq.addEventListener('change',tab);tab();
+})();
+</script>
 </div>
 <div id="modal"><div id="mcard"><span id="mx">✕</span><h2 id="mh"></h2><div class="bd" id="mb"></div><div id="mnav"></div></div></div>
 <div id="toast"></div>
@@ -391,7 +474,7 @@ const draw3D=()=>{
  cam.tgt=tgtP.map((v,i)=>lerp(cam.tgt[i],v,.06));
  cam.smoothD=lerp(cam.smoothD||dist,dist*cam.dScale,.06);
  const eye=[cam.tgt[0]+cam.smoothD*Math.cos(cam.el)*Math.cos(cam.az),cam.tgt[1]+cam.smoothD*Math.cos(cam.el)*Math.sin(cam.az),cam.tgt[2]+cam.smoothD*Math.sin(cam.el)];
- const view=M4.look(eye,cam.tgt,[0,0,1]),proj=M4.persp(.8,w/h,.01,1500),vp=M4.mul(proj,view);lastVP=vp;
+ const view=M4.look(eye,cam.tgt,[0,0,1]),proj=M4.persp(innerWidth<=760?2*Math.atan(Math.tan(.8/2)*Math.max(1,1.04*h/w)):.8,w/h,.01,1500),vp=M4.mul(proj,view);lastVP=vp;
  const R=[view[0],view[4],view[8]],U=[view[1],view[5],view[9]];
  const useLine=m=>{gl.useProgram(progLine);gl.uniformMatrix4fv(gl.getUniformLocation(progLine,'uVP'),false,vp);gl.uniformMatrix4fv(gl.getUniformLocation(progLine,'uM'),false,m);gl.uniform1f(gl.getUniformLocation(progLine,'uFade'),1);};
  const bindL=b=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);gl.disableVertexAttribArray(2);};
@@ -469,7 +552,7 @@ const tlScrub=e=>{const r=$('#tl').getBoundingClientRect();const f=clamp((e.clie
 const vrc=$('#vr'),vrx=vrc.getContext('2d');
 const drawVR=()=>{
  const W=vrc.width,H=vrc.height,dp=devicePixelRatio;vrx.clearRect(0,0,W,H);
- const L=48*dp,R2=W-14,T=16*dp,B=H-24*dp;
+ const L=48*dp,R2=W-14,T=16*dp,B=H-(W/dp<650?33:24)*dp;
  const X=r=>L+(Math.log10(clamp(r,.6,130))-Math.log10(.6))/(Math.log10(130)-Math.log10(.6))*(R2-L);
  const Y=v=>B-clamp(v,0,42)/42*(B-T);
  vrx.strokeStyle='rgba(120,150,200,.2)';vrx.beginPath();vrx.moveTo(L,T);vrx.lineTo(L,B);vrx.lineTo(R2,B);vrx.stroke();
@@ -483,7 +566,7 @@ const drawVR=()=>{
  for(let lr=Math.log10(.6);lr<=Math.log10(130);lr+=.02){const r=10**lr;const ve=Math.sqrt(2*MU/r)*KMS;
   lr===Math.log10(.6)?vrx.moveTo(X(r),Y(ve)):vrx.lineTo(X(r),Y(ve));}
  vrx.stroke();vrx.setLineDash([]);
- vrx.fillStyle='rgba(255,106,94,.8)';vrx.fillText('太阳逃逸速度 √(2μ/r) —— 在上方=永别太阳',X(3),Y(Math.sqrt(2*MU/3)*KMS)-6*dp);
+ vrx.fillStyle='rgba(255,106,94,.8)';vrx.fillText(W/dp<650?'太阳逃逸速度':'太阳逃逸速度 √(2μ/r) —— 在上方=永别太阳',X(3),Y(Math.sqrt(2*MU/3)*KMS)-6*dp);
  for(const key of['v1','v2']){const s2=SIM[key];if(!s2||s2.vr.length<2)continue;
   const c=key==='v2'?'#ffd27a':'#37e0c8';
   vrx.strokeStyle=c;vrx.lineWidth=(key===S.craft?2:1.1)*dp;vrx.globalAlpha=key===S.craft?1:.5;

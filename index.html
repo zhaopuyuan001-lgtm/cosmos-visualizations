@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>宇宙可视化系列 · A Computed Universe</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffc483' d='M16 0Q17 15 32 16Q17 17 16 32Q15 17 0 16Q15 15 16 0'/></svg>">
-<meta name="description" content="二十一部交互式天体物理可视化：从大爆炸到黑洞蒸发,从夸克到宇宙之网。全部物理真算,无预设动画。">
+<meta name="description" content="二十一部交互式天体物理可视化：从大爆炸到黑洞蒸发,从夸克到宇宙之网。用实时计算、观测数据和示意镜头探索宇宙。">
 <style>
 :root{--bg:#04060c;--panel:rgba(13,18,30,.82);--line:rgba(120,150,200,.15);--gold:#ffd27a;--cyan:#6fd7ff;--teal:#37e0c8;--tx:#d7e3f4;--dim:#8fa3c0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -56,6 +56,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 .birth .sub a{padding:8px 10px}.birth .sub b{font-size:13px}
 @media(max-width:480px){header h1 small{font-size:11px;letter-spacing:clamp(1px,.5vw,2px);white-space:nowrap}}
 @media(max-width:840px){.card.birth{grid-template-columns:1fr}.birth .cover{min-height:200px}.birth .chapters{padding:16px}.birth .sub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card.genesis{background:linear-gradient(180deg,#03051118,#060b19ef 42%,#0a1020 100%),url("bigbang/cover.webp") center 39%/cover}
+.genesis .no{color:#fff0d9;background:#090f21ac}
+.genesis h2{margin-top:40px}
+.genesis h2 small{color:#ded8cf}
 </style>
 </head>
 <body>
@@ -92,10 +96,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
     <h2>膨胀的宇宙<small>SPACE ITSELF STRETCHES</small></h2>
     <p>给所有人的入门课：星系不是在空间里飞散,是空间自己在拉伸。三种膨胀模式、光子红移实验、面包类比——138 亿年宇宙年龄是算出来的。</p>
     <div class="chips"><span>哈勃定律涌现</span><span>光子红移实验</span><span>科普向</span><span class="gate">22/22</span></div></a>
-  <a class="card" href="bigbang/"><span class="no">第二作</span><span class="em">💥</span>
-    <h2>大爆炸创生<small>THE FIRST 380,000 YEARS</small></h2>
-    <p>暴胀、夸克汤、核合成、复合、第一代恒星——五个相位连续演化，温度与标度因子随真实方程流动。</p>
-    <div class="chips"><span>五相位连续演化</span><span>a(t)·T(t) 真算</span><span class="gate">闸门全绿</span></div></a>
+  <a class="card genesis" href="bigbang/index.html"><span class="no">第二作</span>
+    <h2>大爆炸创生<small>COSMOGENESIS</small></h2>
+    <p>从暴胀到第一代恒星，沿时间轴穿过最初五亿年。观察轻元素如何形成、光如何穿透热雾，再展开普朗克卫星的全天温差图。</p>
+    <div class="chips"><span>原初核合成</span><span>Planck 全天图</span><span>三维密度场</span></div></a>
   <a class="card" href="cosmic-web/"><span class="no">第七作</span><span class="em">🕸️</span>
     <h2>宇宙之网<small>ΛCDM COSMIC WEB</small></h2>
     <p>64³ 高斯随机场经 Zel'dovich 近似长成纤维与空洞：210 万粒子在 GPU 里从 z=49 演化到暗能量把结构冻结。</p>

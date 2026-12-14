@@ -109,3 +109,13 @@ WebGL 2 的变换反馈按固定步长推进示踪粒子，三个画质档分别
 
 - `node starbirth/verify.mjs` 从页面读取物理内核，核对解析解、分辨率、守恒量和 JPL Horizons 参照位置。
 - `python3 starbirth/verify_web.py` 用 Python Playwright 与本机 Chrome 验证渲染和交互。设置 `STARBIRTH_SHOTS` 可指定截图目录。
+
+## 第二十二作 · 引力透镜
+
+[单文件演示](lensing/index.html)在两分钟内连续改变光源位置、速度弥散和外剪切。前六段用播放时间排列实验条件，最后一段用观测者测得的天数表示同一次脉冲的到达时延。可从 [双像](lensing/index.html#double)、[爱因斯坦环](lensing/index.html#ring)、[环内质量](lensing/index.html#mass)、[焦散](lensing/index.html#caustic)、[四重像](lensing/index.html#quad)和[时延](lensing/index.html#delay)定位。主画面和小图均可拖动。点按光弧时，程序先反推发光点的位置，再求出该点的不同像。
+
+- 主算例固定透镜红移 0.45 与光源红移 1.8，取平直 ΛCDM 模型，H₀ = 67.4 km/s/Mpc、Ωₘ = 0.315，忽略辐射。距离由径向共动距离积分换算。参数参照 [Planck 2018 VI](https://arxiv.org/abs/1807.06209)，质量换算采用 [IAU 2015 B3](https://arxiv.org/abs/1510.07674) 的标称太阳质量参数。
+- 透镜采用奇异等温球和沿坐标轴的均匀外剪切。角位置满足 β = θ − b θ / |θ| − γ(θₓ, −θᵧ)。在剪切为零时，爱因斯坦角半径 b = 4π(σ/c)² Dₗₛ / Dₛ。剪切非零时，b 仍指球对称部分的角尺度。按 [Finch 等（2002）](https://arxiv.org/abs/astro-ph/0205489)求临界线与焦散，用[费马势差](https://arxiv.org/abs/astro-ph/9606001)换算相对到达时间。像数与时延取光源中心的点源解。扩展星系的亮弧可以彼此相连。
+- 画面按像素反向追踪，星系源面与深场纹理由程序合成，已嵌入网页。金色前景星系的发光轮廓与质量模型分开设置。只对选定的背景星系施加偏折，其他天体为示意。色调映射和闪光标记不用于测光。封面取自演示本身。
+- [观测估算](lensing/index.html#weigh)使用 [Belokurov 等（2007）](https://arxiv.org/abs/0706.2326)报告的另一套数据。马蹄形亮环的直径约为 10″，前景和背景红移分别为 0.444 和 2.379。圆对称近似给出约 29.5 kpc 的投影半径和约 5.4 × 10¹² 个太阳质量的环内投影质量。这里没有拟合[哈勃图像](https://esahubble.org/images/potw1151a/)。
+- `node lensing/verify.mjs` 核对距离、质量、像位置、临界线、焦散和时延。`python3 lensing/verify_web.py` 使用 Playwright 与 Chrome 核对布局、渲染、交互与时间轴。

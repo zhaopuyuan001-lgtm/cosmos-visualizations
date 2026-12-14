@@ -1,6 +1,6 @@
 # 宇宙可视化 · A Computed Universe
 
-21 个天文与物理交互演示。可以拖动时间轴、改变观察角度，也可以在实验中调整参数，比较结果。
+22 个天文与物理交互演示。可以拖动时间轴、改变观察角度，也可以在实验中调整参数，比较结果。
 
 **[打开演示首页](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/)**　·　[全部作品](#全部作品)　·　[模型、数据与核验](METHODS.md)　·　[离线运行](#离线运行)
 
@@ -46,6 +46,7 @@
 
 | 编号 | 在线演示 | 观察任务 |
 | :--: | :-- | :-- |
+| 22 | [引力透镜](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/lensing/index.html) | 拖动背景星系，观察双像怎样连成爱因斯坦环。 |
 | 12 | [黑洞吸积盘成像](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/gargantua/index.html) | 点选亮弧，沿光线反向追踪，找到光在吸积盘上的出发点。 |
 | 04 | [相对论性运动中的星空](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/starflight/index.html) | 在飞船上选一颗星，切换到静止对照，观察它的方向和亮度。 |
 | 01 | [黑洞轨道、潮汐瓦解与并合](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/blackhole/index.html) | 观察恒星靠近黑洞时，朝向黑洞的一侧和背向黑洞的一侧怎样运动。 |

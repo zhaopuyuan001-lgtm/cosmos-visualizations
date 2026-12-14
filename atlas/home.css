@@ -323,3 +323,11 @@ summary { margin-top:10px;color:var(--gold) }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition:none!important;scroll-behavior:auto!important }
 }
+
+/* Keep both edges of the Einstein ring inside the featured image. */
+@media(min-width:991px) {
+  .featured[data-number="22"] .scene img { width:min(64%,1000px);right:calc(50% - min(55%,858px)) }
+}
+@media(max-width:720px) {
+  .showcase .featured[data-number="22"] .scene img { width:98%;top:48% }
+}

@@ -24,7 +24,7 @@ h1 small{display:block;font-size:13px;letter-spacing:5px;color:var(--dim);font-w
 .card{position:relative;display:block;text-decoration:none;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px 16px;transition:transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(3px)}
 .card:hover{transform:translateY(-4px);border-color:rgba(255,210,122,.55);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 26px rgba(255,210,122,.07)}
 .card .no{position:absolute;top:16px;right:18px;font-size:11px;color:var(--dim);letter-spacing:1px;border:1px solid var(--line);border-radius:10px;padding:1px 8px}
-.card:not(.birth):not(.genesis):not(.merger){padding-top:48px}
+.card:not(.birth):not(.genesis):not(.merger):not(.crab){padding-top:48px}
 .card h2{font-size:17.5px;color:var(--gold);font-weight:700;margin-bottom:6px;letter-spacing:.5px}
 .card h2 small{color:var(--dim);font-weight:400;font-size:11.5px;display:block;letter-spacing:1px}
 .card p{font-size:13px;color:var(--tx);opacity:.92;margin-bottom:12px;min-height:58px}
@@ -62,7 +62,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 .card.merger{background:linear-gradient(180deg,transparent 6%,#070c1ae8 45%,#0a1020 80%),url("milkomeda/cover.webp") center -31px/cover}
 .merger .no{color:#fff0d9;background:#090f21ac}
 .merger h2{margin-top:66px}
-.merger h2 small{color:#ded8cf}
+.merger h2 small,.crab h2 small{color:#ded8cf}
+.card.crab{background:linear-gradient(180deg,transparent 5%,#060b19eb 45%,#0a1020 78%),url("sn1054/cover.webp") center -37px/cover}
+.crab .no{color:#fff0d9;background:#090f21ac}
+.crab h2{margin-top:80px}
 @media(max-width:580px){
   main{padding:34px 14px}
   header h1{letter-spacing:3px}
@@ -138,10 +141,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
 
 <div class="sect"><b>恒星演化与致密天体</b></div>
 <div class="grid">
-  <a class="card" href="sn1054/"><span class="no">第五作</span>
+  <a class="card crab" href="sn1054/index.html"><span class="no">第五作</span>
     <h2>超新星 SN 1054 与蟹状星云<small>CRAB NEBULA</small></h2>
-    <p>依据宋代客星可见时长估计光变曲线，用薄壳模型计算抛射物的膨胀半径和速度。</p>
-    <div class="chips"><span>历史记录</span><span>光变曲线</span><span>遗迹膨胀</span></div></a>
+    <p>根据宋代客星记录估计亮度变化，比较蟹状星云中丝状气体与脉冲星风云的膨胀过程。</p>
+    <div class="chips"><span>光变曲线</span><span>同步辐射</span><span>薄壳模型</span></div></a>
   <a class="card" href="pulsar/"><span class="no">第十三作</span>
     <h2>脉冲星的辐射与自转<small>PULSAR EMISSION</small></h2>
     <p>根据磁轴、自转轴和视线的相对方向计算脉冲轮廓，比较蟹状星云脉冲星与毫秒脉冲星的周期。</p>

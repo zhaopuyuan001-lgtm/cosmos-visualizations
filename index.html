@@ -24,7 +24,7 @@ h1 small{display:block;font-size:13px;letter-spacing:5px;color:var(--dim);font-w
 .card{position:relative;display:block;text-decoration:none;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px 16px;transition:transform .18s,border-color .18s,box-shadow .18s;backdrop-filter:blur(3px)}
 .card:hover{transform:translateY(-4px);border-color:rgba(255,210,122,.55);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 26px rgba(255,210,122,.07)}
 .card .no{position:absolute;top:16px;right:18px;font-size:11px;color:var(--dim);letter-spacing:1px;border:1px solid var(--line);border-radius:10px;padding:1px 8px}
-.card:not(.birth):not(.genesis):not(.merger):not(.crab):not(.flight):not(.future){padding-top:48px}
+.card:not(.birth):not(.genesis):not(.merger):not(.crab):not(.flight):not(.future):not(.atlas){padding-top:48px}
 .card h2{font-size:17.5px;color:var(--gold);font-weight:700;margin-bottom:6px;letter-spacing:.5px}
 .card h2 small{color:var(--dim);font-weight:400;font-size:11.5px;display:block;letter-spacing:1px}
 .card p{font-size:13px;color:var(--tx);opacity:.92;margin-bottom:12px;min-height:58px}
@@ -85,6 +85,11 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
  .card.future{padding:150px 18px 19px;background:linear-gradient(0deg,#080e1d 0%,#080e1df7 45%,transparent 73%),url("cosmic-future/cover.webp") center -10px / 100% auto no-repeat,#080e1d}
  .future p{max-width:none}.future h2{font-size:18px}
 }
+.card.atlas{padding-top:134px;background:linear-gradient(180deg,#050b1800 27%,#070e1cd6 43%,#0a1020 62%),var(--cover) center -14px / 100% auto no-repeat,#0a1020}
+.atlas .no{color:#fff1d8;background:#080e1dcc}
+.atlas h2 small{color:#d7dbe3}
+.atlas h2{margin-bottom:8px}
+@media(max-width:721px){.card.atlas{padding-top:clamp(115px,37vw,197px);background-position:center,center clamp(-60px,48px - 15vw,0px)}}
 </style>
 </head>
 <body>
@@ -125,10 +130,10 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
     <h2>早期宇宙的演化<small>EARLY UNIVERSE</small></h2>
     <p>计算宇宙最初五亿年的温度与膨胀率，展示轻元素合成、光子退耦和早期结构形成。</p>
     <div class="chips"><span>原初核合成</span><span>Planck 全天图</span><span>密度场</span></div></a>
-  <a class="card" href="cosmic-web/"><span class="no">第七作</span>
+  <a class="card atlas" style="--cover:url('cosmic-web/cover.webp')" href="cosmic-web/index.html"><span class="no">第七作</span>
     <h2>宇宙大尺度结构的形成<small>COSMIC WEB</small></h2>
-    <p>以高斯随机场为初始条件，采用泽尔多维奇近似计算物质位移，展示纤维状结构和空洞的形成。</p>
-    <div class="chips"><span>ΛCDM</span><span>线性增长因子</span></div></a>
+    <p>从同一初始密度场出发，比较粒子网格法与泽尔多维奇近似对暗物质聚集的预测。</p>
+    <div class="chips"><span>ΛCDM</span><span>粒子网格法</span></div></a>
   <a class="card merger" href="milkomeda/index.html"><span class="no">第三作</span>
     <h2>银河系与仙女座星系的轨道演化<small>MILKY WAY AND ANDROMEDA</small></h2>
     <p>将初始横向速度分别设为 26 和 75 km/s，比较两种情景下的近心距离、星盘形变和恒星轨道。</p>
@@ -160,9 +165,9 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
     <h2>脉冲星的辐射与自转<small>PULSAR EMISSION</small></h2>
     <p>根据磁轴、自转轴和视线的相对方向计算脉冲轮廓，比较蟹状星云脉冲星与毫秒脉冲星的周期。</p>
     <div class="chips"><span>辐射束几何</span><span>脉冲轮廓</span><span>消色散</span></div></a>
-  <a class="card" href="gw170817/"><span class="no">第六作</span>
+  <a class="card atlas" style="--cover:url('gw170817/cover.webp')" href="gw170817/index.html"><span class="no">第六作</span>
     <h2>双中子星并合<small>GW170817</small></h2>
-    <p>以 GW170817 为例，将并合前的引力波频率演化与并合后千新星的光度变化放在同一时间轴上。</p>
+    <p>以 GW170817 为例，计算双星旋近时的引力波频率，并用多波段观测检验千新星光度模型。</p>
     <div class="chips"><span>后牛顿近似</span><span>双组分千新星</span></div></a>
 </div>
 
@@ -184,9 +189,9 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
     <h2>黑洞吸积盘成像<small>ACCRETION DISK IMAGING</small></h2>
     <p>数值积分施瓦西时空中的光线轨迹，分析光线偏折对黑洞阴影和吸积盘多重像的影响。</p>
     <div class="chips"><span>零测地线</span><span>光子球</span></div></a>
-  <a class="card" href="wormhole/"><span class="no">第八作</span>
+  <a class="card atlas" style="--cover:url('wormhole/cover.webp')" href="wormhole/index.html"><span class="no">第八作</span>
     <h2>虫洞时空中的光线传播<small>WORMHOLE LENSING</small></h2>
-    <p>在给定的虫洞度规中追踪光线，计算观测者接近和通过喉部时的视场变化。</p>
+    <p>在假设的 Ellis 虫洞中追踪光线，比较不同喉部长度下的临界角、光线路径和多重像。</p>
     <div class="chips"><span>假设性时空模型</span><span>引力透镜</span></div></a>
 </div>
 
@@ -208,13 +213,13 @@ footer .hr{width:120px;height:1px;background:var(--line);margin:0 auto 18px}
     <h2>旅行者探测器的引力助推<small>GRAVITY ASSIST</small></h2>
     <p>用多体引力模型重建旅行者探测器的行星交会轨道，比较飞掠前后的日心速度。</p>
     <div class="chips"><span>行星交会</span><span>轨道转移</span></div></a>
-  <a class="card" href="saturn-rings/"><span class="no">第十作</span>
+  <a class="card atlas" style="--cover:url('saturn-rings/cover.webp')" href="saturn-rings/index.html"><span class="no">第十作</span>
     <h2>土星环的轨道共振<small>SATURN’S RINGS</small></h2>
-    <p>计算环粒子的轨道，分析土卫一与卡西尼环缝的关系，以及土卫三十五对基勒环缝边缘的扰动。</p>
+    <p>计算土卫一与 B 环外缘的共振位置，比较有无土卫三十五引力时基勒环缝边缘的形态。</p>
     <div class="chips"><span>轨道共振</span><span>环缘波纹</span></div></a>
-  <a class="card" href="particle-zoo/"><span class="no">第九作</span>
+  <a class="card atlas" style="--cover:url('particle-zoo/cover.webp')" href="particle-zoo/index.html"><span class="no">第九作</span>
     <h2>基本粒子与相互作用<small>PARTICLE PHYSICS</small></h2>
-    <p>用概率密度展示氢原子的量子态，介绍标准模型中的基本粒子、夸克禁闭和 β 衰变。</p>
+    <p>比较氢原子的七种定态，计算夸克组合的电荷，模拟自由中子 β 衰变的电子能谱。</p>
     <div class="chips"><span>氢原子轨道</span><span>标准模型</span></div></a>
 </div>
 

@@ -80,6 +80,30 @@ WebGL 2 的变换反馈按固定步长推进示踪粒子，三个画质档分别
 - `node sn1054/verify.mjs` 检查时间映射、星等换算、速度和功率的数值导数、薄壳能量上限与步长收敛性。
 - `python3 sn1054/verify_web.py` 使用 Playwright 和 Chrome 检查实际渲染、回看一致性、图层、时间轴、模型参数与 12 种屏幕尺寸。
 
+## 第六至第十作
+
+每个目录包含可离线运行的 `index.html`、实时渲染的 `cover.webp`、数值检查 `verify.mjs` 和浏览器检查 `verify_web.py`。例如在仓库根目录运行 `node wormhole/verify.mjs` 与 `python3 wormhole/verify_web.py`，后者使用 Playwright 和 Chrome。每一作均可用同一条两分钟进度条向前或向后拖动。各页的原理部分列出公式、物理假设及来源。
+
+### 第六作 · 双中子星并合
+
+[双星旋近](gw170817/index.html#tidal)与[千新星光度](gw170817/index.html#optical)共用一条时间轴。以 [GW170817](https://arxiv.org/abs/1710.05832) 为例，采用最低阶后牛顿近似，计入宿主星系红移，在两球相接时截断。潮汐形变、喷流和抛射物形态为示意。双组分扩散模型的参数独立选定，未对 [Waxman 等（2018）表 B2](https://academic.oup.com/view-large/121775535) 给出的 19 组光度估计拟合。观测记录页列出误差与偏差。
+
+### 第七作 · 宇宙大尺度结构的形成
+
+[当今的宇宙网](cosmic-web/index.html#today)采用周期边界，边长 100 h⁻¹ Mpc。由 64³ 个粒子和同等分辨率的引力网格计算演化。比较粒子网格法与泽尔多维奇近似时保持初始相位、观测方向和时间不变。可切片或点按测量密度。参数参考 [Planck 2018 VI](https://arxiv.org/abs/1807.06209)。网格间距约 1.56 h⁻¹ Mpc，无法分辨星系内部结构。
+
+### 第八作 · 虫洞时空中的光线传播
+
+[临界像](wormhole/index.html#critical)与[喉部](wormhole/index.html#throat)采用假设的静态球对称时空。以 [Ellis 度规](https://arxiv.org/abs/1204.3710) 为基准，改变圆柱段长度，用 Carlson 对称椭圆积分计算光线方位角，另用径向运动方程复算选定轨迹。镜头位置对应一系列静止观测者。A 侧银河使用 [NASA Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/) 的银河底图，由 Ernie Wright、NASA Goddard Scientific Visualization Studio 制作。Gaia DR2 数据来自 ESA/Gaia/DPAC。B 侧星云及两侧星点由程序生成。
+
+### 第九作 · 基本粒子与相互作用
+
+[氢原子定态](particle-zoo/index.html#atom)以径向分布逆采样和实球谐函数加权绘制，颜色表示波函数符号。各定态间的切换用于比较形状。粒子表和强子电荷参照[粒子数据组资料](https://pdg.lbl.gov/2024/download/db2024.pdf)。[重夸克对静态势](particle-zoo/index.html#potential)采用 Cornell 势示例。[自由中子衰变](particle-zoo/index.html#beta)按三体运动学计算能量分配，谱形使用允许跃迁相空间近似，忽略库仑与辐射等修正。
+
+### 第十作 · 土星环的轨道共振
+
+[土卫一与 B 环](saturn-rings/index.html#mimas)的共振位置根据土星的 J₂、J₄、J₆ 和卫星平均角速度求解。以[卡西尼号研究](https://arxiv.org/abs/0912.3489)与 [PDS 环表](https://pds-rings.seti.org/saturn/saturn_rings_table.html)为依据。[基勒环缝](saturn-rings/index.html#keeler)采用共转系平面 Hill 方程，可切换卫星引力并比较初始缝宽。未求解垂直波动，环面细纹和大气纹理为示意。
+
 ## 第十一作 · 宇宙的长期演化
 
 [单文件演示](cosmic-future/index.html)以两分钟连续展示从现在至 10¹⁰¹ 年后的若干演化时标。进度条采用非匀速时间映射，展开白矮星冷却初期和黑洞蒸发后期。点击曲线可查看公式、假设与来源。“时标对照”按年数的常用对数比较时间，点击任一行可定位。支持离线运行与 `#now`、`#cmb`、`#dwarf`、`#cooling`、`#escape`、`#proton`、`#blackhole`、`#half`、`#comparison` 链接。

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#040713">
-<meta name="description" content="大爆炸创生。沿一条时间轴，从暴胀、原初核合成和最后散射，走到宇宙最初五亿年。">
-<title>大爆炸创生 · 宇宙最初五亿年</title>
+<meta name="description" content="宇宙最初五亿年的热演化、原初核合成、光子退耦和早期结构形成。">
+<title>早期宇宙的演化 · 最初五亿年</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffdc9e' d='M16 0Q17 15 32 16Q17 17 16 32Q15 17 0 16Q15 15 16 0'/></svg>">
 <style>
 :root{color-scheme:dark;--gold:#ffdc9f;--ivory:#fffaf1;--pad:clamp(24px,4.45vw,108px);--dim:#cad1df;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;--mono:"SFMono-Regular",Consolas,monospace}
@@ -145,7 +145,7 @@ dialog a{display:inline;color:#abd6ff;text-decoration:underline;text-underline-o
 <header>
 <a href="../index.html" class="brand" title="回到宇宙可视化系列">
  <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="12" ry="18" transform="rotate(34 22 22)"/><path d="M1 29Q24 21 43 14M22 8Q23 21 33 22Q23 23 22 36Q21 23 11 22Q21 21 22 8" fill="currentColor"/><circle cx="38" cy="13" r="2.4" fill="currentColor"/></svg>
- <span><b>大爆炸创生</b><small>II　COSMOGENESIS</small></span>
+ <span><b>早期宇宙的演化</b><small>II　EARLY UNIVERSE</small></span>
 </a>
 <div class="tools">
  <button id="details" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M2 13H6L9 5L13 19L16 10L18 13H22"/></svg>物理读数</button>
@@ -183,20 +183,20 @@ dialog a{display:inline;color:#abd6ff;text-decoration:underline;text-underline-o
 <p id="error" hidden role="alert"></p>
 <dialog id="info" aria-labelledby="about">
 <button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
-<div class="over">COSMOGENESIS　 /　 II</div>
-<h2 id="about">这一刻的宇宙</h2>
+<div class="over">EARLY UNIVERSE　 /　 II</div>
+<h2 id="about">物理量与模型说明</h2>
 <section id="data"></section>
-<h3>如何读这条时间轴</h3>
+<h3>播放时间与宇宙年龄</h3>
 <p>全片两分钟。拖动进度条可逐帧回看，点击刻度可直达相应年代。每段的播放速度不同，屏幕上的宇宙年龄才是物理时间。点击左上角返回目录。</p>
-<h3>空间怎样变大</h3>
+<h3>尺度因子与宇宙年龄</h3>
 <p>暴胀镜头选取六个 e 折，距离随 eᴺ 增长。亮纹和光点示意空间起伏，镜头压缩了放大倍率。暴胀持续多久、怎样过渡到热宇宙仍有不确定性，画面略过再加热，随后从 100 GeV 开始计时。</p>
 <p>热宇宙阶段按共动熵守恒求尺度因子 a，再对 dt = d ln a / H 积分。高温区采用 <a href="https://arxiv.org/abs/1803.01038" target="_blank" rel="noopener">Saikawa 与 Shirai 的有效自由度拟合</a>，低温区使用 <a href="https://arxiv.org/abs/1807.06209" target="_blank" rel="noopener">Planck 2018</a> 平直 ΛCDM 参数，今天 a = 1。温度指光子温度。</p>
-<h3>热雾中的声波</h3><p>圆弧示意几个密度起伏向四周传出的声波。半径按光子与重子紧密耦合时的声速积分，显示共动声视界。默认视野的纵向跨度为 440 共动兆秒差距。</p>
-<h3>哪些画面来自观测</h3>
-<p>核子大小、配色和聚合路径为示意，未求解完整的<a href="https://pdg.lbl.gov/2024/reviews/rpp2024-rev-bbang-nucleosynthesis.pdf" target="_blank" rel="noopener">原初核反应网络</a>。热雾、亮纹和光点为艺术表现。复合段沿用第二十作的 RECFAST 计算，按光子免于再次散射的概率逐渐显出温差图。</p>
+<h3>光子与重子混合流体中的声波</h3><p>圆弧示意几个密度起伏向四周传出的声波。半径按光子与重子紧密耦合时的声速积分，显示共动声视界。默认视野的纵向跨度为 440 共动兆秒差距。</p>
+<h3>观测数据与示意图</h3>
+<p>核子大小、配色和聚合路径为示意，未求解完整的<a href="https://pdg.lbl.gov/2024/reviews/rpp2024-rev-bbang-nucleosynthesis.pdf" target="_blank" rel="noopener">原初核反应网络</a>。等离子体的纹理、亮纹和光点为艺术表现。复合段沿用第二十作的 RECFAST 计算，按光子免于再次散射的概率逐渐显出温差图。</p>
 <p>椭圆是今天观测到的全天球投影。数据来自 <a href="https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/" target="_blank" rel="noopener">ESA / Planck Collaboration，PR3 SMICA-noSZ</a> 修补版温度图，保留球谐阶数 ℓ = 2–480，按 3 μK 量化。冷暖为增强色，可切换到相对于 2.7255 K 均温的实际对比度。<a href="../cmb/index.html">深入了解微波背景 ↗</a></p>
-<h3>第一代恒星在哪里诞生</h3>
-<p>尾声取独立的 6 h⁻¹ Mpc 共动区域，用 64³ 高斯场、BBKS 传递函数和泽尔多维奇近似计算物质位移，采用物质与暗能量背景的线性增长因子。云纹增强了密度对比。星光按高密度区示意，<a href="https://science.nasa.gov/asset/webb/first-stars-timeline-of-the-universe/" target="_blank" rel="noopener">第一代恒星的确切诞生时间仍未确定</a>。</p>
+<h3>早期结构形成</h3>
+<p>结构形成阶段选取独立的 6 h⁻¹ Mpc 共动区域，用 64³ 高斯场、BBKS 传递函数和泽尔多维奇近似计算物质位移，采用物质与暗能量背景的线性增长因子。云纹增强了密度对比。星光按高密度区示意，<a href="https://science.nasa.gov/asset/webb/first-stars-timeline-of-the-universe/" target="_blank" rel="noopener">第一代恒星的确切诞生时间仍未确定</a>。</p>
 </dialog>
 <script id="space" type="x-shader/x-fragment">#version 300 es
 precision highp float;
@@ -1128,22 +1128,22 @@ function render(t,m){
 
 
 const chapters=[
- [0,'INFLATION','空间在膨胀','在暴胀模型中，整个空间急剧伸展。任取两处随空间一起运动的标记，它们之间的距离都会成倍增长。'],
- [.062,'PRIMORDIAL FLUCTUATIONS','微小的起伏','亮纹标出被放大的微小起伏。亿万年后，物质会在密度稍高的地方聚集，星系由此诞生。'],
- [.125,'QUARK–GLUON PLASMA','炽热的夸克海','暴胀结束，宇宙经历再加热。此时温度极高，夸克和胶子还没有被束缚在质子和中子之中。'],
- [.211,'HADRON FORMATION','夸克被束缚','空间膨胀，温度下降。夸克逐渐被束缚在强子内部，其中就有构成原子核的质子和中子。'],
- [.307,'WEAK FREEZE-OUT','最初的几秒','质子和中子之间的转化渐渐跟不上宇宙膨胀。高能光子仍能拆散刚结合的氘核。'],
- [.359,'NUCLEOSYNTHESIS','最轻的原子核','温度降到约十亿开尔文，氘核终于能保存下来。核反应沿多条路径继续，把大部分中子锁进氦核。'],
- [.423,'THE PRIMORDIAL ELEMENTS','氢和氦留下来','最初几分钟的核反应接近尾声。按普通物质的质量计算，约四分之三是氢，四分之一是氦。'],
- [.467,'PHOTON–BARYON FLUID','光还走不远','电子四处游离，光子频繁受到散射。在不透明的热雾中，光和普通物质一起振荡，声波向外传播。'],
- [.52,'MATTER DOMINATION','物质占了上风','膨胀使光的波长变长，光子能量也随之下降。物质的能量密度开始超过辐射，圆弧标出了声波传到的距离。'],
- [.571,'RECOMBINATION','宇宙渐渐透明','电子与原子核结合，形成中性原子。自由电子越来越少，越来越多的光子从此可以一路抵达今天。'],
- [.634,'LAST SCATTERING','最古老的光','这束光今天仍遍布天空，称为宇宙微波背景。全天图上的冷暖色，显示普朗克卫星测得的微小温差。'],
- [.73,'THE DARK AGES','无星的年代','膨胀把余辉拉向红外波段，夜空渐暗。星光还没亮起，引力已在暗处把物质聚到一起。'],
- [.844,'COSMIC DAWN','第一缕星光','密度较高的地方，气体汇入暗物质晕，冷却并坍缩。第一代恒星在这样的环境中点亮。'],
- [.944,'THE FIRST GALAXIES','星系初现','最早的星系逐渐生长。沿着明暗交织的物质分布，越来越多的恒星照亮周围的氢气。']
+ [0,'INFLATION','宇宙暴胀','暴胀模型假设早期宇宙经历了短暂的加速膨胀。图中两个共动标记之间的物理距离随尺度因子增大。'],
+ [.062,'PRIMORDIAL FLUCTUATIONS','原初密度扰动','暴胀期间，微小起伏的物理尺度迅速增大。这些起伏为后来星系和大尺度结构的形成提供了初始条件。'],
+ [.125,'QUARK–GLUON PLASMA','夸克胶子等离子体','再加热后的宇宙温度极高。夸克和胶子处于退禁闭状态，尚未形成质子和中子等强子。'],
+ [.211,'HADRON FORMATION','强子的形成','随着宇宙膨胀，等离子体温度降低。夸克结合成强子，其中包括质子和中子。'],
+ [.307,'WEAK FREEZE-OUT','弱相互作用冻结','质子与中子相互转化的速率逐渐低于宇宙膨胀率。此时高能光子仍可使新形成的氘核分解。'],
+ [.359,'NUCLEOSYNTHESIS','原初核合成','温度降至约十亿开尔文时，氘核得以大量保留。后续核反应使大部分剩余中子结合到氦核中。'],
+ [.423,'PRIMORDIAL ABUNDANCES','氢和氦的原初丰度','原初核合成结束时，按普通物质的质量计算，氢约占 75%，氦约占 25%，另有少量其他轻核。'],
+ [.467,'PHOTON–BARYON FLUID','光子与重子的耦合','光子频繁地与自由电子发生散射。光子和普通物质紧密耦合，密度扰动以声波的形式传播。'],
+ [.52,'MATTER DOMINATION','物质主导时期','随着宇宙膨胀，辐射能量密度比物质能量密度下降得更快，二者的相对大小发生反转。圆弧表示声波传播的距离。'],
+ [.571,'RECOMBINATION','氢复合与光子退耦','电子与质子结合形成中性氢。自由电子密度下降，光子在两次散射之间能传播的距离随之增加。'],
+ [.634,'LAST SCATTERING','宇宙微波背景','最后散射后的光子随宇宙膨胀发生红移，今天主要在微波波段被观测到。图中颜色表示普朗克卫星测得的温度偏差。'],
+ [.73,'DARK AGES','宇宙黑暗时代','从氢复合到第一代恒星形成之间，宇宙中主要是中性气体和暗物质。引力使密度较高的区域继续聚集物质。'],
+ [.844,'FIRST STARS','第一代恒星的形成','气体在暗物质晕内聚集、冷却并坍缩。图中的光点示意可能形成恒星的高密度区域。'],
+ [.944,'EARLY GALAXIES','早期星系的形成','恒星逐渐聚集成早期星系。大质量恒星发出的紫外辐射使周围的中性氢重新电离。']
 ];
-const marks=[[0,'暴胀'],[.155,'夸克海'],[.252,'核子'],[.388,'核合成'],[.52,'热雾'],[.675,innerWidth<650?'余辉':'最古老的光'],[.793,'暗时代'],[.942,'星光']];
+const marks=[[0,'暴胀'],[.155,'夸克'],[.252,'核子'],[.388,'核合成'],[.52,'声波'],[.675,innerWidth<650?'退耦':'最后散射'],[.793,'暗时代'],[.942,'恒星']];
 const track=document.querySelector('.track'),slider=$('scrub'),main=document.querySelector('main'),info=$('info');
 const keyOf=p=>chapters.findLastIndex(c=>p>=c[0]),coarse=matchMedia('(pointer:coarse)').matches;
 let active=-1,lastLegend='',playingBefore=false,dirty=true,last=0,hover=false,skip=null;
@@ -1279,7 +1279,7 @@ window.onkeydown=e=>{
  if(e.key==='Home'||e.key==='End'){e.preventDefault();seek(e.key==='Home'?0:1);if(st.T===1)setPlay(false)}
  if(/^[1-8]$/.test(e.key))jump(marks[+e.key-1][0]);
 };
-window.onresize=()=>{markButtons[5].textContent=innerWidth<650?'余辉':'最古老的光';dirty=true};
+window.onresize=()=>{markButtons[5].textContent=innerWidth<650?'退耦':'最后散射';dirty=true};
 canvas.onwebglcontextlost=e=>{e.preventDefault();setPlay(false);$('error').hidden=false;text('error','图形上下文中断，恢复后将重新载入。')};
 canvas.onwebglcontextrestored=()=>location.reload();
 document.onvisibilitychange=()=>{last=performance.now()};

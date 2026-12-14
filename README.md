@@ -1,37 +1,34 @@
 # 宇宙可视化系列 · A Computed Universe
 
-二十一部交互式天体物理可视化，从大爆炸到黑洞蒸发，从夸克到宇宙之网。
-
-**没有一帧是预先做好的动画** —— 每一页都在浏览器里实时求解真实的物理方程（测地线 / N 体 / ODE / 波函数），
-配有独立 Node 数值内核对拍与无头浏览器验证闸门；能算的一定真算，不能算的在各页「声明」里逐条列明。
+本系列包含 21 项交互演示，涵盖宇宙学、恒星演化、引力与轨道动力学、粒子物理。各页在浏览器中完成数值计算和图像渲染。
 
 在线访问：https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/
 
 | # | 作品 | 目录 |
 |---|------|------|
-| 1 | 黑洞三部曲（施瓦西轨道 / TDE / GW150914） | `blackhole/` |
-| 2 | [大爆炸创生 · 宇宙最初五亿年](bigbang/index.html)（热史积分 / 原初核合成示意 / RECFAST / Planck 全天图 / 密度场） | `bigbang/` |
-| 3 | 银河×仙女并合 Milkomeda | `milkomeda/` |
-| 4 | 0.9c 星际漫游 | `starflight/` |
-| 5 | 超新星 SN 1054 → 蟹状星云 | `sn1054/` |
-| 6 | 中子星并合 GW170817 | `gw170817/` |
-| 7 | 宇宙之网 ΛCDM | `cosmic-web/` |
-| 8 | 穿越虫洞 Morris–Thorne | `wormhole/` |
-| 9 | 万物之砖 · 粒子动物园 | `particle-zoo/` |
-| 10 | 土星环交响曲 | `saturn-rings/` |
-| 11 | 宇宙未来年表 | `cosmic-future/` |
-| 12 | Gargantua 吸积盘 | `gargantua/` |
-| 13 | 脉冲星灯塔 | `pulsar/` |
-| 14 | 膨胀的宇宙（科普向） | `expansion/` |
-| 15 | 旅行者弹弓 · 大巡游 | `voyager/` |
-| 16 | 奥本海默坍缩 · 黑洞的诞生 | `collapse/` |
-| 17 | 三体舞蹈与乱纪元 · 周期解画廊+混沌 | `trisolaris/` |
-| 18 | 地月潮汐离婚 · 潮汐演化+地质锚 | `tides/` |
-| 19 | 幽灵粒子 · 中微子(太阳 MSW / 振荡实验室 / Super-K / SN 1987A) | `neutrino/` |
-| 20 | 最古老的光 · 微波背景(雾散了 / 完美黑体 / 原初声波 / 婴儿照 / 调一个宇宙) | `cmb/` |
-| 21 | [恒星的诞生 · 从分子云到太阳系](starbirth/index.html)（云核坍缩 / 原恒星吸积 / 黏性盘开隙 / 星子聚合 / JPL 轨道） | `starbirth/` |
+| 1 | 黑洞轨道、潮汐瓦解与并合 | `blackhole/` |
+| 2 | [早期宇宙的演化](bigbang/index.html) | `bigbang/` |
+| 3 | [银河系与仙女座星系的轨道演化](milkomeda/index.html) | `milkomeda/` |
+| 4 | [相对论性运动中的星空](starflight/index.html) | `starflight/` |
+| 5 | [超新星 SN 1054 与蟹状星云](sn1054/index.html) | `sn1054/` |
+| 6 | [双中子星并合](gw170817/index.html) | `gw170817/` |
+| 7 | [宇宙大尺度结构的形成](cosmic-web/index.html) | `cosmic-web/` |
+| 8 | [虫洞时空中的光线传播](wormhole/index.html) | `wormhole/` |
+| 9 | [基本粒子与相互作用](particle-zoo/index.html) | `particle-zoo/` |
+| 10 | [土星环的轨道共振](saturn-rings/index.html) | `saturn-rings/` |
+| 11 | [宇宙的长期演化](cosmic-future/index.html) | `cosmic-future/` |
+| 12 | [黑洞吸积盘成像](gargantua/index.html) | `gargantua/` |
+| 13 | [脉冲星的辐射与自转](pulsar/index.html) | `pulsar/` |
+| 14 | [宇宙膨胀与红移](expansion/index.html) | `expansion/` |
+| 15 | [旅行者探测器的引力助推](voyager/index.html) | `voyager/` |
+| 16 | [球对称引力坍缩](collapse/index.html) | `collapse/` |
+| 17 | [三体问题的周期解与混沌](trisolaris/index.html) | `trisolaris/` |
+| 18 | [地月系统的潮汐演化](tides/index.html) | `tides/` |
+| 19 | [中微子振荡与探测](neutrino/index.html) | `neutrino/` |
+| 20 | [宇宙微波背景](cmb/index.html) | `cmb/` |
+| 21 | [恒星与行星系统的形成](starbirth/index.html)（云核坍缩 / 原恒星吸积 / 黏性盘开隙 / 星子聚合 / JPL 轨道） | `starbirth/` |
 
-全部单文件 WebGL2，无外部依赖；45fps 帽 + 省电档，笔记本友好。
+运行环境为支持 WebGL 2 的浏览器。
 
 ### 第二十一作 · 本地运行与核验
 
@@ -42,12 +39,23 @@
 - `node starbirth/verify.mjs` 从页面读取物理内核，核对解析解、分辨率、守恒量和 JPL Horizons 参照位置。
 - `python3 starbirth/verify_web.py` 用 Python Playwright 与本机 Chrome 验证渲染和交互。设置 `STARBIRTH_SHOTS` 可指定截图目录。
 
-## 第二作 · 大爆炸创生
+## 第二作 · 早期宇宙的演化
 
 直接打开 [bigbang/index.html](bigbang/index.html) 即可离线运行。默认播放两分钟，时间轴按光子温度分配镜头时长。暴胀段以相对膨胀倍数展示。后续从 100 GeV 算到宇宙年龄五亿年。页面的“物理读数”列出模型、观测数据来源和画面中的示意部分。
 
 运行 `node bigbang/verify.mjs` 可检查物理时间单调性、原初核合成附近的温度量级、复合红移与声视界，并核验内嵌全天温差图。其球谐系数和复合内核取自第二十作，密度场使用独立的随机初始条件。
 
 运行 `python3 bigbang/verify_web.py` 可用 Python Playwright 与本机 Chrome 检查播放、进度条、转场前后帧差、回看一致性和六种视口的布局。
+
+## 第三作 · 银河系与仙女座星系的轨道演化
+
+[单文件作品](milkomeda/index.html)用一条两分钟时间轴呈现未来 100 亿年。切换“并合”和“远掠”时保留同一物理时刻。点击“间距压缩”查看等比例投影，拖动旋转，双指或滚轮缩放。可从 `#passage`、`#tails`、`#return`、`#merge`、`#remnant` 或 `#flyby` 进入指定镜头。
+
+两组情景共用初始间距 780 kpc、径向速度 −110 km/s、星系质量和粒子采样，仅将横向速度从 26 改为 75 km/s。每个星系使用双分量 Plummer 势，两核的相对加速度另加经验阻尼项 `−0.014 Gyr × G(M₁+M₂) v / (r² + (50 kpc)²)^(3/2)`。系统没有纳入其他本星系群成员，演示时刻不代表对真实并合时间的预测。
+
+WebGL 2 的变换反馈按固定步长推进示踪粒子，三个画质档分别使用 65,536、262,144 和 786,432 个粒子。尘带和旋臂亮度由程序化体渲染给出。轨道积分和相机各自独立，近距离交会前会自动取消间距压缩。首页封面取自程序的渲染帧。
+
+- `node milkomeda/verify.mjs` 核验成对初值、无阻尼守恒量、减半步长收敛性和轨道事件。
+- `python3 milkomeda/verify_web.py` 用本机 Chrome 和 Playwright 比较 CPU 与 GPU 的示踪星位置，检查回看、交互、两种轨道与多种屏幕布局。
 
 Built with Claude · 2026

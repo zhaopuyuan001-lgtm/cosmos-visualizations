@@ -1,938 +1,1104 @@
-<title>Milkomeda · 银河系 × 仙女座</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040713">
+<meta name="description" content="银河系与仙女座星系的相对运动。比较两组初始横向速度下的双核距离、潮汐结构和恒星轨道。">
+<title>银河系与仙女座星系的轨道演化</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffdc9e' d='M16 0Q17 15 32 16Q17 17 16 32Q15 17 0 16Q15 15 16 0'/></svg>">
 <style>
-  :root{
-    --ink:#e9ecf5; --dim:#8b93a7; --line:rgba(255,255,255,.14);
-    --panel:rgba(10,12,20,.44); --panelb:rgba(255,255,255,.10);
-    --accent:#8fbfff; --amber:#ffd9a0;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#000;overflow:hidden;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;touch-action:none;}
-  #app{position:fixed;inset:0}
-  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+:root{color-scheme:dark;--gold:#ffdc9f;--ivory:#fffaf1;--pad:clamp(24px,4.45vw,108px);--dim:#cad1df;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;--mono:"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#030510;color:var(--ivory);font:14px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#view,main{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+#view{display:block;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+main{display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .32s;
+ background:linear-gradient(#020410cf,transparent 20%,transparent 48%,#02040c4f 61%,#020410d4 82%,#02040afc),radial-gradient(ellipse 74% 45% at 0% 88%,#02040cc9,transparent)}
+button,a,input{font:inherit;cursor:pointer;color:inherit;pointer-events:auto;touch-action:manipulation}
+button,a{border:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;transition:color .2s,background .2s}
+button{min-width:38px;min-height:38px;white-space:nowrap;border-radius:50px}
+a:hover,button:hover{color:var(--gold)}
+button:hover{background:#ffffff12}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
+header,footer{padding-inline:max(env(safe-area-inset-left),var(--pad)) max(env(safe-area-inset-right),var(--pad))}
+header,.row,.tools,.meter,.controls,.pace{display:flex;align-items:center}
+header,.row,.controls{justify-content:space-between}
+header{padding-top:max(env(safe-area-inset-top),clamp(18px,4.2vh,55px));text-shadow:0 1px 8px #03060f}
+.brand{text-align:left;gap:15px}
+.brand svg{color:var(--gold);height:40px;width:40px;stroke-width:1.1}
+.brand b{display:block;font:600 19px/1.3 var(--serif);letter-spacing:.21em}
+.brand small{font:10px/1.8 var(--mono);color:var(--gold);letter-spacing:.25em}
+.tools{gap:10px}
+.tools button{background:#090f2161;border:1px solid #e7edf935;backdrop-filter:blur(15px)}
+.tools button:hover{background:#020715aa}
+#details{font-size:13px;letter-spacing:.08em;padding:0 16px}
+#details svg{color:var(--gold)}
+footer{padding-bottom:max(16px,calc(3.3vh + env(safe-area-inset-bottom)))}
+.row{align-items:flex-end;gap:28px;text-shadow:0 2px 8px #02040cd9;position:relative}
+article{width:min(37em,51vw)}
+#kind,.over{color:var(--gold);font:500 11px/1.65 var(--mono);letter-spacing:.22em;display:flex;align-items:center;gap:13px}
+#kind:before,.over:before{content:"";background:currentColor;width:34px;height:1px}
+h1{font:600 clamp(39px,3.9vw,75px)/1.36 var(--serif);letter-spacing:.087em;margin:9px 0 12px}
+#story{font-size:clamp(15px,1.12vw,19px);line-height:1.85;letter-spacing:.045em;color:#eef2fb;min-height:3.7em;text-wrap:pretty}
+.meter{gap:clamp(27px,3.2vw,68px);padding:0 0 6px;align-items:flex-end}
+.meter div{text-align:right}
+.meter span{font-size:12px;letter-spacing:.14em;color:var(--dim)}
+.meter b{display:block;font:400 clamp(19px,1.62vw,32px)/1.3 Georgia,var(--serif);font-variant-numeric:tabular-nums;letter-spacing:.02em;margin-top:6px;white-space:nowrap}
+.meter div:first-child b{color:var(--gold)}
+#legend{position:absolute;bottom:calc(100% + 24px);right:0;display:flex;align-items:center;gap:13px;font-size:12px;letter-spacing:.06em;background:#050a19bd;border-radius:5px;padding:6px 12px;backdrop-filter:blur(14px)}
+#legend i{display:inline-block;border-radius:20px;width:8px;height:8px;margin-right:6px}
+#legend button{font-size:inherit;min-height:28px;color:var(--gold)}
+.scale{height:6px;width:80px;border-radius:3px;background:linear-gradient(90deg,#133da6,#66b5df,#f9ebb7,#fb7a36,#ad1004)}
+.track{position:relative;height:36px;margin-top:clamp(14px,3.7vh,54px);--done:0%}
+.track:before,.track:after{position:absolute;top:50%;left:0;content:"";height:2px;background:#e6eefe4a;width:100%}
+.track:after{width:var(--done);background:linear-gradient(90deg,#d69453,var(--gold));box-shadow:0 0 12px #feaa604f}
+#scrub{appearance:none;-webkit-appearance:none;position:absolute;z-index:2;inset:0 0 0 -7px;width:calc(100% + 14px);height:100%;background:transparent;border:0;touch-action:none}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;background:#fff5d7;border:2px solid #ffdc9f;border-radius:50%;width:14px;height:14px;box-shadow:0 0 0 5px #ffca7332,0 0 17px #ffb852}
+#scrub::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--gold)}
+#ticks{position:absolute;inset:0}
+#ticks i{position:absolute;top:calc(50% - 4px);height:10px;width:1px;background:#efeeeeb0}
+#ticks button{position:absolute;top:29px;transform:translateX(-50%);font-size:12px;line-height:1.2;letter-spacing:.11em;padding:4px 8px;min-height:32px;color:#bac3d6}
+#ticks button:first-of-type{transform:translateX(-8px)}
+#ticks button:last-of-type{transform:translateX(-70%)}
+#ticks button[aria-current],#ticks button:hover{color:var(--gold)}
+#peek{position:absolute;transform:translateX(-50%);top:-26px;background:#121828e8;border:1px solid #ffffff24;padding:4px 10px;color:var(--gold);border-radius:5px;font-size:12px;white-space:nowrap;z-index:3}
+.controls{position:relative;padding-top:clamp(32px,4.15vh,60px);color:#ccd4e3}
+.pace{gap:13px}
+#play{background:var(--gold);color:#171524;width:42px;height:42px}
+#play:hover{background:#fff3d9}
+#play svg{fill:currentColor;stroke:none}
+#clock{font:13px var(--mono);font-variant-numeric:tabular-nums}
+#clock span{color:#99a6bd}
+#help{font-size:12px;color:#aab6ca;letter-spacing:.08em}
+#speed{font:14px var(--mono);color:#fff3da;min-width:48px}
+#quality{font-size:13px;letter-spacing:.1em;padding:0 8px}
+#restore,#error{position:fixed;background:#070b16bf;border:1px solid #fff3;padding:8px 15px}
+#restore{bottom:5%;right:4%;opacity:.6;animation:fade 2.6s forwards}#restore:focus,#restore:hover{animation:none;opacity:1}@keyframes fade{0%,60%{opacity:.7}100%{opacity:0}}
+#error{z-index:9;top:35%;left:10%;right:10%;text-align:center;user-select:text}
+dialog{margin:auto;background:#0b1120f5;border:1px solid #ffc4874d;color:#e4ebf5;border-radius:18px;width:min(650px,94vw);max-height:88dvh;padding:clamp(19px,4vw,40px);line-height:1.85;user-select:text}
+dialog::backdrop{background:#0007;backdrop-filter:blur(9px)}
+dialog h2{font:600 29px var(--serif);margin:6px 0 16px}
+dialog h3{font-size:15px;letter-spacing:.1em;color:#ffdc9f;margin:19px 0 6px}
+dialog a{display:inline;color:#abd6ff;text-decoration:underline;text-underline-offset:3px}
+#close{position:absolute;right:16px;top:16px;background:#ffffff0d}
+#data{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;background:#050914;padding:14px;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums;color:#c8d9ed}
+#data b{display:block;font:14px/1.7 var(--mono);color:#ffe3b8}
+@media(max-width:980px){
+ #help{display:none}.meter{flex-direction:column;gap:12px}article{width:62vw}
+ #legend{bottom:calc(100% + 8px)}
+}
+@media(max-width:650px){
+ :root{--pad:5.3vw}
+ header{padding-top:max(17px,env(safe-area-inset-top))}
+ .brand{gap:9px}.brand svg{width:31px;height:31px}.brand b{font-size:16px;letter-spacing:.13em}.brand small{font-size:8px;letter-spacing:.17em}
+ .tools{gap:6px}.tools button{min-width:35px;min-height:35px}
+ #details{padding:0 10px;font-size:12px}#details svg{display:none}
+ .row{display:block}article{width:auto}
+ #kind{font-size:10px}h1{font-size:clamp(28px,8vw,40px);margin:5px 0 7px}
+ #story{font-size:14px;line-height:1.65;min-height:4.95em;letter-spacing:.015em}
+ .meter{flex-direction:row;gap:10px;justify-content:space-between;align-items:center;position:fixed;top:calc(max(17px,env(safe-area-inset-top)) + 62px);left:var(--pad);right:var(--pad)}
+ .meter div:first-child{text-align:left}
+ .meter b{font-size:17px;margin-top:2px}.meter span{font-size:10px}
+ main{background:linear-gradient(#020410e6,#0204106b 16%,transparent 27%,transparent 43%,#020410ac 64%,#020410fc 89%)}
+ #legend{font-size:11px;gap:7px;left:0;right:auto;padding:4px 8px;bottom:calc(100% + 15px)}
+ .scale{width:46px}.track{margin-top:5px}#ticks button{font-size:11px;letter-spacing:0;padding:3px 4px}
+ #ticks button:first-of-type{transform:translateX(-4px)}
+ #ticks button:last-of-type{transform:translateX(-57%)}
 
-  .bar{position:absolute;left:0;right:0;height:0;background:#000;z-index:5;
-    transition:height .6s cubic-bezier(.4,0,.2,1);pointer-events:none}
-  .bar.top{top:0} .bar.bot{bottom:0}
-  body.cine .bar{height:6.5vh}
+ .pace{gap:3px}#play{height:37px;width:37px;margin-right:7px}#clock{font-size:11px}
+ #quality{padding:0 4px}#speed{min-width:36px}#home{min-width:32px}
+ footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}.controls{padding-top:27px}
+}
+@media(max-width:380px){
+ #clock{white-space:nowrap;font-size:10px}#clock span{display:none}.tools{gap:4px}
+ #ticks button:nth-of-type(2){transform:translateX(-30%)}
+ .brand{gap:5px}.brand b{font-size:15px}.brand svg{width:26px}
+}
+@media(max-height:660px) and (orientation:portrait){
+ header{padding-top:9px}.brand small{display:none}
+ .meter{top:54px}.meter b{font-size:15px}
+ #story{font-size:12px}h1{font-size:24px}#kind{display:none}
+ .track{margin-top:0}.controls{padding-top:28px}footer{padding-bottom:6px}
+ #legend{bottom:calc(100% + 6px)}
+}
+@media(max-height:610px) and (orientation:landscape){
+ header{padding-top:max(7px,env(safe-area-inset-top))}.brand small,#help{display:none}
+ .brand svg{width:28px;height:28px}.brand b{font-size:16px}
+ article{width:67vw}.row{display:flex;gap:7px}#kind{display:none}h1{margin:0 0 2px;font-size:24px}#story{font-size:12px;line-height:1.55;min-height:0}
+ .meter{position:static;flex-direction:column;gap:4px;align-items:flex-end;min-width:124px;padding:0}.meter b{font-size:15px;margin:0}.meter span{font-size:10px}.meter div:first-child{text-align:right}
+ .track{margin-top:0;height:28px}#ticks button{top:20px;font-size:11px}
+ .controls{padding-top:22px}footer{padding-bottom:max(3px,env(safe-area-inset-bottom))}
+ #play{width:34px;height:34px;min-width:34px;min-height:34px}
+ #legend{bottom:calc(100% + 5px);right:0;left:auto;padding:2px 8px;font-size:10px}
+ main{background:linear-gradient(#020410a6,transparent 24%,transparent 36%,#020410ac 61%,#020410fc 89%)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-  #hud{position:absolute;top:22px;left:24px;z-index:10;max-width:min(46vw,430px);
-    pointer-events:none;text-shadow:0 1px 18px rgba(0,0,0,.9)}
-  #epoch{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);font-weight:600;opacity:.9}
-  #ename{font-size:clamp(20px,3.2vw,34px);font-weight:600;margin:.18em 0 .05em;letter-spacing:.01em;line-height:1.08}
-  #esub{font-size:13px;color:var(--dim);letter-spacing:.04em;line-height:1.5;max-width:36ch}
-  #stats{margin-top:14px;display:grid;grid-template-columns:auto auto;gap:5px 20px;
-    font-variant-numeric:tabular-nums;font-size:12.5px}
-  #stats .k{color:var(--dim);letter-spacing:.06em}
-  #stats .v{color:var(--ink);text-align:right;font-weight:500}
+/* Milkomeda */
+.brand b{letter-spacing:.11em;white-space:nowrap}
+.brand small{letter-spacing:.31em}
+#routes{display:flex;align-items:center;gap:1px;padding:3px;background:#060c18a1;border:1px solid #d5e4ff33;border-radius:24px;backdrop-filter:blur(10px)}
+#routes button{min-height:31px;padding:0 15px;letter-spacing:.06em;font-size:13px;backdrop-filter:none;border:0;color:#c4cede;background:transparent}
+#routes [aria-pressed="true"]{background:#fee0ac;color:#1a1821}
+#routes button:hover{box-shadow:inset 0 0 0 1px #ffdaa577}
+#extras{position:absolute;right:0;bottom:calc(100% - 26px);display:flex;gap:8px}
+#extras button{border-radius:30px;border:1px solid #d0dfff2b;background:#070e1bc4;color:#cdd9eb;padding:0 13px;font-size:12px;letter-spacing:.04em;min-height:34px;gap:6px}
+#extras svg{width:15px;height:15px}
+#extras button:enabled:hover,#extras button[aria-pressed="true"]{color:#ffe2ac;border-color:#f9d19699}
+#extras button:disabled{cursor:default;pointer-events:none;border-color:transparent;background:transparent}
+#extras button:disabled svg{display:none}
+#extras button#lens{color:#e8d2a9}
+#origin i,#origin i:after{display:block;border-radius:9px;width:9px;height:9px;background:#81d5ff}
+#origin i{margin-right:7px}#origin i:after{content:"";background:#f2a260;transform:translateX(6px)}
+#sunNote{font-size:12px;color:#ffdf98;position:absolute;right:0;bottom:calc(100% - 53px)}
+#modelChart{width:100%;height:auto;aspect-ratio:510/180;margin:15px 0 0;display:block;overflow:visible}
+#data{margin-top:13px}
+#data span{font-size:11px;color:#b3c1d5}
+#info p{margin-bottom:10px}
+#info strong{color:#ffdd9d}
+#info .key{display:flex;justify-content:center;gap:20px;font-size:12px;color:#ffdc9f}
+#info .key span+span{color:#9ad7ff}
+#trail{position:absolute;inset:0;width:100%;height:100%;stroke:#ffdf89;fill:none;opacity:.78;stroke-width:1.45;stroke-linecap:round}
+ #origin b{font-weight:400}
+ #origin[aria-pressed=true] i{display:none}
+ #origin[aria-pressed=true] b{color:#97d8ff}
+ #origin[aria-pressed=true] b span{color:#ffc082}
+ #pins{position:fixed;inset:0;pointer-events:none}
+.pin{position:absolute;display:flex;align-items:center;gap:6px;text-shadow:0 2px 5px #000,0 0 9px #000;font:12px -apple-system,"PingFang SC",sans-serif;letter-spacing:.09em;white-space:nowrap;color:#d5e5fb;transform:translate(-50%,-50%)}
+.pin:before{content:"";width:5px;height:5px;border-radius:50%;background:#88deff;box-shadow:0 0 8px #80cefa}
+#m31:before{background:#ffb573;box-shadow:0 0 8px #ffb579}
+#sunPin{position:absolute;width:17px;height:17px;border-radius:50%;transform:translate(-50%,-50%);border:1px solid #ffda7e;box-shadow:0 0 1px 1px #0507106b,inset 0 0 1px 1px #0507106b}
+#sunPin:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff5aa;box-shadow:0 0 7px 2px #ffe27a}
+#sunPin span{position:absolute;left:23px;top:-4px;color:#ffecb5;background:#10111da8;padding:1px 5px;white-space:nowrap;border-radius:4px;font-size:12px}
+#ticks button:last-of-type{transform:translateX(-80%)}
+.tools button{white-space:nowrap}
+@media(max-width:1050px){
+ article{width:57vw}
+ #extras{bottom:calc(100% + 10px)}
+ #sunNote{bottom:calc(100% + 52px)}
+ #extras button{font-size:12px;padding:0 10px}
+ #help{display:none}
+}
+@media(max-width:680px){
+ :root{--pad:4.7vw}
+ .brand b{font-size:15px;letter-spacing:.02em}.brand svg{width:27px;height:27px}.brand small{letter-spacing:.2em}
+ #routes{padding:2px;gap:0}
+ #routes button{font-size:12px;min-height:28px;padding:0 7px;min-width:0}
+ #full{display:none}
+ #details{padding:0 8px;font-size:11px}
+ .tools{gap:5px}
+ #extras{bottom:calc(100% + 14px);justify-content:flex-start;left:0;right:auto;gap:6px}
+ #extras button{min-height:31px;padding:0 10px;font-size:11px;letter-spacing:0}
+ #sunNote{left:0;bottom:calc(100% + 50px);font-size:11px}
+ .pin{font-size:10px}
+ #ticks button{min-width:0;padding:3px 3px;font-size:11px}
+ #ticks button:nth-of-type(3){display:none}
+ .brand b{font-size:14px}
+ .brand{gap:6px}
+ #ticks button:last-of-type{transform:translateX(-67%)}
+ #ticks button:nth-of-type(2){transform:translateX(-50%)}
+ article{width:auto}
+}
+@media(max-width:399px){
+ .brand svg{display:none}#routes button{padding:0 7px}
+ .brand b{font-size:14px}
+ #extras svg{display:none}#extras button{padding:0 8px}
+}
+@media(max-width:335px){#routes button{padding:0 4px}#details{font-size:11px;padding:0 6px}.tools{gap:3px}}
+@media(max-height:660px) and (orientation:portrait){
+ #extras{bottom:calc(100% + 7px)}#sunNote{bottom:calc(100% + 39px)}
+}
+@media(max-height:610px) and (orientation:landscape){
+ #extras{right:0;left:auto;bottom:calc(100% + 5px);gap:4px}
+ #extras button{min-height:26px;font-size:10px;padding:0 8px}
+ #sunNote{bottom:calc(100% + 33px);font-size:10px}
+ .pin{font-size:10px}
+ article{width:67vw}
+}
+@media(max-width:365px){.brand b{font-size:12px;letter-spacing:0}}
+</style></head>
+<body>
+<canvas id="view" aria-label="两个星系在引力作用下相遇。拖动旋转，滚轮或双指缩放，双击复位。"></canvas>
+<main>
+<header>
+ <a href="../index.html" class="brand" title="返回宇宙可视化系列">
+  <svg viewBox="0 0 44 44"><g transform="rotate(-39 22 22)"><ellipse cx="22" cy="22" rx="21" ry="11"/><ellipse cx="22" cy="22" rx="16" ry="6"/><ellipse cx="22" cy="22" rx="7" ry="2.8" fill="currentColor"/><circle cx="9" cy="30.6" r="2.2" fill="currentColor"/><circle cx="35" cy="13.4" r="1.6" fill="currentColor"/></g></svg>
+  <span><b>银河系与仙女座星系</b><small>III　MW / M31</small></span>
+ </a>
+ <div class="tools">
+ <div id="routes" role="group" aria-label="横向速度情景">
+  <button id="merge" title="初始横向速度 26 km/s" aria-pressed="true">并合</button>
+  <button id="pass" title="初始横向速度 75 km/s" aria-pressed="false">远掠</button>
+ </div>
+ <button id="details" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M2 13H6L9 5L13 19L16 10L18 13H22"/></svg>轨道对照</button>
+ <button id="hide" aria-label="隐藏界面" title="隐藏界面 H"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h10M7 15h10"/></svg></button>
+ <button id="full" aria-label="全屏" title="全屏 F"><svg viewBox="0 0 24 24"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14"/></svg></button>
 
-  #brand{position:absolute;top:22px;right:24px;z-index:10;text-align:right;pointer-events:none;
-    text-shadow:0 1px 18px rgba(0,0,0,.9)}
-  #brand .t{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--dim)}
-  #brand .s{font-size:11px;color:#5a6379}
-
-  /* floating galaxy labels */
-  .glabel{position:absolute;z-index:8;pointer-events:none;font-size:11px;letter-spacing:.22em;
-    text-transform:uppercase;color:var(--dim);text-shadow:0 1px 10px #000;transform:translate(-50%,-50%);
-    transition:opacity .5s;white-space:nowrap}
-  .glabel .dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:7px;vertical-align:1px}
-  #lab1 .dot{background:var(--accent)} #lab2 .dot{background:var(--amber)} #lab3 .dot{background:#fff}
-
-  #deck{position:absolute;left:0;right:0;bottom:0;z-index:12;padding:16px clamp(16px,3vw,34px) 20px;
-    background:linear-gradient(to top,rgba(0,0,0,.72) 0%,rgba(0,0,0,.30) 62%,rgba(0,0,0,0) 100%);}
-  #chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
-  .chip{pointer-events:auto;cursor:pointer;font-size:12px;letter-spacing:.03em;
-    padding:7px 13px;border-radius:999px;border:1px solid var(--panelb);
-    background:var(--panel);color:var(--dim);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
-    white-space:nowrap;transition:.22s;display:flex;gap:8px;align-items:center}
-  .chip:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
-  .chip.on{color:#06121f;background:var(--accent);border-color:var(--accent);font-weight:600}
-  .chip .n{opacity:.6;font-variant-numeric:tabular-nums}
-  .chip.on .n{opacity:.8}
-
-  #tl{position:relative;height:26px;margin:2px 2px 12px;cursor:pointer;pointer-events:auto}
-  #track{position:absolute;top:11px;left:0;right:0;height:4px;border-radius:4px;
-    background:rgba(255,255,255,.12);overflow:hidden}
-  #fill{position:absolute;top:0;left:0;height:100%;border-radius:4px;
-    background:linear-gradient(90deg,#4d79c7,#8fbfff,#ffd9a0,#fff3dd);}
-  .mark{position:absolute;top:6px;width:2px;height:14px;background:rgba(255,255,255,.28);
-    transform:translateX(-1px);border-radius:2px}
-  #head{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;
-    background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(143,191,255,.28),0 2px 10px rgba(0,0,0,.6);}
-
-  #row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .btn{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
-    gap:8px;height:38px;padding:0 15px;border-radius:10px;border:1px solid var(--panelb);
-    background:var(--panel);color:var(--ink);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
-    font-size:13px;transition:.2s;font-family:inherit}
-  .btn:hover{border-color:rgba(255,255,255,.32);background:rgba(20,24,36,.6)}
-  .btn.icon{width:44px;padding:0}
-  .btn.on{background:rgba(143,191,255,.18)}
-  .btn svg{width:15px;height:15px;fill:currentColor}
-  #play{width:52px;height:52px;border-radius:50%;background:var(--accent);color:#06121f;border:none}
-  #play:hover{background:#a8ccff}
-  #play svg{width:19px;height:19px}
-  .seg{display:inline-flex;border:1px solid var(--panelb);border-radius:10px;overflow:hidden;
-    background:var(--panel);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
-  .seg button{pointer-events:auto;cursor:pointer;background:none;border:none;color:var(--dim);
-    font-size:12.5px;padding:9px 12px;transition:.18s;font-family:inherit}
-  .seg button:hover{color:var(--ink)}
-  .seg button.on{background:rgba(143,191,255,.18);color:var(--ink)}
-  .spacer{flex:1 1 auto;min-width:8px}
-  .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:2px}
-
-  #hint{position:absolute;left:50%;bottom:calc(20px + 160px);transform:translateX(-50%);z-index:9;
-    font-size:12px;color:var(--dim);letter-spacing:.05em;pointer-events:none;
-    opacity:0;transition:opacity .8s;text-align:center;text-shadow:0 1px 12px #000}
-  #hint.show{opacity:.85}
-
-  #seek{position:absolute;inset:0;display:none;place-items:center;z-index:14;pointer-events:none}
-  #seek.show{display:grid}
-  #seek div{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);
-    background:rgba(0,0,0,.55);padding:10px 22px;border-radius:999px;border:1px solid var(--panelb)}
-
-  /* physics annotation panel */
-  #phys{position:absolute;right:24px;bottom:96px;z-index:13;width:min(420px,86vw);
-    background:rgba(8,10,18,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-    border:1px solid var(--panelb);border-radius:14px;padding:18px 20px;
-    font-size:12.5px;line-height:1.65;color:var(--dim);display:none}
-  #phys.show{display:block}
-  #phys h3{margin:0 0 8px;font-size:13px;color:var(--ink);letter-spacing:.08em}
-  #phys b{color:var(--ink);font-weight:600}
-  #phys .hon{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-
-  #err{position:absolute;inset:0;display:none;place-items:center;z-index:30;text-align:center;padding:30px}
-  #err.show{display:grid}
-  #err div{max-width:420px;color:var(--dim);font-size:14px;line-height:1.7}
-
-  @media (max-width:640px){ #hud{max-width:72vw} #brand{display:none} .lbl{display:none} }
-</style>
-
-<div id="app">
-  <canvas id="c"></canvas>
-  <div class="bar top"></div>
-  <div class="bar bot"></div>
-
-  <div id="hud">
-    <div id="epoch">—</div>
-    <div id="ename">银河系 × 仙女座</div>
-    <div id="esub"></div>
-    <div id="stats">
-      <span class="k">从今天起 t</span><span class="v" id="s-t">—</span>
-      <span class="k">两核间距</span><span class="v" id="s-sep">—</span>
-      <span class="k">太阳 · 距银心</span><span class="v" id="s-sun">—</span>
-      <span class="k">测试恒星</span><span class="v" id="s-n">—</span>
-    </div>
-  </div>
-
-  <div id="brand">
-    <div class="t">Milkomeda</div>
-    <div class="s">Toomre 受限三体 · 数值积分</div>
-  </div>
-
-  <div id="lab1" class="glabel"><span class="dot"></span>银河系</div>
-  <div id="lab2" class="glabel"><span class="dot"></span>仙女座 M31</div>
-  <div id="lab3" class="glabel" style="opacity:0"><span class="dot"></span>太阳</div>
-
-  <div id="hint">拖拽旋转视角 · 滚轮推近 · 双击回自动运镜 · 拖时间轴穿越 40 亿年 · 空格播放</div>
-  <div id="seek"><div>重演宇宙 · 推演中…</div></div>
-
-  <div id="phys">
-    <h3>这底下算的是什么（物理说明）</h3>
-    <b>严格计算：</b>两星系核 = 软化双组分势（晕+核球，转速曲线校准到 ~220 km/s 平坦），核轨道 leapfrog 数值积分；每颗恒星是<b>受限三体</b>测试粒子（Toomre &amp; Toomre 1972 方法），感受两个星系的真实引力场，GPU 上逐星积分，无预设动画。初值取当前测量：M31 距离 780 kpc、径向 −110 km/s、切向 ~35 km/s。
-    <div class="hon"><b>诚实近似：</b>恒星间无自引力、无气体/恒星形成；并合靠<b>唯象动力学摩擦项</b>（Chandrasekhar 式，标定到 van der Marel 2012 时间线：首次交会 ≈3.8 Gyr、并合 ≈7.3 Gyr）；太阳只是一颗测试恒星，结局对轨道相位极敏感，此处仅展示一种实现。</div>
-  </div>
-
-  <div id="deck">
-    <div id="chips"></div>
-    <div id="tl">
-      <div id="track"><div id="fill"></div></div>
-      <div id="head"></div>
-    </div>
-    <div id="row">
-      <button id="play" class="btn" title="播放 / 暂停 (Space)" type="button">
-        <svg id="ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        <svg id="ic-pause" viewBox="0 0 24 24" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-      </button>
-      <button id="replay" class="btn icon" title="回到今天" type="button">
-        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
-      </button>
-      <div class="seg" id="speed">
-        <span class="lbl" style="padding:9px 4px 9px 12px">速度</span>
-        <button data-s="0.5" type="button">0.5×</button>
-        <button data-s="1" class="on" type="button">1×</button>
-        <button data-s="2" type="button">2×</button>
-        <button data-s="4" type="button">4×</button>
-      </div>
-      <div class="spacer"></div>
-      <div class="seg" id="quality">
-        <span class="lbl" style="padding:9px 4px 9px 12px">恒星</span>
-        <button data-q="lo" type="button">6万</button>
-        <button data-q="md" class="on" type="button">26万</button>
-        <button data-q="hi" type="button">80万</button>
-      </div>
-      <button id="physbtn" class="btn" type="button">物理说明</button>
-      <button id="cine" class="btn" type="button">影院比例</button>
-    </div>
-  </div>
-
-  <div id="err"><div id="errmsg"></div></div>
+ </div>
+</header>
+<div id="pins">
+ <svg id="trail" hidden><path/></svg>
+ <span class="pin" id="mw">银河系</span><span class="pin" id="m31">仙女座星系</span>
+ <div id="sunPin" hidden><span>太阳</span></div>
 </div>
+<footer>
+<div class="row">
+ <article><div id="kind"></div><h1></h1><p id="story"></p></article>
+ <div class="meter"><div><span>模拟时间</span><b id="age"></b></div><div><span>双核距离</span><b id="sep"></b></div></div>
+ <div id="extras">
+  <button id="lens" title="切换两星系的显示间距"><svg viewBox="0 0 24 24"><path d="M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5"/></svg><span>间距压缩</span></button>
+  <button id="origin" aria-pressed="false" title="蓝色来自银河系，橙色来自仙女座"><i></i><b>恒星来源</b></button>
+  <button id="sun" aria-pressed="false" title="标出一颗太阳示踪星"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>追踪太阳</button>
+ </div>
+ <div id="sunNote" hidden></div>
+</div>
+<div class="track">
+ <div id="ticks"></div>
+ <input type="range" id="scrub" min="0" max="100000" value="0" aria-label="从现在到一百亿年后的演化进度">
+ <output id="peek" hidden></output>
+</div>
+<div class="controls">
+ <div class="pace">
+  <button id="play" title="播放或暂停 · 空格"><svg viewBox="0 0 24 24"><path id="playicon"/></svg></button>
+  <div id="clock"><b id="elapsed">00:00</b><span>　/　02:00</span></div>
+ </div>
+ <div id="help">拖动旋转视角　·　滚轮缩放　·　空格暂停</div>
+ <div class="pace">
+  <button id="speed" title="切换播放速度">1×</button>
+  <button id="quality" title="切换画质">标准</button>
+  <button id="home" aria-label="重置视角" title="重置视角 R"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1V6M12 18V23M1 12H6M18 12H23"/></svg></button>
+  <button id="replay" aria-label="从头播放" title="从头播放"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.7 7M4 5V11H10"/></svg></button>
+ </div>
+</div>
+</footer>
+</main>
+<button id="restore" hidden>显示界面</button>
+<p id="error" hidden role="alert"></p>
 
-<!-- ============ physics update: MRT pos+vel leapfrog ============ -->
-<script type="text/plain" id="vs-quad">#version 300 es
-void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
-  gl_Position=vec4(p*2.0-1.0,0.0,1.0); }
-</script>
-<script type="text/plain" id="fs-step">#version 300 es
-precision highp float;
-layout(location=0) out vec4 oPos;
-layout(location=1) out vec4 oVel;
-uniform sampler2D uPos, uVel;
-uniform vec3 uN1a, uN2a, uN1b, uN2b;   // nuclei at step start (a) and end (b)
-uniform float uDt;
-// potentials: (GMh, eh^2, GMb, eb^2) per galaxy
-uniform vec4 uG1, uG2;
-vec3 accAt(vec3 p, vec3 c1, vec3 c2){
-  vec3 d1=p-c1; float r1=dot(d1,d1);
-  vec3 d2=p-c2; float r2=dot(d2,d2);
-  float s1=-uG1.x*inversesqrt((r1+uG1.y)*(r1+uG1.y)*(r1+uG1.y))
-           -uG1.z*inversesqrt((r1+uG1.w)*(r1+uG1.w)*(r1+uG1.w));
-  float s2=-uG2.x*inversesqrt((r2+uG2.y)*(r2+uG2.y)*(r2+uG2.y))
-           -uG2.z*inversesqrt((r2+uG2.w)*(r2+uG2.w)*(r2+uG2.w));
-  return s1*d1 + s2*d2;
-}
-void main(){
-  ivec2 tc=ivec2(gl_FragCoord.xy);
-  vec4 P=texelFetch(uPos,tc,0);
-  vec4 V=texelFetch(uVel,tc,0);
-  vec3 p=P.xyz, v=V.xyz;
-  // leapfrog KDK against moving nuclei
-  vec3 a0=accAt(p,uN1a,uN2a);
-  v+=a0*uDt*0.5;
-  p+=v*uDt;
-  vec3 a1=accAt(p,uN1b,uN2b);
-  v+=a1*uDt*0.5;
-  oPos=vec4(p,P.w); oVel=vec4(v,V.w);
-}
-</script>
+<dialog id="info" aria-labelledby="about">
+<button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+<div class="over">MW / M31　 /　 III</div>
+<h2 id="about">横向速度对轨道的影响</h2>
+<p>沿两星系连线的运动决定它们靠近或远离的快慢，垂直于连线的运动则影响它们最近能靠多近。图中两条曲线只改变初始横向速度，竖线对应<strong id="labTime"></strong>。</p>
+<svg id="modelChart" viewBox="0 0 510 180" role="img" aria-label="未来一百亿年，两种情景的双核距离随时间变化"></svg>
+<div class="key"><span>实线　26 km/s · 并合</span><span>虚线　75 km/s · 远掠</span></div>
+<section id="data"></section>
+<h3>观测约束与模型假设</h3>
+<p>两星系今天相隔约 780 千秒差距（kpc），1 kpc 约合 3262 光年。径向速度取 −110 km/s，参照 <a href="https://arxiv.org/abs/1205.6864" target="_blank" rel="noopener">van der Marel 等的测量</a>。横向速度的两个取值用于比较，不能据此推算并合概率。三角座星系、大麦哲伦云和星系质量的不确定性也会改变轨道，详见 <a href="https://www.nature.com/articles/s41550-025-02563-1" target="_blank" rel="noopener">Sawala 等，2025</a>。</p>
+<h3>轨道积分与并合判据</h3>
+<p>两星系都用晕和核球两项 Plummer 势近似。相对轨道采用四阶 Runge–Kutta 积分，步长 50 万年。两核的相对运动另加经验阻尼，近距离交会会损失轨道能量。双核距离降到 5 千秒差距内、直至模拟结束都保持在这一范围内，且持续至少 5 亿年，记为本模型的并合阶段。</p>
+<h3>潮汐尾与太阳示踪星</h3>
+<p>参考 <a href="https://www.giss.nasa.gov/pubs/abs/to03000u.html" target="_blank" rel="noopener">Toomre 与 Toomre 的潮汐模型</a>，浏览器用蛙跳法逐粒子计算两星系引力下的轨迹，步长 200 万年。每个粒子代表一群恒星。没有计算粒子之间的自引力、气体冷却和恒星形成。太阳示踪星的起点距银河中心 8.2 千秒差距，金线显示它最近 6500 万年的轨迹。起始方位不同，去向也可能不同。</p>
+<h3>画面比例与颜色</h3>
+<p>开场特写将两个星系移近以便同框。点击“间距压缩”可看等比例投影。并合情景在第一次交会前恢复等比例，镜头会随时间调整视野。距离读数始终取三维计算值。两分钟覆盖未来一百亿年，近距离交会放慢播放。</p>
+<p>盘面取向为示例。旋臂、尘带、核球光晕与背景星空经过程序化渲染，潮汐结构来自粒子运动。切换“恒星来源”后，蓝色标示来自银河系的粒子，橙色标示来自仙女座的粒子。</p>
+</dialog>
 
-<!-- ============ star render ============ -->
-<script type="text/plain" id="vs-star">#version 300 es
+<script id="advance" type="x-shader/x-vertex">#version 300 es
 precision highp float;
-in float aId;             // real attribute — gl_VertexID's synthetic buffer wraps ~2048 on some drivers
-uniform sampler2D uPos;
-uniform mat4 uVP;
-uniform float uPx;        // pixel scale (viewport height)
-uniform int uW;           // texture width
-out float vBri;
-out float vSize;
-out vec3 vCol;
-float h(float n){ return fract(sin(n)*43758.5453); }
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 vel;
+uniform highp sampler2D orbit;
+uniform vec4 params0,params1;
+uniform vec2 split;
+uniform int first,endStep;
+uniform float dt;
+out vec3 pNext,vHalf;
+vec3 gravity(vec3 p,vec4 g){
+ vec2 r2=dot(p,p)+g.yw;
+ vec2 ir=inversesqrt(r2);
+ return -p*dot(g.xz,ir*ir*ir);
+}
+vec3 acc(vec3 p,int i){
+ vec3 r=vec3(texelFetch(orbit,ivec2(i&127,i>>7),0).rg,0.);
+ return gravity(p-split.x*r,params0)+gravity(p-split.y*r,params1);
+}
 void main(){
-  int iid=int(aId+0.5);
-  ivec2 tc=ivec2(iid % uW, iid / uW);
-  vec4 P=texelFetch(uPos,tc,0);
-  float id=aId;
-  float gal=mod(P.w,2.0);          // 0=MW 1=M31
-  float bulge=step(2.0,P.w);       // >=2 → bulge star
-  gl_Position=uVP*vec4(P.xyz,1.0);
-  float wc=max(gl_Position.w,1.0);
-  // brightness & size distribution: few bright giants, many faint
-  float r=h(id*0.719);
-  float bri=0.34+1.2*pow(r,6.0);
-  bri*=1.0+bulge*0.35;
-  float size=(1.35+1.7*pow(r,9.0))*(1.0+bulge*0.4);
-  gl_PointSize=clamp(size*uPx*260.0/wc, 1.25, 16.0);
-  vSize=gl_PointSize;
-  vBri=bri*clamp(uPx*130.0/wc,0.18,0.75);   // HDR headroom — tonemap shapes the shoulder
-  // palette: MW cool blue-white, M31 warm amber-white; bulges golden
-  vec3 mw   = mix(vec3(0.72,0.82,1.0), vec3(1.0,0.96,0.88), h(id*1.37)*0.55);
-  vec3 m31  = mix(vec3(1.0,0.87,0.66), vec3(0.92,0.94,1.0), h(id*2.11)*0.45);
-  vec3 base = mix(mw,m31,gal);
-  vCol = mix(base, vec3(1.0,0.88,0.62), bulge*0.6);
+ vec3 p=pos,v=vel;
+ if(first==0)v+=.5*dt*acc(p,0);
+ for(int i=first;i<endStep;i++){
+  p+=v*dt;
+  v+=acc(p,i+1)*dt;
+ }
+ pNext=p;vHalf=v;gl_Position=vec4(p,1.);
 }
 </script>
-<script type="text/plain" id="fs-star">#version 300 es
+<script id="space" type="x-shader/x-fragment">#version 300 es
 precision highp float;
-in float vBri; in float vSize; in vec3 vCol;
-out vec4 o;
-void main(){
-  vec2 d=gl_PointCoord-0.5;
-  float r2=dot(d,d);
-  float fall=exp(-r2*11.0);
-  float core=exp(-r2*45.0);
-  // tiny points: flat disc (a sharp gaussian sampled off-peak annihilates 1-2px stars);
-  // large sprites: soft gaussian glow. Blend by on-screen size.
-  float gauss=fall*0.55+core*1.05;
-  float kern=mix(1.0, gauss, smoothstep(1.6,5.0,vSize));
-  o=vec4(vCol*kern*vBri, 1.0);
+precision highp sampler3D;
+in vec2 uv;
+out vec4 color;
+uniform sampler3D field;
+uniform vec2 res,focus,backMove;
+uniform vec3 c0,c1;
+uniform mat3 eye,disc0,disc1;
+uniform float world,tide,twist,blendNuc,origin;
+uniform int samples;
+vec4 cloud(vec3 p){return textureLod(field,p,0.)-.5;}
+float sq(float x){return x*x;}
+float S(float a,float b,float x){return smoothstep(a,b,x);}
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+vec3 sky(vec2 uv0){
+ vec2 q=uv0+backMove;
+ vec4 v=cloud(vec3(q*.34,.13)),w=cloud(vec3(q*.92+.25*v.rg,.1));
+ vec4 s=cloud(vec3(q*3.7+.15*w.rg,.92));
+ float veil=pow(max(0.,.31+v.r+.62*w.b+.27*s.r),3.);
+ return vec3(.00035,.00078,.0022)+veil*mix(vec3(.026,.034,.064),vec3(.08,.04,.032),S(-.16,.23,v.b));
 }
-</script>
-
-<!-- ============ nuclei glow sprites ============ -->
-<script type="text/plain" id="vs-glow">#version 300 es
-precision highp float;
-uniform mat4 uVP;
-uniform vec3 uC;
-uniform float uPx, uScale;
-void main(){
-  gl_Position=uVP*vec4(uC,1.0);
-  float wc=max(gl_Position.w,1.0);
-  gl_PointSize=clamp(uScale*uPx*4200.0/wc, 6.0, 420.0);
-}
-</script>
-<script type="text/plain" id="fs-glow">#version 300 es
-precision highp float;
-uniform vec3 uTint;
-out vec4 o;
-void main(){
-  vec2 d=gl_PointCoord-0.5;
-  float r2=dot(d,d);
-  float g=exp(-r2*26.0)*0.55+exp(-r2*90.0)*0.9;
-  o=vec4(uTint*g,1.0);
-}
-</script>
-
-<!-- ============ background deep field ============ -->
-<script type="text/plain" id="fs-bg">#version 300 es
-precision highp float;
-out vec4 o;
-uniform vec2 uRes;
-uniform vec2 uRot;   // camera yaw/pitch for slow parallax
-float h21(vec2 p){ vec3 p3=fract(vec3(p.xyx)*0.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
-float vn(vec2 p){ vec2 i=floor(p),f=fract(p); vec2 u=f*f*(3.0-2.0*f);
-  return mix(mix(h21(i),h21(i+vec2(1,0)),u.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x),u.y); }
-void main(){
-  vec2 p=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
-  vec2 q=p+uRot*0.15;
-  vec3 col=vec3(0.0);
-  // deep field = clean black + pin stars only (near-black noise reads as blotches)
-  // static pin-point stars, two depth layers
-  for(int L=0;L<2;L++){
-    float sc=mix(38.0,90.0,float(L));
-    vec2 g=q*sc; vec2 ip=floor(g), fp=fract(g);
-    float rr=h21(ip);
-    if(rr>0.978){
-      vec2 sp=vec2(h21(ip+3.7),h21(ip+9.1));
-      float d=length(fp-sp);
-      col+=vec3(0.75,0.8,0.95)*smoothstep(0.06,0.0,d)*(0.35-0.13*float(L));
-    }
+// An optically thin old disk, patchy arm emission, and an absorbing thin layer.
+// Directions are transformed to each galaxy's disk frame before integration.
+vec3 galaxy(vec3 R,vec3 D,float tag,float jit,out vec3 throughput){
+ vec3 amber=vec3(1.,.58,.283),ice=mix(vec3(.082,.354,1.),vec3(.228,.447,1.),tag);
+ float fade=1.-tide;
+ float depth=dot(R,D);
+ vec3 closest=R-D*depth;
+ float radius=length(closest);
+ throughput=vec3(1.);
+ if(radius>10.)return vec3(0.);
+ float thick=.19;
+ vec3 W=vec3(1.,1.,sq(1./thick));
+ float den=dot(D,D*W);
+ float m=-dot(R,D*W)/den;
+ vec3 h=R+D*m;
+ float r=length(h.xy);
+ float bulge=length(closest*vec3(.94,.94,1.13));
+ vec3 core=(amber*exp(-bulge*2.64)*.91+vec3(1.,.687,.37)*.062/(.013+bulge*bulge)+vec3(1.,.9,.54)*5.*exp(-bulge*13.));
+ float er=length(closest*vec3(.72,1.,1.41));
+ core+=blendNuc*vec3(1.,.546,.269)*.32*exp(-.661*er);
+ core*=mix(1.,1.23,tag)*(1.-.56*blendNuc);
+ vec3 light=vec3(0.),halfTrans=vec3(1.);
+ if(fade>.001&&r<8.4){
+  float path=2.12*inversesqrt(den),dz=2.*path/float(samples);
+  float a0=tag*2.1+twist*(1.-.19*tag);
+  mat2 spin=rot(-a0);
+  for(int i=0;i<29;i++){
+   if(i>=samples)break;
+   vec3 p=h+D*(path-dz*(float(i)+jit));
+   float rr=length(p.xy)+.002;
+   float edge=1.-S(4.1,6.1,rr);
+   if(edge<.001)continue;
+   vec2 v=spin*p.xy;
+   float th=atan(v.y,v.x);
+   float wind=mix(3.47,4.82,tag)*log(rr+.38);
+   vec3 g=vec3(v,p.z);
+   vec4 n1=cloud(g*.294+vec3(.68,.79,.241));
+   vec4 n2=cloud(g*.732+.18*n1.agr+vec3(.07,.71,.03));
+   vec4 n3=cloud(g*2.69+.19*n2.gbr);
+   vec4 n4=cloud(g*8.12+.083*n3.bar);
+   float chaos=.82*n1.x+.48*n2.g+.182*n3.b+.124*n4.a;
+   float main=th+wind+chaos+.11*sin(th*3.+rr*1.9);
+   float arm=cos(2.*main);
+   float sub=cos(4.*main-1.42+n1.r*1.92+.65*sin(th*2.-rr));
+   float ring=mix(1.,.57+1.1*exp(-sq((rr-1.95)*2.83)),tag);
+   float blue=(pow(.5+.5*arm,4.)+(.52+.33*tag)*pow(.5+.5*sub,5.)*.76)*ring;
+   float lane=pow(.5+.5*cos(2.*main-.46),10.)+.54*pow(.5+.5*cos(4.*main-2.15),11.);
+   float frag=clamp(.51+1.2*n1.y+1.33*n2.b+.89*n3.r+.75*n4.b,0.,1.72);
+   float knots=max(.0,.54+.81*n1.z+1.61*n2.r+1.4*n3.a+1.15*n4.g);
+   float haze=clamp(.61+n1.z+1.66*n2.z+1.8*n3.b+1.3*n4.g,0.,2.);
+   float radial=exp(-rr*.706)*edge;
+   float disc=S(.23,.94,rr);
+   float z=p.z-.031*n1.g-.022*n2.r;
+   float diffuse=exp(-sq(z/.209));
+   float gas=exp(-sq(z/.073));
+   float dust=exp(-sq((z+.017)/.045))*haze*haze*radial*(.42+3.7*lane)*S(.12,.66,rr)*fade;
+   vec3 trans=exp(-vec3(1.28,1.93,2.87)*dz*dust*19.8);
+   vec3 old=mix(amber,vec3(.64,.733,1.),disc*.64)*(.094+frag*.18)*diffuse;
+   vec3 young=mix(ice,vec3(.89,.886,1.),.46*frag)*blue*(.26+knots*knots)*7.12;
+   vec3 pink=vec3(1.,.063,.16)*pow(max(0.,knots+.44*n3.r-.99),3.)*blue*28.;
+   vec3 bar=vec3(.92,.49,.21)*exp(-sq(v.x/1.22)-sq(v.y/.254))*diffuse*1.2*(1.-.68*tag);
+   light+=throughput*sqrt(trans)*dz*fade*(radial*(old*2.05+disc*gas*(young+pink)*1.67)+bar);
+   throughput*=trans;
+   if(dot(p,D)>0.)halfTrans=throughput;
   }
-  o=vec4(col,1.0);
+ }
+ vec3 col=light+core*mix(vec3(1.),halfTrans,.87);
+ if(origin>0.)col=mix(col,dot(col,vec3(.26,.63,.11))*mix(vec3(.28,.79,1.44),vec3(1.57,.59,.19),tag),.75);
+ return col*(1.-S(6.4,8.6,radius));
+}
+void main(){
+ float jit=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ vec2 v=(uv-focus)*vec2(res.x/res.y,1.);
+ vec3 b=sky(v);
+ vec3 p=eye*vec3(v*world,0.),T0,T1;
+ vec3 a=galaxy(transpose(disc0)*(p-c0)/4.5,transpose(disc0)*eye[2],0.,jit,T0);
+ vec3 c=galaxy(transpose(disc1)*(p-c1)/5.6,transpose(disc1)*eye[2],1.,jit,T1);
+ float order=S(-2.,2.,dot(c1-c0,eye[2]));
+ color=vec4(b+a*mix(vec3(1.),T1,order)+c*mix(T0,vec3(1.),order),1.);
+}
+</script>
+<script id="vstars" type="x-shader/x-vertex">#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 vel;
+uniform vec2 res,focus,backMove;
+uniform vec3 c0,c1;
+uniform vec2 relative,split;
+uniform mat3 eye;
+uniform float world,tide,origin,partial,weight,late;
+uniform int bg;
+flat out vec3 tint;
+flat out float halo;
+float rand(uint x){
+ x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;
+ return float(x)*(1./4294967296.);
+}
+void main(){
+ uint id=uint(gl_VertexID);
+ float f=rand(id+3211u),g=rand(id+9212u),b=rand(id+119u);
+ vec2 xy;
+ float px=res.y/world;
+ if(bg>0){
+  xy=fract(vec2(g,b)-backMove*(.12+.28*f))-.5;
+  float v=pow(f,27.);
+  halo=pow(f,147.);
+  gl_PointSize=clamp((.9+2.2*v+13.*halo)*res.y/880.,1.,56.);
+  tint=mix(vec3(.42,.62,1.),vec3(1.,.78,.48),rand(id*17u+16u))*(.019+v*.46+halo*1.2);
+ }else{
+  float j=float(id&1u);
+  vec3 local=pos+vel*partial-vec3(relative*mix(split.x,split.y,j),.0);
+  vec3 center=mix(c0,c1,j);
+  vec3 q=transpose(eye)*(center+local);
+  xy=q.xy*res.y/(world*res)+focus-.5;
+  float r=length(local);
+  float dist=length(q.xy-(transpose(eye)*mix(c1,c0,j)).xy);
+  float tail=smoothstep(11.,34.,min(r,dist));
+  float white=pow(f,4.);
+  float giant=pow(b,39.);
+  float soft=step(.6-.24*late,g);
+  float size=clamp(.21*px,1.35,3.4)+giant*2.4;
+  size=mix(size,clamp(px*(.88+.75*tail),2.3,18.),soft);
+  gl_PointSize=size;
+  halo=0.;
+  vec3 cool=mix(vec3(.072,.28,1.),vec3(.56,.719,1.),f);
+  vec3 gold=mix(vec3(1.,.412,.135),vec3(1.,.83,.66),b);
+  vec3 star=mix(cool,gold,.16+.25*j+.34*white);
+  star=mix(star,gold,.68*(1.-smoothstep(1.,8.,r)));
+  if(origin>0.)star=mix(vec3(.09,.64,1.),vec3(1.,.39,.077),j);
+  float lum=.72+white*.72+giant*6.5;
+  float brightness=mix(.069,1.32,tide)*(1.-.57*late);
+  float energy=clamp(px*px*weight,.58,490.)*(.0035+.0024*soft)/(size*size);
+  tint=star*lum*energy*brightness*(1.+tail*2.75);
+ }
+ gl_Position=vec4(xy*2.,0.,1.);
+}
+</script>
+<script id="fstars" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+flat in vec3 tint;
+flat in float halo;
+out vec4 color;
+void main(){
+ vec2 p=gl_PointCoord*2.-1.;
+ float r2=dot(p,p);if(r2>1.)discard;
+ float a=exp(-4.4*r2);
+ if(halo>.001){
+  float s=exp(-sqrt(r2)*5.)*.092+exp(-103.*r2)*2.73+
+  .13*exp(-min(abs(p.x),abs(p.y))*74.-sqrt(r2)*4.4);
+  a=mix(a,s,smoothstep(.0,.16,halo));
+ }
+ color=vec4(tint*a,1.);
 }
 </script>
 
-<!-- ============ HDR tonemap + vignette + grain ============ -->
-<script type="text/plain" id="fs-post">#version 300 es
+<script id="post" type="x-shader/x-fragment">#version 300 es
 precision highp float;
-out vec4 o;
-uniform sampler2D uScene;
-uniform vec2 uRes; uniform float uT;
-float h21(vec2 p){ vec3 p3=fract(vec3(p.xyx)*0.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
-vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
-void main(){
-  vec3 hdr=texelFetch(uScene,ivec2(gl_FragCoord.xy),0).rgb;
-  // astro-style: low exposure + saturation lift → cores stay bright, hue survives the shoulder
-  vec3 col=aces(hdr*0.45);
-  float lum=dot(col,vec3(0.2126,0.7152,0.0722));
-  col=clamp(mix(vec3(lum),col,1.3),0.0,1.0);
-  col=pow(col,vec3(0.94));
-  vec2 vp=(gl_FragCoord.xy/uRes-0.5);
-  float vig=smoothstep(1.25,0.35,length(vp*vec2(1.15,1.0)));
-  col*=mix(0.52,1.0,vig);
-  col+=(h21(gl_FragCoord.xy+fract(uT))-0.5)*0.02;
-  o=vec4(max(col,0.0),1.0);
+in vec2 uv;
+uniform sampler2D image;
+uniform float exposure,opacity;
+uniform vec2 size;
+out vec4 color;
+vec3 blur(float lod){
+ vec2 d=vec2(.50,.24)*exp2(lod)/size;
+ return (textureLod(image,uv+d,lod).rgb+textureLod(image,uv-d,lod).rgb+
+         textureLod(image,uv+vec2(d.y,-d.x),lod).rgb+textureLod(image,uv+vec2(-d.y,d.x),lod).rgb)*.25;
 }
-</script>
+void main(){
+ vec3 c=textureLod(image,uv,0.).rgb;
+ c=mix(c,textureLod(image,uv,.92).rgb,.12);
+ c+=.068*blur(2.4)+.103*blur(4.2)+.152*blur(6.);
+ float vign=dot(uv-.5,uv-.5);
+ c*=exposure*(1.-.78*vign);
+ c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
+ float d=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ color=vec4(pow(c,vec3(.4545))+(d-.5)*.012,opacity);
+}</script>
 
 <script>
-(() => {
-"use strict";
-const cv=document.getElementById('c');
-const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
-const errEl=document.getElementById('err'),errMsg=document.getElementById('errmsg');
-function fail(m){errMsg.innerHTML=m;errEl.classList.add('show');}
-if(!gl){fail('你的浏览器不支持 <b>WebGL2</b>。请用较新的 Chrome / Safari / Firefox 打开。');return;}
-if(!gl.getExtension('EXT_color_buffer_float')){fail('设备不支持浮点渲染目标(EXT_color_buffer_float)，无法运行 GPU N 体积分。');return;}
+'use strict';
+const $=x=>document.getElementById(x),canvas=$('view');
+try{
 
-// ---------- shader utils ----------
-function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src.trim());gl.compileShader(s);
-  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(s));fail('着色器编译失败(见控制台)');throw 0;}return s;}
-function prog(vsId,fsId){const p=gl.createProgram();
-  gl.attachShader(p,sh(gl.VERTEX_SHADER,document.getElementById(vsId).textContent));
-  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,document.getElementById(fsId).textContent));
-  gl.linkProgram(p);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){fail('着色器链接失败');throw 0;}return p;}
-const U=(p,n)=>gl.getUniformLocation(p,n);
-
-// ================= PHYSICS CONSTANTS (tuned in tune.mjs) =================
-const KMS=1.02271;
-const MW ={GMh:5.9e6,eh:45,GMb:4.0e5,eb:2.5};
-const M31={GMh:7.6e6,eh:48,GMb:5.0e5,eb:3.0};
-const ETA=0.014, S0=50, DT=2e-3, T_END=10;
-const GMt=g=>g.GMh+g.GMb;
-const M1=GMt(MW), M2=GMt(M31), MT=M1+M2;
-
-// ---------- precompute nuclei trajectory (CPU, fine dt, record @DT) ----------
-function accG(g,dx,dy,dz){const r2=dx*dx+dy*dy+dz*dz;
-  const s=-g.GMh/Math.pow(r2+g.eh*g.eh,1.5)-g.GMb/Math.pow(r2+g.eb*g.eb,1.5);
-  return [s*dx,s*dy,s*dz];}
-const NSTEPS=Math.round(T_END/DT);              // 5000
-const traj=new Float32Array((NSTEPS+1)*6);
-const sepArr=new Float32Array(NSTEPS+1);
-(function integrateNuclei(){
-  const fine=4, dt=DT/fine;
-  let x1=[-780*M2/MT,0,0], x2=[780*M1/MT,0,0];
-  const vr=-110*KMS, vt=35*KMS;
-  let v1=[-vr*M2/MT,-vt*M2/MT,0], v2=[vr*M1/MT,vt*M1/MT,0];
-  const acc=()=>{
-    const a1=accG(M31,x1[0]-x2[0],x1[1]-x2[1],x1[2]-x2[2]);
-    const a2=accG(MW ,x2[0]-x1[0],x2[1]-x1[1],x2[2]-x1[2]);
-    const dx=x2[0]-x1[0],dy=x2[1]-x1[1],dz=x2[2]-x1[2];
-    const sep2=dx*dx+dy*dy+dz*dz;
-    const vR=[v2[0]-v1[0],v2[1]-v1[1],v2[2]-v1[2]];
-    const k=ETA/Math.pow(sep2+S0*S0,1.5);
-    return [[a1[0]+vR[0]*k*M2,a1[1]+vR[1]*k*M2,a1[2]+vR[2]*k*M2],
-            [a2[0]-vR[0]*k*M1,a2[1]-vR[1]*k*M1,a2[2]-vR[2]*k*M1]];
-  };
-  let [a1,a2]=acc();
-  const rec=i=>{const o=i*6;
-    traj[o]=x1[0];traj[o+1]=x1[1];traj[o+2]=x1[2];
-    traj[o+3]=x2[0];traj[o+4]=x2[1];traj[o+5]=x2[2];
-    sepArr[i]=Math.hypot(x2[0]-x1[0],x2[1]-x1[1],x2[2]-x1[2]);};
-  rec(0);
-  for(let i=1;i<=NSTEPS;i++){
-    for(let f=0;f<fine;f++){
-      for(let k=0;k<3;k++){v1[k]+=a1[k]*dt/2;v2[k]+=a2[k]*dt/2;}
-      for(let k=0;k<3;k++){x1[k]+=v1[k]*dt;x2[k]+=v2[k]*dt;}
-      [a1,a2]=acc();
-      for(let k=0;k<3;k++){v1[k]+=a1[k]*dt/2;v2[k]+=a2[k]*dt/2;}
-    }
-    rec(i);
-  }
-})();
-// timeline events from real trajectory
-function findEvents(){
-  let t1=-1,t2=-1,tm=-1,apo=-1;
-  for(let i=2;i<NSTEPS;i++){
-    if(sepArr[i]<sepArr[i-1]===false && sepArr[i-1]<sepArr[i-2] && sepArr[i-1]<300){
-      if(t1<0) t1=(i-1)*DT; else if(t2<0 && (i-1)*DT>t1+0.4) t2=(i-1)*DT;
-    }
-  }
-  // apoapsis between passes
-  if(t1>0){let mx=0;for(let i=Math.round(t1/DT);i<NSTEPS;i++){const t=i*DT;
-    if(t2>0&&t>t2)break; if(sepArr[i]>mx){mx=sepArr[i];apo=t;}}}
-  // merger: sep<25 sustained 0.5
-  let run=-1;
-  for(let i=0;i<=NSTEPS;i++){
-    if(sepArr[i]<25){ if(run<0)run=i; if((i-run)*DT>0.5){tm=run*DT;break;} }
-    else run=-1;
-  }
-  return {t1,t2,tm,apo};
-}
-const EV=findEvents();
-
-// ================= star initial conditions =================
-const QUAL={lo:{w:256,h:256}, md:{w:512,h:512}, hi:{w:1024,h:768}};
-let quality='md';
-let TEXW=QUAL[quality].w, TEXH=QUAL[quality].h, NSTARS=TEXW*TEXH;
-
-// mulberry32 — exact 32-bit ops via Math.imul (a float LCG overflows 2^53 and degenerates
-// into a short cycle: 262k "stars" silently collapse to ~2k unique ones)
-let seed=1234567>>>0;
-const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
-  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
-function rotAxis(p,ax,ang){ // rotate p around unit axis
-  const c=Math.cos(ang),s=Math.sin(ang),d=ax[0]*p[0]+ax[1]*p[1]+ax[2]*p[2];
-  return [
-    p[0]*c + (ax[1]*p[2]-ax[2]*p[1])*s + ax[0]*d*(1-c),
-    p[1]*c + (ax[2]*p[0]-ax[0]*p[2])*s + ax[1]*d*(1-c),
-    p[2]*c + (ax[0]*p[1]-ax[1]*p[0])*s + ax[2]*d*(1-c)];
-}
-function circSpeed(g,r){
-  const a=g.GMh*r/Math.pow(r*r+g.eh*g.eh,1.5)+g.GMb*r/Math.pow(r*r+g.eb*g.eb,1.5);
-  return Math.sqrt(a*r);
-}
-function makeStars(n){
-  const pos=new Float32Array(n*4), vel=new Float32Array(n*4);
-  const o=0; // filled below
-  const galaxies=[
-    {g:MW ,cx:traj[0],cy:traj[1],cz:traj[2],vx:0,vy:0,vz:0,tilt:[[1,0,0],18*Math.PI/180],disk:22,frac:0.5},
-    {g:M31,cx:traj[3],cy:traj[4],cz:traj[5],vx:0,vy:0,vz:0,tilt:[[1,0,0],-35*Math.PI/180],disk:26,frac:0.5},
-  ];
-  // galaxy bulk velocities (same split as nuclei init)
-  const vr=-110*KMS, vt=35*KMS;
-  galaxies[0].vx=-vr*M2/MT; galaxies[0].vy=-vt*M2/MT;
-  galaxies[1].vx= vr*M1/MT; galaxies[1].vy= vt*M1/MT;
-  seed=1234567>>>0;
-  for(let i=0;i<n;i++){
-    const gi=(i<n*galaxies[0].frac)?0:1, G=galaxies[gi];
-    const isBulge=rnd()<0.13;
-    let p,v;
-    if(isBulge){
-      // spheroid r<4.5, orbits on random inclinations
-      const r=0.6+3.9*Math.pow(rnd(),1.6), th=rnd()*2*Math.PI;
-      const vc=circSpeed(G.g,r)*(0.82+0.25*rnd());
-      p=[r*Math.cos(th),r*Math.sin(th),0]; v=[-vc*Math.sin(th),vc*Math.cos(th),0];
-      const ax=[rnd()-0.5,rnd()-0.5,rnd()-0.5]; const L=Math.hypot(...ax)||1;
-      const a2=[ax[0]/L,ax[1]/L,ax[2]/L], ang=rnd()*Math.PI;
-      p=rotAxis(p,a2,ang); v=rotAxis(v,a2,ang);
-    }else{
-      // exponential-ish disk 2..diskR, thin, cold + small dispersion
-      const r=2+(G.disk-2)*Math.pow(rnd(),0.62), th=rnd()*2*Math.PI;
-      const vc=circSpeed(G.g,r);
-      p=[r*Math.cos(th),r*Math.sin(th),(rnd()+rnd()-1)*0.5];
-      v=[-vc*Math.sin(th),vc*Math.cos(th),0];
-      const sig=9*KMS/10;
-      v[0]+=(rnd()+rnd()-1)*sig; v[1]+=(rnd()+rnd()-1)*sig; v[2]+=(rnd()+rnd()-1)*sig*0.5;
-    }
-    p=rotAxis(p,G.tilt[0],G.tilt[1]); v=rotAxis(v,G.tilt[0],G.tilt[1]);
-    const j=i*4;
-    pos[j]=p[0]+G.cx; pos[j+1]=p[1]+G.cy; pos[j+2]=p[2]+G.cz;
-    pos[j+3]=gi + (isBulge?2:0);
-    vel[j]=v[0]+G.vx; vel[j+1]=v[1]+G.vy; vel[j+2]=v[2]+G.vz; vel[j+3]=0;
-  }
-  return {pos,vel};
-}
-
-// ---------- Sun (CPU test particle, r=8.2 kpc in MW disk) ----------
-function makeSun(){
-  const r=8.2, th=2.05;                      // phase chosen: one realization
-  const vc=circSpeed(MW,r);
-  let p=[r*Math.cos(th),r*Math.sin(th),0], v=[-vc*Math.sin(th),vc*Math.cos(th),0];
-  const ax=[1,0,0],ang=18*Math.PI/180;   // must match MW disk tilt
-  p=rotAxis(p,ax,ang); v=rotAxis(v,ax,ang);
-  const vr=-110*KMS, vt=35*KMS;
-  return {p:[p[0]+traj[0],p[1]+traj[1],p[2]+traj[2]],
-          v:[v[0]-vr*M2/MT, v[1]-vt*M2/MT, v[2]]};
-}
-let sun=makeSun(), sunTrail=[];
-function sunStep(stepIdx){ // leapfrog against table nuclei
-  const o=stepIdx*6, o2=(stepIdx+1)*6;
-  const a=(px,py,pz,oo)=>{
-    const g1=accG(MW ,px-traj[oo],py-traj[oo+1],pz-traj[oo+2]);
-    const g2=accG(M31,px-traj[oo+3],py-traj[oo+4],pz-traj[oo+5]);
-    return [g1[0]+g2[0],g1[1]+g2[1],g1[2]+g2[2]];
-  };
-  let a0=a(sun.p[0],sun.p[1],sun.p[2],o);
-  for(let k=0;k<3;k++) sun.v[k]+=a0[k]*DT/2;
-  for(let k=0;k<3;k++) sun.p[k]+=sun.v[k]*DT;
-  let a1=a(sun.p[0],sun.p[1],sun.p[2],o2);
-  for(let k=0;k<3;k++) sun.v[k]+=a1[k]*DT/2;
-}
-
-// ================= GPU setup =================
-const pStep=prog('vs-quad','fs-step'), pStar=prog('vs-star','fs-star'),
-      pGlow=prog('vs-glow','fs-glow'), pBg=prog('vs-quad','fs-bg'), pPost=prog('vs-quad','fs-post');
-const va=gl.createVertexArray(); gl.bindVertexArray(va);        // attribute-less (quads, glow)
-const vaStar=gl.createVertexArray();                            // star-id attribute VAO
-const idBuf=gl.createBuffer();
-const aIdLoc=gl.getAttribLocation(pStar,'aId');
-function buildIdVAO(n){
-  const ids=new Float32Array(n); for(let i=0;i<n;i++)ids[i]=i;
-  gl.bindVertexArray(vaStar);
-  gl.bindBuffer(gl.ARRAY_BUFFER,idBuf);
-  gl.bufferData(gl.ARRAY_BUFFER,ids,gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(aIdLoc);
-  gl.vertexAttribPointer(aIdLoc,1,gl.FLOAT,false,0,0);
-  gl.bindVertexArray(va);
-}
-
-let texPos=[null,null], texVel=[null,null], fbo=[null,null], cur=0, init0=null;
-function makeTex(w,h,data){
-  const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,w,h,0,gl.RGBA,gl.FLOAT,data);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  return t;
-}
-function buildBuffers(){
-  TEXW=QUAL[quality].w; TEXH=QUAL[quality].h; NSTARS=TEXW*TEXH;
-  init0=makeStars(NSTARS);
-  for(let i=0;i<2;i++){
-    if(texPos[i])gl.deleteTexture(texPos[i]);
-    if(texVel[i])gl.deleteTexture(texVel[i]);
-    if(fbo[i])gl.deleteFramebuffer(fbo[i]);
-    texPos[i]=makeTex(TEXW,TEXH,init0.pos);
-    texVel[i]=makeTex(TEXW,TEXH,init0.vel);
-    fbo[i]=gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[i]);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texPos[i],0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,texVel[i],0);
-    gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
-  }
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  cur=0;
-  buildIdVAO(NSTARS);
-  document.getElementById('s-n').textContent=(NSTARS/10000).toFixed(0)+' 万';
-}
-buildBuffers();
-
-// step uniforms
-const uS={pos:U(pStep,'uPos'),vel:U(pStep,'uVel'),n1a:U(pStep,'uN1a'),n2a:U(pStep,'uN2a'),
-  n1b:U(pStep,'uN1b'),n2b:U(pStep,'uN2b'),dt:U(pStep,'uDt'),g1:U(pStep,'uG1'),g2:U(pStep,'uG2')};
-function stepGPU(stepIdx){
-  gl.useProgram(pStep);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[1-cur]);
-  gl.viewport(0,0,TEXW,TEXH);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,texPos[cur]); gl.uniform1i(uS.pos,0);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,texVel[cur]); gl.uniform1i(uS.vel,1);
-  const o=stepIdx*6,o2=(stepIdx+1)*6;
-  gl.uniform3f(uS.n1a,traj[o],traj[o+1],traj[o+2]);
-  gl.uniform3f(uS.n2a,traj[o+3],traj[o+4],traj[o+5]);
-  gl.uniform3f(uS.n1b,traj[o2],traj[o2+1],traj[o2+2]);
-  gl.uniform3f(uS.n2b,traj[o2+3],traj[o2+4],traj[o2+5]);
-  gl.uniform1f(uS.dt,DT);
-  gl.uniform4f(uS.g1,MW.GMh,MW.eh*MW.eh,MW.GMb,MW.eb*MW.eb);
-  gl.uniform4f(uS.g2,M31.GMh,M31.eh*M31.eh,M31.GMb,M31.eb*M31.eb);
-  gl.drawArrays(gl.TRIANGLES,0,3);
-  cur=1-cur;
-  sunStep(stepIdx);
-  if(stepIdx%5===0){ sunTrail.push([...sun.p]); if(sunTrail.length>420) sunTrail.shift(); }
-}
-
-// ================= camera & matrices =================
-function mat4Perspective(fov,ar,n,f){const t=1/Math.tan(fov/2);
-  return [t/ar,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0];}
-function mat4LookAt(e,c,up){
-  let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let zl=Math.hypot(...z);z=z.map(v=>v/zl);
-  let x=[up[1]*z[2]-up[2]*z[1],up[2]*z[0]-up[0]*z[2],up[0]*z[1]-up[1]*z[0]];
-  let xl=Math.hypot(...x)||1;x=x.map(v=>v/xl);
-  const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
-  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
-    -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];
-}
-function mat4Mul(a,b){const r=new Array(16);
-  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;
-    for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];r[i*4+j]=s;}return r;}
-
-const cam={yaw:0.55, pitch:0.60, dist:900, auto:true, target:[0,0,0]};
-const wantDist=sep=>Math.min(1100,Math.max(150, sep*0.85+60));
-let VP=null;
-function updateCamera(dt,sep){
-  if(cam.auto){
-    cam.yaw+=dt*0.028;
-    cam.dist+=(wantDist(sep)-cam.dist)*Math.min(1,dt*0.5);
-  }
-  // center-of-mass framing
-  const i=Math.min(NSTEPS,Math.max(0,Math.round(st.T/DT)))*6;
-  const cx=(traj[i]*M1+traj[i+3]*M2)/MT, cy=(traj[i+1]*M1+traj[i+4]*M2)/MT, cz=(traj[i+2]*M1+traj[i+5]*M2)/MT;
-  cam.target[0]+=(cx-cam.target[0])*Math.min(1,dt*2);
-  cam.target[1]+=(cy-cam.target[1])*Math.min(1,dt*2);
-  cam.target[2]+=(cz-cam.target[2])*Math.min(1,dt*2);
-  const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
-  const eye=[cam.target[0]+cam.dist*cp*Math.cos(cam.yaw),
-             cam.target[1]+cam.dist*cp*Math.sin(cam.yaw),
-             cam.target[2]+cam.dist*sp];
-  const P=mat4Perspective(50*Math.PI/180, cv.width/cv.height, 5, 12000);
-  const V=mat4LookAt(eye,cam.target,[0,0,1]);
-  VP=mat4Mul(P,V);
-}
-function project(p){ // world → css px
-  const v=[VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],
-           VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13],
-           VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15]];
-  if(v[2]<=0)return null;
-  return [(v[0]/v[2]*0.5+0.5)*innerWidth,(0.5-v[1]/v[2]*0.5)*innerHeight];
-}
-
-// ================= state / UI =================
-const st={T:0, playing:true, speed:1, stepIdx:0, res:1, seeking:false, dragging:false, lastX:0,lastY:0};
-const SPEED0=0.09; // Gyr per second at 1×
-let sceneTex=null,sceneFbo=null;
-function rebuildScene(){ // HDR offscreen target — additive starlight tonemapped in post
-  if(sceneTex)gl.deleteTexture(sceneTex);
-  if(sceneFbo)gl.deleteFramebuffer(sceneFbo);
-  sceneTex=gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D,sceneTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,cv.width,cv.height,0,gl.RGBA,gl.HALF_FLOAT,null);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  sceneFbo=gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER,sceneFbo);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,sceneTex,0);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-}
-function resize(){
-  const dpr=Math.min(window.devicePixelRatio||1, st.res*1.6);
-  const w=Math.floor(innerWidth*dpr),h=Math.floor(innerHeight*dpr);
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;rebuildScene();}
-}
-addEventListener('resize',resize);resize();
-
-// phases from real events
-const PH=[
-  {n:'01',k:'THE LOCAL GROUP · TODAY',name:'今天 · 本星系群',at:0.001,
-   sub:'仙女座正以 110 km/s 向我们坠来。两个巨型旋涡星系相距 78 万秒差距——碰撞已经写进引力里。'},
-  {n:'02',k:'FIRST PASSAGE',name:'首次交会',at:EV.t1-0.12,
-   sub:'两个星系以数百 km/s 擦身而过，彼此的潮汐力开始撕扯对方的星盘。'},
-  {n:'03',k:'TIDAL TAILS',name:'潮汐尾',at:EV.t1+0.7,
-   sub:'Toomre 兄弟 1972 年证明的经典图景：交会甩出数万秒差距长的星光丝带——纯引力的雕塑。'},
-  {n:'04',k:'FALLING BACK',name:'回落',at:(EV.t2>0?EV.t2-0.25:5.6),
-   sub:'动力学摩擦耗散了轨道能量，两核回摆的弧越来越小，命运锁定。'},
-  {n:'05',k:'MILKOMEDA',name:'并合 · Milkomeda',at:(EV.tm>0?EV.tm+0.6:8),
-   sub:'两核合而为一，星盘搅成一个椭圆星系。看看太阳被甩到了哪里——那就是 80 亿年后的家。'}
+// Dynamics. kpc, Gyr; GM in kpc³/Gyr². Integrate the *relative* orbit, then
+// reconstruct both positions in the zero-momentum frame. No orbit keyframes.
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,f)=>a+(b-a)*f;
+const smooth=(a,b,x)=>{const y=clamp((x-a)/(b-a));return y*y*(3-2*y)};
+const KMS=1.022712165, DT=.002, END=10, N=Math.round(END/DT);
+const disks=[
+ {halo:5.9e6,eh:45,bulge:4e5,eb:2.5,scale:4.5,edge:27,tilt:.24,node:-.48},
+ {halo:7.6e6,eh:48,bulge:5e5,eb:3,scale:5.6,edge:32,tilt:-.67,node:.48}
 ];
-const els={ep:document.getElementById('epoch'),nm:document.getElementById('ename'),sub:document.getElementById('esub'),
-  t:document.getElementById('s-t'),sep:document.getElementById('s-sep'),sun:document.getElementById('s-sun')};
-function phaseIndex(T){
-  let idx=0; for(let i=0;i<PH.length;i++) if(T>=PH[i].at-0.001) idx=i; return idx;
+const GM=disks.map(g=>g.halo+g.bulge),total=GM[0]+GM[1],fraction=[-GM[1]/total,GM[0]/total];
+function force(g,r2){
+ const q=r2+g.eh*g.eh,b=r2+g.eb*g.eb;
+ return g.halo/(q*Math.sqrt(q))+g.bulge/(b*Math.sqrt(b));
 }
-let lastIdx=-1;
-function updateHUD(){
-  const idx=phaseIndex(st.T),ph=PH[idx];
-  if(idx!==lastIdx){els.ep.textContent=ph.k;els.nm.textContent=ph.name;els.sub.textContent=ph.sub;
-    document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',i===idx));lastIdx=idx;}
-  const i=Math.min(NSTEPS,Math.round(st.T/DT));
-  els.t.textContent='+'+st.T.toFixed(2)+' Gyr';
-  els.sep.textContent=sepArr[i].toFixed(0)+' kpc';
-  const o=i*6;
-  const ds=Math.hypot(sun.p[0]-traj[o],sun.p[1]-traj[o+1],sun.p[2]-traj[o+2]);
-  els.sun.textContent=ds.toFixed(1)+' kpc';
+function basis(g){
+ const c=Math.cos(g.node),s=Math.sin(g.node),C=Math.cos(g.tilt),S=Math.sin(g.tilt);
+ return [c,s,0, -s*C,c*C,S, s*S,-c*S,C];
+}
+const axes=disks.map(basis);
+function rotate(i,x,y,z){
+ const u=axes[i];
+ return [u[0]*x+u[3]*y+u[6]*z,u[1]*x+u[4]*y+u[7]*z,u[2]*x+u[5]*y+u[8]*z];
+}
+function particle(i,r,theta,h=0){
+ const p=rotate(i,r*Math.cos(theta),r*Math.sin(theta),h);
+ const vc=r*Math.sqrt(force(disks[i],r*r));
+ return [p,rotate(i,-vc*Math.sin(theta),vc*Math.cos(theta),0)];
+}
+function nuclei(vt,eta=.014,sub=4){
+ const R=new Float64Array((N+1)*4),dist=new Float64Array(N+1);
+ const dt=DT/sub;
+ function rhs([x,y,vx,vy]){
+  const r2=x*x+y*y,q=r2+2500;
+  const g=force(disks[0],r2)+force(disks[1],r2),drag=eta*total/(q*Math.sqrt(q));
+  return [vx,vy,-x*g-drag*vx,-y*g-drag*vy];
+ }
+ const add=(p,k,h)=>p.map((v,j)=>v+k[j]*h);
+ let p=[780,0,-110*KMS,vt*KMS];
+ const near=[],far=[];
+ for(let i=0;i<=N;i++){
+  R.set(p,i*4);dist[i]=Math.hypot(p[0],p[1]);
+  if(i>=2&&dist[i-2]>dist[i-1]&&dist[i-1]<=dist[i])near.push((i-1)*DT);
+  if(i>=2&&dist[i-2]<dist[i-1]&&dist[i-1]>=dist[i])far.push((i-1)*DT);
+  for(let s=0;s<sub;s++){
+   const a=rhs(p),b=rhs(add(p,a,.5*dt)),c=rhs(add(p,b,.5*dt)),d=rhs(add(p,c,dt));
+   p=p.map((x,j)=>x+(a[j]+2*b[j]+2*c[j]+d[j])*dt/6);
+  }
+ }
+ let lastOutside=N;
+ while(lastOutside>0&&dist[lastOutside]<5)lastOutside--;
+ const merged=lastOutside<=N-Math.ceil(.5/DT)-1?(lastOutside+1)*DT:null;
+ function state(t){
+  const x=clamp(t/DT,0,N),i=Math.min(N-1,Math.floor(x)),u=x-i;
+  const at=k=>mix(R[4*i+k],R[4*i+k+4],u);
+  const dx=at(0),dy=at(1),vx=at(2),vy=at(3),r=Math.hypot(dx,dy);
+  return {t,x:dx,y:dy,r,v:Math.hypot(vx,vy)/KMS,vr:(dx*vx+dy*vy)/(r*KMS)};
+ }
+ return {vt,dist,R,near,far,merged,state};
+}
+// A single Sun-like tracer uses the same time-dependent force as the GPU particles.
+function sunPath(orbit,sub=4){
+ const dt=DT/sub,sun=new Float64Array(3*(N+1)),u=fraction[0];
+ const [p,v]=particle(0,8.2,2.05);
+ for(let k=0;k<2;k++){p[k]+=u*orbit.R[k];v[k]+=u*orbit.R[k+2]}
+ function kick(t){
+  const {x,y}=orbit.state(t);
+  for(let i=0;i<2;i++){
+   const a=p[0]-x*fraction[i],b=p[1]-y*fraction[i],c=p[2];
+   const f=-.5*dt*force(disks[i],a*a+b*b+c*c);
+   v[0]+=f*a;v[1]+=f*b;v[2]+=f*c;
+  }
+ }
+ sun.set(p);
+ for(let i=0;i<N*sub;i++){
+  kick(i*dt);for(let k=0;k<3;k++)p[k]+=dt*v[k];kick((i+1)*dt);
+  if((i+1)%sub===0)sun.set(p,3*(i+1)/sub);
+ }
+ return t=>{
+  const x=clamp(t/DT,0,N),j=Math.min(N-1,x|0);
+  return [0,1,2].map(k=>mix(sun[j*3+k],sun[j*3+3+k],x-j));
+ };
+}
+function rng(seed){
+ return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+}
+// Alternating parent disks, truncated exponential surface density plus
+// an oversampled cold outer population so low surface brightness debris resolves.
+function stellarIC(orbit,count){
+ const out=new Float32Array(6*count),rand=rng(7991);
+ for(let j=0;j<count;j++){
+  const i=j&1,g=disks[i];
+  let r;
+  do{r=rand()<.27?g.edge*Math.sqrt(rand()):-.89*g.scale*Math.log(1e-14+rand()*rand())}while(r>g.edge*1.09||r<1.4||rand()<smooth(.67,1.09,r/g.edge));
+  const [p,v]=particle(i,r,Math.PI*2*rand(),(rand()+rand()-1)*(.21+.024*r));
+  for(let k=0;k<3;k++){
+   out[j*6+k]=p[k]+(k===0?780*fraction[i]:0);
+   out[j*6+k+3]=v[k]+(k<2?orbit.R[k+2]*fraction[i]:0)+5*KMS*(rand()+rand()-1);
+  }
+ }
+ return out;
+}
+const orbits=[nuclei(26),nuclei(75)];
+const times=orbits.map(o=>o.near[0]);
+const knot=[[0,0],[.095,.45],[.18,2.86],[.236,3.47],[.308,times[0]],[.389,3.964],[.47,times[1]],[.56,orbits[0].near[1]],[.675,orbits[0].near[2]],[.775,orbits[0].near[4]],[.88,orbits[0].merged],[1,10]];
+// Monotone cubic pacing. Only the camera clock is retimed, never the integrator.
+const sec=knot.slice(1).map(([p,t],i)=>(t-knot[i][1])/(p-knot[i][0]));
+const slopes=knot.map((k,i)=>!i?.55:i===sec.length?sec[i-1]:2/(1/sec[i-1]+1/sec[i]));
+function clock(p){
+ let i=0;while(i+2<knot.length&&p>knot[i+1][0])i++;
+ const [a,x]=knot[i],[b,y]=knot[i+1],f=clamp((p-a)/(b-a));
+ return mix(x,y,smooth(0,1,f))+(b-a)*f*(1-f)*((1-f)*slopes[i]-f*slopes[i+1]);
+}
+function progress(t){
+ let lo=0,hi=1;
+ for(let i=0;i<45;i++){const p=(lo+hi)*.5;if(clock(p)<t)lo=p;else hi=p}
+ return (lo+hi)*.5;
 }
 
-// chips & timeline
-const chips=document.getElementById('chips');
-PH.forEach((ph,i)=>{const c=document.createElement('div');c.className='chip'+(i===0?' on':'');
-  c.innerHTML=`<span class="n">${ph.n}</span>${ph.name}`;
-  c.onclick=()=>seekTo(Math.max(0,ph.at));chips.appendChild(c);});
-const fill=document.getElementById('fill'),head=document.getElementById('head'),tl=document.getElementById('tl');
-[EV.t1,EV.t2>0?EV.t2:null,EV.tm>0?EV.tm:null].filter(Boolean).forEach(t=>{
-  const m=document.createElement('div');m.className='mark';m.style.left=(t/T_END*100)+'%';tl.appendChild(m);});
-function reflectTL(){const p=st.T/T_END*100;fill.style.width=p+'%';head.style.left=p+'%';}
-
-const playBtn=document.getElementById('play'),icP=document.getElementById('ic-play'),icPa=document.getElementById('ic-pause');
-function setPlay(v){st.playing=v;icP.style.display=v?'none':'block';icPa.style.display=v?'block':'none';}
-playBtn.onclick=()=>{if(st.T>=T_END-DT&&!st.playing)seekTo(0);setPlay(!st.playing);};
-document.getElementById('replay').onclick=()=>{seekTo(0);setPlay(true);};
-document.getElementById('speed').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-s]');if(!b)return;st.speed=parseFloat(b.dataset.s);
-  document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b));});
-document.getElementById('quality').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-q]');if(!b)return;
-  quality=b.dataset.q; st.res = quality==='lo'?0.75: quality==='hi'?1.5:1;
-  document.querySelectorAll('#quality button').forEach(x=>x.classList.toggle('on',x===b));
-  const T=st.T; buildBuffers(); st.stepIdx=0; st.T=0; sun=makeSun(); sunTrail=[]; resize(); seekTo(T);});
-document.getElementById('cine').onclick=e=>{document.body.classList.toggle('cine');e.target.classList.toggle('on');};
-document.getElementById('physbtn').onclick=e=>{
-  document.getElementById('phys').classList.toggle('show');e.target.classList.toggle('on');};
-
-// deterministic seek: reset to t=0 then fast-forward
-let seekTarget=null;
-function seekTo(T){
-  T=Math.min(T_END-DT,Math.max(0,T));
-  if(T<st.T){ // rewind → full reset
-    gl.bindTexture(gl.TEXTURE_2D,texPos[0]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,TEXW,TEXH,gl.RGBA,gl.FLOAT,init0.pos);
-    gl.bindTexture(gl.TEXTURE_2D,texVel[0]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,TEXW,TEXH,gl.RGBA,gl.FLOAT,init0.vel);
-    gl.bindTexture(gl.TEXTURE_2D,texPos[1]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,TEXW,TEXH,gl.RGBA,gl.FLOAT,init0.pos);
-    gl.bindTexture(gl.TEXTURE_2D,texVel[1]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,TEXW,TEXH,gl.RGBA,gl.FLOAT,init0.vel);
-    cur=0;st.stepIdx=0;st.T=0;sun=makeSun();sunTrail=[];
-  }
-  seekTarget=T;
-  if(Math.abs(T-st.T)>0.15){st.seeking=true;document.getElementById('seek').classList.add('show');}
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
+if(!gl)throw Error('此设备无法启动 WebGL 2。请在开启硬件加速的浏览器中打开。');
+function program(vs,fs,varyings){
+ const p=gl.createProgram();
+ for(const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+   const s=gl.createShader(type);gl.shaderSource(s,code.trim());gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+   gl.attachShader(p,s);gl.deleteShader(s);
+ }
+ if(varyings)gl.transformFeedbackVaryings(p,varyings,gl.INTERLEAVED_ATTRIBS);
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ const u={p};
+ for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+   const name=gl.getActiveUniform(p,i).name;u[name]=gl.getUniformLocation(p,name);
+ }
+ return u;
 }
-function tlSet(x){const r=tl.getBoundingClientRect();seekTo((x-r.left)/r.width*T_END);setPlay(false);}
-let scrub=false;
-tl.addEventListener('pointerdown',e=>{scrub=true;tl.setPointerCapture(e.pointerId);tlSet(e.clientX);});
-tl.addEventListener('pointermove',e=>{if(scrub)tlSet(e.clientX);});
-tl.addEventListener('pointerup',()=>scrub=false);
-
-// camera controls
-cv.addEventListener('pointerdown',e=>{st.dragging=true;st.lastX=e.clientX;st.lastY=e.clientY;cv.setPointerCapture(e.pointerId);});
-cv.addEventListener('pointermove',e=>{
-  if(!st.dragging)return;
-  cam.auto=false;
-  cam.yaw-= (e.clientX-st.lastX)*0.005;
-  cam.pitch=Math.min(1.35,Math.max(-1.35,cam.pitch+(e.clientY-st.lastY)*0.004));
-  st.lastX=e.clientX;st.lastY=e.clientY;});
-cv.addEventListener('pointerup',()=>st.dragging=false);
-cv.addEventListener('wheel',e=>{e.preventDefault();cam.auto=false;
-  cam.dist=Math.min(4000,Math.max(60,cam.dist*(e.deltaY>0?1.08:0.93)));},{passive:false});
-cv.addEventListener('dblclick',()=>{cam.auto=true;});
-addEventListener('keydown',e=>{
-  if(e.code==='Space'){e.preventDefault();if(st.T>=T_END-DT&&!st.playing)seekTo(0);setPlay(!st.playing);}
-  else if(e.code==='ArrowRight')seekTo(st.T+0.2);
-  else if(e.code==='ArrowLeft')seekTo(st.T-0.2);
-  else if(e.code>='Digit1'&&e.code<='Digit5')seekTo(Math.max(0,PH[+e.code.slice(5)-1].at));
-});
-const hint=document.getElementById('hint');
-setTimeout(()=>hint.classList.add('show'),1200);
-setTimeout(()=>hint.classList.remove('show'),8000);
-if(matchMedia('(prefers-reduced-motion: reduce)').matches) setPlay(false);
-
-let hidden=false;
-document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(!hidden)last=performance.now();});
-
-// Sun trail VBO
-const trailBuf=gl.createBuffer();
-
-// glow uniforms
-const uG={vp:U(pGlow,'uVP'),c:U(pGlow,'uC'),px:U(pGlow,'uPx'),sc:U(pGlow,'uScale'),tint:U(pGlow,'uTint')};
-const uSt={pos:U(pStar,'uPos'),vp:U(pStar,'uVP'),px:U(pStar,'uPx'),w:U(pStar,'uW')};
-const uB={res:U(pBg,'uRes'),rot:U(pBg,'uRot')};
-const uP={res:U(pPost,'uRes'),t:U(pPost,'uT'),scene:U(pPost,'uScene')};
-
-// ================= render loop =================
-let last=performance.now(),tmr=0;
-const MINDT=1/46;
-function frame(now){
-  requestAnimationFrame(frame);
-  if(hidden)return;
-  let dt=(now-last)/1000;
-  if(dt<MINDT)return;
-  last=now;dt=Math.min(dt,0.06);tmr+=dt;
-
-  // ---- advance physics ----
-  let steps=0;
-  if(seekTarget!==null){
-    const want=Math.round(seekTarget/DT);
-    steps=Math.min(700,want-st.stepIdx);
-    if(steps<=0){ // seek done → hard cut to target framing (film cut, not dolly)
-      st.seeking=false;seekTarget=null;document.getElementById('seek').classList.remove('show');
-      if(cam.auto)cam.dist=wantDist(sepArr[Math.min(NSTEPS,st.stepIdx)]);
-    }
-  }else if(st.playing){
-    const adv=SPEED0*st.speed*dt;
-    steps=Math.max(0,Math.min(60,Math.round((st.T+adv)/DT)-st.stepIdx));
-  }
-  for(let s=0;s<steps&&st.stepIdx<NSTEPS-1;s++){stepGPU(st.stepIdx);st.stepIdx++;}
-  st.T=st.stepIdx*DT;
-  if(st.playing&&st.T>=T_END-DT*2)setPlay(false);
-
-  const sepNow=sepArr[Math.min(NSTEPS,st.stepIdx)];
-  updateCamera(dt,sepNow);
-  reflectTL();updateHUD();
-
-  // ---- draw (HDR scene pass) ----
-  resize();
-  gl.bindFramebuffer(gl.FRAMEBUFFER,sceneFbo);
-  gl.viewport(0,0,cv.width,cv.height);
-  gl.disable(gl.DEPTH_TEST);
-  gl.clearColor(0.004,0.006,0.012,1);gl.clear(gl.COLOR_BUFFER_BIT);
-
-  // background (opaque)
-  gl.useProgram(pBg);
-  gl.uniform2f(uB.res,cv.width,cv.height);
-  gl.uniform2f(uB.rot,cam.yaw,cam.pitch);
-  gl.drawArrays(gl.TRIANGLES,0,3);
-
-  // additive pass
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-  const px=cv.height/900;
-
-  // nuclei glow
-  const o=Math.min(NSTEPS,st.stepIdx)*6;
-  gl.useProgram(pGlow);
-  gl.uniformMatrix4fv(uG.vp,false,VP);gl.uniform1f(uG.px,px);
-  const merged=EV.tm>0&&st.T>EV.tm+0.4;
-  gl.uniform3f(uG.c,traj[o],traj[o+1],traj[o+2]);
-  gl.uniform1f(uG.sc,merged?2.3:1.4);
-  gl.uniform3f(uG.tint,0.38,0.48,0.72);gl.drawArrays(gl.POINTS,0,1);
-  if(!merged){
-    gl.uniform3f(uG.c,traj[o+3],traj[o+4],traj[o+5]);
-    gl.uniform1f(uG.sc,1.6);
-    gl.uniform3f(uG.tint,0.66,0.52,0.32);gl.drawArrays(gl.POINTS,0,1);
-  }
-
-  // stars
-  gl.useProgram(pStar);
-  gl.bindVertexArray(vaStar);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texPos[cur]);gl.uniform1i(uSt.pos,0);
-  gl.uniformMatrix4fv(uSt.vp,false,VP);
-  gl.uniform1f(uSt.px,px);gl.uniform1i(uSt.w,TEXW);
-  gl.drawArrays(gl.POINTS,0,NSTARS);
-  gl.bindVertexArray(va);
-
-  // tonemap HDR scene → screen
-  gl.disable(gl.BLEND);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  gl.viewport(0,0,cv.width,cv.height);
-  gl.useProgram(pPost);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sceneTex);gl.uniform1i(uP.scene,0);
-  gl.uniform2f(uP.res,cv.width,cv.height);gl.uniform1f(uP.t,tmr);
-  gl.drawArrays(gl.TRIANGLES,0,3);
-
-  // ---- HTML labels ----
-  const l1=project([traj[o],traj[o+1],traj[o+2]]);
-  const l2=project([traj[o+3],traj[o+4],traj[o+5]]);
-  const l3=project(sun.p);
-  const lab1=document.getElementById('lab1'),lab2=document.getElementById('lab2'),lab3=document.getElementById('lab3');
-  if(l1){lab1.style.left=l1[0]+'px';lab1.style.top=(l1[1]-26)+'px';lab1.style.opacity=merged?0:.9;
-    if(merged){lab1.style.opacity=.9;lab1.innerHTML='<span class="dot"></span>MILKOMEDA';lab1.style.top=(l1[1]-34)+'px';}}
-  if(l2){lab2.style.left=l2[0]+'px';lab2.style.top=(l2[1]-26)+'px';lab2.style.opacity=merged?0:.9;}
-  if(l3){lab3.style.left=l3[0]+'px';lab3.style.top=(l3[1]-18)+'px';
-    lab3.style.opacity=(st.T>0.05&&cam.dist<2600)?.95:0;}
+const vert='#version 300 es\nout vec2 uv;void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}';
+function makeNoise(){
+ // Periodic, multi-octave random field. Independent channels, zero-mean, RMS normalised.
+ const L=128, count=L**3,bytes=new Uint8Array(count*4);
+ let seed=911;
+ const next=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};
+ for(let c=0;c<4;c++){
+   let prev=new Float32Array(1);
+   for(let n=4;n<=L;n*=2){
+     const p=n>>1,m=p-1,zp=p*p,cur=new Float32Array(n**3);
+     let k=0;
+     for(let z=0;z<n;z++)for(let y=0;y<n;y++){
+       const a=(z>>1)*zp,b=(((z+1)>>1)&m)*zp,d=(y>>1)*p,e=(((y+1)>>1)&m)*p;
+       for(let x=0;x<n;x++,k++){
+         const l=x>>1,r=((x+1)>>1)&m;
+         const base=n===4?0:(prev[a+d+l]+prev[a+d+r]+prev[a+e+l]+prev[a+e+r]+prev[b+d+l]+prev[b+d+r]+prev[b+e+l]+prev[b+e+r])*.125;
+         cur[k]=base+(next()+next()+next()-1.5)*Math.pow(4/n,.44);
+       }
+     }
+     prev=cur;
+   }
+   let s=0,s2=0;
+   for(const x of prev){s+=x;s2+=x*x}
+   const mean=s/count,sd=Math.sqrt(s2/count-mean*mean);
+   for(let j=0;j<count;j++)bytes[4*j+c]=Math.round(clamp(.5+(prev[j]-mean)/(6.8*sd))*255);
+ }
+ return bytes;
 }
-requestAnimationFrame(frame);
+function texture(unit,target=gl.TEXTURE_2D,filter=gl.NEAREST){
+ const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(target,tex);
+ gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,filter);
+ if(target===gl.TEXTURE_2D)for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(target,a,gl.CLAMP_TO_EDGE);
+ return tex;
+}
+const hdr=gl.getExtension('EXT_color_buffer_float');
 
-// ================= verification hooks =================
-window.__GALAXY__={
-  gl, st, cam, EV, sepArr, DT, NSTEPS,
-  sun:()=>sun, nstars:()=>NSTARS,
-  seek:(T)=>{seekTo(T);setPlay(false);},
-  isSeeking:()=>st.seeking||seekTarget!==null,
-  sample:()=>{ // brightness gate on current canvas
-    const w=cv.width,h=cv.height,px=new Uint8Array(w*h*4);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
-    let sum=0,max=0,nb=0,cnt=0;
-    for(let i=0;i<px.length;i+=16){const l=px[i]+px[i+1]+px[i+2];
-      sum+=l;if(l>max)max=l;if(l>24)nb++;cnt++;}
-    return {mean:+(sum/cnt/3).toFixed(2),max,nonblack:+(nb/cnt).toFixed(3)};
-  },
-  readRowRaw:(row)=>{ // diagnostic: full float32 positions of one texture row
-    const buf=new Float32Array(TEXW*4);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[cur]);
-    gl.readBuffer(gl.COLOR_ATTACHMENT0);
-    gl.readPixels(0,row,TEXW,1,gl.RGBA,gl.FLOAT,buf);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-    const o=Math.min(NSTEPS,st.stepIdx)*6;
-    return {nuc1:[traj[o],traj[o+1],traj[o+2]],nuc2:[traj[o+3],traj[o+4],traj[o+5]],pos:Array.from(buf)};
-  },
-  readRows:(rows)=>{ // diagnostic: sample positions from several texture rows
-    const out=[];
-    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[cur]);
-    gl.readBuffer(gl.COLOR_ATTACHMENT0);
-    const o=Math.min(NSTEPS,st.stepIdx)*6;
-    for(const row of rows){
-      const buf=new Float32Array(TEXW*4);
-      gl.readPixels(0,row,TEXW,1,gl.RGBA,gl.FLOAT,buf);
-      let near=0,nan=0; const samp=[];
-      for(let i=0;i<TEXW;i++){
-        const x=buf[i*4],y=buf[i*4+1],z=buf[i*4+2],w=buf[i*4+3];
-        if(!isFinite(x+y+z)){nan++;continue;}
-        const d1=Math.hypot(x-traj[o],y-traj[o+1],z-traj[o+2]);
-        const d2=Math.hypot(x-traj[o+3],y-traj[o+4],z-traj[o+5]);
-        if(Math.min(d1,d2)<80)near++;
-        if(i<3)samp.push([+x.toFixed(1),+y.toFixed(1),+z.toFixed(1),w,+Math.min(d1,d2).toFixed(1)]);
-      }
-      out.push({row,near,nan,samp});
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-    return out;
-  },
-  starStats:()=>{ // read a probe row of GPU star positions (NaN / spread gate)
-    const n=Math.min(TEXW,2048), buf=new Float32Array(n*4);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[cur]);         // fbo[cur] has texPos[cur] (latest) attached
-    gl.readBuffer(gl.COLOR_ATTACHMENT0);
-    gl.readPixels(0,Math.floor(TEXH/2),n,1,gl.RGBA,gl.FLOAT,buf);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-    let nan=0,far=0;const o=Math.min(NSTEPS,st.stepIdx)*6;
-    for(let i=0;i<n;i++){
-      const x=buf[i*4],y=buf[i*4+1],z=buf[i*4+2];
-      if(!isFinite(x+y+z)){nan++;continue;}
-      const d1=Math.hypot(x-traj[o],y-traj[o+1],z-traj[o+2]);
-      const d2=Math.hypot(x-traj[o+3],y-traj[o+4],z-traj[o+5]);
-      if(Math.min(d1,d2)>60)far++;
-    }
-    return {probe:n,nan,farFrac:+(far/n).toFixed(3)};
+// Transform feedback retains the orbital phase of each tracer. Fixed-step
+// checkpoints make backward seeks independent of playback speed.
+const integrate=program($('advance').textContent,'#version 300 es\nprecision highp float;out vec4 c;void main(){c=vec4(0.);}', ['pNext','vHalf']);
+const orbitTex=texture(2);
+const configs=[{n:65536,stride:192},{n:262144,stride:256},{n:786432,stride:640}];
+let sim=null;
+function setupSimulation(){
+ if(sim){
+  for(const s of [...sim.snap,...sim.scratch]){gl.deleteBuffer(s.buffer);gl.deleteVertexArray(s.vao)}
+ }
+ const {n,stride}=configs[st.quality],o=orbits[st.scenario];
+ function allocate(data=null){
+  const buffer=gl.createBuffer(),vao=gl.createVertexArray();
+  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,data||n*24,gl.DYNAMIC_COPY);
+  for(let k=0;k<2;k++){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,24,k*12)}
+  gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
+  return {buffer,vao,step:-1};
+ }
+ const data=new Float32Array(128*40*2);
+ for(let i=0;i<=N;i++){data[2*i]=o.R[i*4];data[2*i+1]=o.R[i*4+1]}
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,orbitTex);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RG32F,128,40,0,gl.RG,gl.FLOAT,data);
+ const initial=allocate(stellarIC(o,n));initial.step=0;
+ const snap=[initial],scratch=[allocate(),allocate()];
+ sim={n,stride,allocate,snap,scratch,cur:initial,level:st.quality,scenario:st.scenario};
+}
+function advance(src,dst,end){
+ const u=integrate;
+ gl.useProgram(u.p);gl.uniform1i(u.orbit,2);gl.uniform1i(u.first,src.step);gl.uniform1i(u.endStep,end);
+ gl.uniform1f(u.dt,DT);gl.uniform2fv(u.split,fraction);
+ gl.uniform4fv(u.params0,potential[0]);gl.uniform4fv(u.params1,potential[1]);
+ gl.bindVertexArray(src.vao);
+ gl.enable(gl.RASTERIZER_DISCARD);
+ gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,dst.buffer);
+ gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,sim.n);gl.endTransformFeedback();
+ gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,null);
+ gl.disable(gl.RASTERIZER_DISCARD);gl.bindVertexArray(null);
+ dst.step=end;
+ return dst;
+}
+function checkpoint(){
+ const {allocate,snap,stride}=sim,prev=snap.at(-1);
+ snap.push(advance(prev,allocate(),prev.step+stride));
+}
+function particleState(time){
+ if(!sim||sim.scenario!==st.scenario||sim.level!==st.quality)setupSimulation();
+ const step=Math.min(N,Math.floor(time/DT)),{stride,snap,scratch}=sim;
+ while(step>=snap.length*stride)checkpoint();
+ const anchor=snap[Math.floor(step/stride)];
+ let src=sim.cur;
+ if(src.step>step||src.step<anchor.step)src=anchor;
+ if(src.step!==step)src=advance(src,scratch[+(src===scratch[0])],step);
+ sim.cur=src;
+ return src;
+}
+const potential=disks.map(g=>[g.halo,g.eh**2,g.bulge,g.eb**2]);
+
+const space=program(vert,$('space').textContent),post=program(vert,$('post').textContent);
+const stars=program($('vstars').textContent,$('fstars').textContent);
+const st={T:0,zoom:1,pan:[0,0],quality:matchMedia('(pointer:coarse)').matches?0:1,scenario:0,origin:false,solar:false,actual:false,playing:false,speed:1};
+texture(0,gl.TEXTURE_3D,gl.LINEAR);
+gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,128,128,128,0,gl.RGBA,gl.UNSIGNED_BYTE,makeNoise());
+const image=texture(3,gl.TEXTURE_2D,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+const fb=gl.createFramebuffer();
+const depth=gl.createRenderbuffer();
+function resize(){
+ const maxPixels=[670000,2050000,4200000][st.quality],r=Math.min(Math.sqrt(maxPixels/(innerWidth*innerHeight)),window.devicePixelRatio*[.76,1,1.6][st.quality],2.5);
+ const w=Math.max(2,Math.round(innerWidth*r)),h=Math.max(2,Math.round(innerHeight*r));
+ if(canvas.width===w&&canvas.height===h&&canvas.dataset.ready)return;
+ canvas.width=w;canvas.height=h;canvas.dataset.ready='1';
+ gl.viewport(0,0,w,h);
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,image);
+ gl.texImage2D(gl.TEXTURE_2D,0,hdr?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,hdr?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,image,0);
+ gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
+ gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('无法创建渲染缓冲区，请尝试重新加载。');
+}
+
+const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+function camera(p,m){
+ const ar=innerWidth/innerHeight,vertical=1-smooth(.54,1.12,ar);
+ const tilt=.643-.23*smooth(.05,.28,p)+.246*Math.sin(10*p)*smooth(.35,.78,p)+st.pan[1];
+ const az=st.pan[0]-.6*smooth(.14,.32,p)+.45*smooth(.32,.55,p)-.72*smooth(.56,.93,p);
+ const roll=mix(.234,1.138,vertical)-.14*smooth(0,.17,p);
+ const a=Math.cos(az),b=Math.sin(az),c=Math.cos(tilt),s=Math.sin(tilt),u=Math.cos(roll),v=Math.sin(roll);
+ const X=[a,-b,0],Y=[b*c,a*c,s],Z=[-b*s,-a*s,c];
+ const right=X.map((x,i)=>x*u-Y[i]*v),up=X.map((x,i)=>x*v+Y[i]*u);
+ const eye=[...right,...up,...Z];
+ const focus=[.5,.615-.015*vertical];
+ // Opening-only translation of the two intact systems; identity *before* contact.
+ const showPair=st.scenario||p<.308;
+ const amount=showPair&&m.r>41&&!st.actual?1:0;
+ const sep=amount?41+12*(1-Math.exp(-(m.r-41)/12)):m.r;
+ const r=[m.x*sep/m.r,m.y*sep/m.r,0];
+ const c0=r.map(x=>-.5*x),c1=r.map(x=>.5*x);
+ const dx=dot(right,r),dy=dot(up,r);
+ const extent=st.scenario?.05:smooth(.288,.385,p)*(1.-smooth(.69,.96,p));
+ const f=1+.13*extent;
+ const safeY=innerHeight<505&&ar>1?.46:mix(.555,innerHeight<660?.373:.458,vertical);
+ const w1=(Math.hypot(dx,8)+47*f)/(.91*ar),w2=(Math.hypot(dy,8)+37*f)/safeY;
+ const auto=Math.pow(w1**6+w2**6,1/6)*(1.+.12*smooth(.57,.81,ar)*(1.-smooth(.83,1.12,ar)));
+ // Use a wide, steadily changing field during later passages instead of
+ // repeatedly zooming onto the oscillating separation of the two nuclei.
+ const tail=1-smooth(.72,.98,p);
+ const wide=mix(155,290,vertical)*(1.+.15*tail);
+ const locked=mix(auto,wide,smooth(.49,.57,p)*(1.-smooth(.592,.71,p)));
+ const last=mix(locked,mix(134,236,vertical),smooth(.60,.711,p));
+ const framing=st.scenario?auto:mix(last,mix(196,320,vertical),smooth(.79,1.,p));
+ const world=framing/st.zoom;
+ const project=q=>[innerWidth*.5+dot(q,right)*innerHeight/world,innerHeight*(1-focus[1]-dot(q,up)/world)];
+ return {eye,focus,world,c0,c1,amount,sep,project,dx,dy};
+}
+function render(p,m){
+ resize();
+ const current=particleState(m.t);
+ const w=canvas.width,h=canvas.height,cam=camera(p,m);
+ const tide=st.scenario?0:.41*smooth(.267,.325,p)+.36*smooth(.31,.393,p)+.23*smooth(.44,.55,p);
+ function shared(u){
+  gl.useProgram(u.p);
+  gl.uniform2f(u.res,w,h);gl.uniform2fv(u.focus,cam.focus);
+  gl.uniform1f(u.world,cam.world);gl.uniformMatrix3fv(u.eye,false,cam.eye);
+  gl.uniform2f(u.backMove,st.pan[0]*.099+p*.072,st.pan[1]*.126+p*.027);
+  gl.uniform3fv(u.c0,cam.c0);gl.uniform3fv(u.c1,cam.c1);
+  gl.uniform1f(u.tide,tide);gl.uniform1f(u.origin,+st.origin);
+ }
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+ shared(space);
+ gl.uniform1i(space.field,0);
+ gl.uniform1i(space.samples,[9,16,28][st.quality]);
+ gl.uniform1f(space.twist,.58+p*7.5);
+ gl.uniform1f(space.blendNuc,1-smooth(2,17,m.r));
+ gl.uniformMatrix3fv(space.disc0,false,axes[0]);gl.uniformMatrix3fv(space.disc1,false,axes[1]);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ shared(stars);
+ gl.uniform2fv(stars.split,fraction);gl.uniform2f(stars.relative,m.x,m.y);
+ gl.uniform1f(stars.partial,m.t-current.step*DT);
+ gl.uniform1f(stars.weight,262144/sim.n);gl.uniform1f(stars.late,st.scenario?0:smooth(.68,.91,p));
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+ gl.uniform1i(stars.bg,1);gl.drawArrays(gl.POINTS,0,Math.round(6700*Math.min(1.8,w/h)));
+ gl.bindVertexArray(current.vao);
+ gl.uniform1i(stars.bg,0);gl.drawArrays(gl.POINTS,0,sim.n);
+ gl.bindVertexArray(null);gl.disable(gl.BLEND);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,image);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.useProgram(post.p);gl.uniform2f(post.size,w,h);gl.uniform1f(post.opacity,1);gl.uniform1i(post.image,3);
+ gl.uniform1f(post.exposure,1.16);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ return cam;
+}
+
+const narrative=[
+ [
+  [0,'INITIAL CONDITIONS','银河系与仙女座星系','两星系相距约 254 万光年，沿二者连线以约 110 km/s 相互接近。本组模拟设定初始横向速度为 26 km/s。'],
+  [.087,'RELATIVE MOTION','双核相对运动','引力使两星系的相对速率增大。由于存在横向运动，两核的轨道偏离了初始连线。'],
+  [.239,'TIDAL DISTORTION','星盘的潮汐形变','同一星盘的近侧和远侧受到伴星系的引力不同。外盘恒星的轨道因此发生偏转。'],
+  [.294,'FIRST PERICENTRE','首次近心通过','在这组初始条件下，两星系约在 37.2 亿年后首次达到最小间距。此时两核相距约 27 千秒差距。'],
+  [.327,'TIDAL TAILS','潮汐尾的形成','部分外盘恒星沿拉长的轨道向外运动，形成弧形的潮汐尾。按恒星来源着色可以区分两片星盘的物质。'],
+  [.437,'APOCENTRE','首次远心通过','两星系在首次近心通过后逐渐分离。双核距离达到局部最大值时，径向速度由正转负。'],
+  [.519,'SECOND PERICENTRE','第二次近心通过','约 50.3 亿年后，两核再次接近，最小间距约 23 千秒差距。部分潮汐尾中的恒星开始向星系中心回落。'],
+  [.612,'ORBITAL DECAY','轨道衰减','模型用阻尼项近似轨道能量的损失。此后每次交会，两核能达到的最大间距逐次减小。'],
+  [.777,'STELLAR MIXING','恒星的空间分布','来自两个星系的恒星分布逐渐重叠。太阳示踪星的轨迹取决于它在银河系盘面内的初始位置。'],
+  [.88,'COALESCENCE','双核并合','从约 73.3 亿年后起，双核距离持续小于 5 千秒差距，满足本模型采用的并合判据。'],
+  [.947,'MERGER REMNANT','并合遗迹','原有的旋臂结构已难以辨认。外围恒星的轨道分布较分散，部分恒星仍位于延伸至远处的潮汐尾中。']
+ ],[
+  [0,'INITIAL CONDITIONS','较高横向速度下的轨道','初始横向速度由 26 km/s 提高至 75 km/s。两星系的初始距离、径向速度和质量均保持不变。'],
+  [.182,'ANGULAR MOMENTUM','轨道角动量','初始距离相同时，轨道角动量与横向速度成正比。这组轨道的初始角动量约为并合情景的 2.9 倍。'],
+  [.308,'ORBIT COMPARISON','近心时间的差异','在 37.2 亿年后，并合情景的双核距离约为 27 千秒差距。远掠情景下，两核仍相距约 210 千秒差距。'],
+  [.437,'PERICENTRE','远掠轨道的近心点','约 42.9 亿年后，双核间距减至约 141 千秒差距，约为并合情景首次近心距离的 5.2 倍。'],
+  [.504,'RECESSION','近心点后的相对运动','径向速度转为正值，两星系逐渐分离。较大的近心距离使外盘受到的潮汐扰动较弱。'],
+  [.755,'FINAL SEPARATION','模拟末期的双核距离','在这组初始条件下，两星系在 100 亿年内未并合。模拟结束时，两核相距约 667 千秒差距。']
+ ]
+];
+const timelines=[[[0,'今天'],[.18,'接近'],[.308,'近心'],[.385,'潮汐尾'],[.56,'第二近心'],[.72,'衰减'],[.91,'并合']],
+ [[0,'今天'],[.18,'接近'],[.308,'偏转'],[.47,'近心点'],[.62,'远离'],[.76,'分离'],[.94,'末期']]];
+let marks,chapters,markButtons=[],orbiting=false;
+const track=document.querySelector('.track'),slider=$('scrub'),main=document.querySelector('main'),info=$('info');
+const keyOf=p=>chapters.findLastIndex(c=>p>=c[0]),coarse=matchMedia('(pointer:coarse)').matches;
+let active=-1,lastLegend='',playingBefore=false,dirty=true,last=0,hover=false,skip=null;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const text=(id,v)=>{const n=$(id);if(n.textContent!==v)n.textContent=v};
+const sig=x=>Number(x.toPrecision(3)).toLocaleString('en-US',{maximumSignificantDigits:3});
+
+const paths=orbits.map(o=>sunPath(o));
+const ageLabel=t=>t<.001?'今天':t<.1?sig(t*1000)+' 百万年后':Number((t*10).toFixed(t<1?2:1))+' 亿年后';
+const kpc=x=>(x<10?x.toFixed(2):x<100?x.toFixed(1):Math.round(x))+' kpc';
+function updateMarks(){
+ chapters=narrative[st.scenario];marks=timelines[st.scenario];
+ $('ticks').replaceChildren();
+ markButtons=marks.map(([p,label],i)=>{
+  const tick=document.createElement('i'),button=document.createElement('button');
+  tick.style.left=button.style.left=(p*100)+'%';button.textContent=label;
+  button.onclick=()=>jump(p);button.title=ageLabel(clock(p));
+  $('ticks').append(tick,button);return button;
+ });
+ ['merge','pass'].forEach((id,i)=>$(id).setAttribute('aria-pressed',String(st.scenario===i)));
+ active=-1;
+}
+function scenario(i){
+ if(i===st.scenario)return;
+ st.scenario=i;skip=null;updateMarks();dirty=true;last=performance.now();
+}
+$('merge').onclick=()=>scenario(0);$('pass').onclick=()=>scenario(1);
+for(const [id,k] of [['origin','origin'],['sun','solar'],['lens','actual']]){
+ $(id).onclick=()=>{st[k]=!st[k];if(k==='actual')st.zoom=1;dirty=true};
+}
+function showInfo(){
+ const t=clock(st.T),a=orbits[0].state(t),b=orbits[1].state(t),now=st.scenario?b:a;
+ const x=v=>46+45*v,y=r=>145-128*r/800;
+ let fig='<g font-size="11" stroke="none" fill="#afbfd5">';
+ for(let r=0;r<=800;r+=200)fig+='<path stroke="#95afd032" d="M46 '+y(r)+'h450"/><text text-anchor="end" x="38" y="'+(y(r)+4)+'">'+r+'</text>';
+ for(let v=0;v<=10;v+=2)fig+='<text text-anchor="middle" x="'+x(v)+'" y="160">'+v*10+'</text>';
+ fig+='<text x="8" y="10">kpc</text><text x="270" y="178" text-anchor="middle">从今天起（亿年）</text></g>';
+ fig+='<path stroke="#e6e9ff77" d="M'+x(t)+' 15V145"/>';
+ for(let i=0;i<2;i++){
+  const o=orbits[i],c=i?'#9ad7ff':'#ffdc9f';let line='';
+  for(let j=0;j<=N;j+=5)line+=(j?'L':'M')+x(j*DT).toFixed(2)+' '+y(o.dist[j]).toFixed(2);
+  fig+='<path stroke="'+c+'" stroke-width="1.8" '+(i?'stroke-dasharray="4 4"':'')+' d="'+line+'"/><circle cx="'+x(t)+'" cy="'+y(o.state(t).r)+'" r="4" fill="'+c+'" stroke="#151820"/>';
+ }
+ $('modelChart').innerHTML=fig;text('labTime',ageLabel(t));
+ const entries=[['并合轨道 · 双核距离',kpc(a.r)],['远掠轨道 · 双核距离',kpc(b.r)],['当前相对速率',sig(now.v)+' km/s'],['当前径向速度',sig(now.vr)+' km/s'],['本轨道首次近心距离',kpc(orbits[st.scenario].state(times[st.scenario]).r)],['示踪粒子',configs[st.quality].n.toLocaleString('en-US')]];
+ $('data').innerHTML=entries.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('');
+}
+function pins(p,m,cam){
+ const short=innerHeight<610,small=innerWidth<=680;
+ const pos=[cam.project(cam.c0),cam.project(cam.c1)];
+ const dx=pos[1][0]-pos[0][0],dy=pos[1][1]-pos[0][1],l=Math.hypot(dx,dy);
+ let points=[];
+ for(let i=0;i<2;i++){
+  const node=$(i?'m31':'mw');
+  const show=(st.origin||p<.285||st.scenario===1)&&l>(small?87:148)&&!st.solar;
+  node.hidden=!show;if(!show)continue;
+  const [a,b]=pos[i],side=i?1:-1;
+  const r=Math.min(21/cam.world*innerHeight,innerWidth*.19);
+  const x=clamp(a+side*r*.92,small?48:69,innerWidth-(small?48:69));
+  const y=b+(small?0:side<0?-.18*r:.18*r);
+  if(y<(short?46:small?125:92)||y>innerHeight*(short?.54:.575)||a<0||a>innerWidth){node.hidden=true;continue}
+  node.style.left=x+'px';node.style.top=y+'px';
+  points.push([x,y]);
+ }
+ if(points.length===2&&Math.abs(points[0][0]-points[1][0])<128&&Math.abs(points[0][1]-points[1][1])<32)$('mw').hidden=$('m31').hidden=true;
+ if($('origin').getAttribute('aria-pressed')!==String(st.origin)){
+  $('origin').setAttribute('aria-pressed',String(st.origin));
+  $('origin').querySelector('b').innerHTML=st.origin?'蓝 · 银河　<span>橙 · 仙女</span>':'恒星来源';
+ }
+ $('sun').setAttribute('aria-pressed',String(st.solar));
+ const available=!!st.scenario||p<.308&&m.r>41;
+ $('lens').disabled=!available;
+ $('lens').setAttribute('aria-pressed',String(available&&st.actual));
+ const tag=available&&!st.actual?'间距压缩':'原比例';
+ if($('lens').querySelector('span').textContent!==tag)$('lens').querySelector('span').textContent=tag;
+ $('lens').title=available?(st.actual?'切回双星系特写':'查看原比例，两星系大小将随画面调整'):'已恢复原比例';
+ $('trail').toggleAttribute('hidden',!st.solar);
+ $('sunPin').hidden=$('sunNote').hidden=!st.solar;
+ if(st.solar){
+  const q=paths[st.scenario](m.t);
+  q[0]-=fraction[0]*m.x;q[1]-=fraction[0]*m.y;
+  const r=Math.hypot(...q);
+  let line='';
+  const off=cam.c0.map((v,i)=>v-[fraction[0]*m.x,fraction[0]*m.y,0][i]);
+  for(let j=0;j<=72;j++){
+   const t=Math.max(0,m.t-.065*(1-j/72));
+   const [a,b]=cam.project(paths[st.scenario](t).map((v,i)=>v+off[i]));
+   line+=(j?'L':'M')+a.toFixed(2)+' '+b.toFixed(2);
   }
+  $('trail').firstChild.setAttribute('d',line);
+  const [x,y]=cam.project(q.map((u,i)=>u+cam.c0[i]));
+  const inside=x>=10&&x<=innerWidth-10&&y>=12&&y<=innerHeight*.67;
+  const sun=$('sunPin');sun.hidden=!inside;sun.style.left=x+'px';sun.style.top=y+'px';
+  sun.firstChild.style.left=x>innerWidth-74?'-46px':'23px';
+  text('sunNote',(inside?'太阳示踪星':'太阳示踪星在画外')+' · 距银河核 '+kpc(r));
+ }
+}
+function draw(){
+ const t=clock(st.T),m=orbits[st.scenario].state(t),i=keyOf(st.T);
+ if(active!==i){
+  const [,eng,title,desc]=chapters[i];
+  text('kind',eng);document.querySelector('h1').textContent=title;text('story',desc);
+  if(active>=0&&!reduced&&!hover&&st.playing&&!skip)document.querySelector('article').animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:420});
+  active=i;
+ }
+ let current=marks.findLastIndex(([p])=>st.T+.00001>=p);
+ if(current===2&&innerWidth<=680)current=1;
+ markButtons.forEach((b,j)=>{if(current===j)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ text('age',ageLabel(t));text('sep',kpc(m.r));text('quality',['省电','标准','精细'][st.quality]);
+ const ss=Math.floor(st.T*120+1e-6),pad=x=>('0'+x).slice(-2);
+ text('elapsed',pad(ss/60|0)+':'+pad(ss%60));
+ track.style.setProperty('--done',st.T*100+'%');slider.value=Math.round(st.T*1e5);
+ slider.setAttribute('aria-valuetext',chapters[i][2]+'，'+ageLabel(t));
+ const cam=render(st.T,m);pins(st.T,m,cam);dirty=false;return cam;
+}
+function setPlay(v){
+ st.playing=v;last=performance.now();
+ $('playicon').setAttribute('d',v?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3L21 12L6 21Z');
+ $('play').setAttribute('aria-label',v?'暂停':st.T===1?'重新播放':'播放');
+}
+function seek(p){st.T=clamp(p);skip=null;dirty=true}
+function jump(p){
+ if(reduced)return seek(p);
+ skip={from:st.T,to:p,start:performance.now(),time:440+Math.abs(p-st.T)*640};dirty=true;
+}
+function toggle(){if(st.T>=1)seek(0);setPlay(!st.playing)}
+$('play').onclick=toggle;
+$('replay').onclick=()=>{seek(0);home();setPlay(true)};
+$('speed').onclick=()=>{const speeds=[.25,.5,1,1.5,2,4];st.speed=speeds[(speeds.indexOf(st.speed)+1)%speeds.length];text('speed',st.speed+'×')};
+$('quality').onclick=()=>{st.quality=(st.quality+1)%3;text('quality',['省电','标准','精细'][st.quality]);dirty=true};
+function home(){st.pan=[0,0];st.zoom=1;dirty=true}
+$('home').onclick=home;
+$('details').onclick=()=>{playingBefore=st.playing;setPlay(false);skip=null;showInfo();info.showModal();info.scrollTop=0};
+$('close').onclick=()=>info.close();
+info.onclose=()=>setPlay(playingBefore);
+info.onclick=e=>{if(e.target===info){const b=info.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)info.close()}};
+function hide(v){main.inert=v;main.style.opacity=v?'0':'1';$('restore').hidden=!v}
+$('hide').onclick=()=>hide(true);
+canvas.onclick=e=>{if(main.inert&&!orbiting)hide(false)};$('restore').onclick=()=>hide(false);
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()};
+document.onfullscreenchange=()=>{$('full').setAttribute('aria-label',document.fullscreenElement?'退出全屏':'全屏');dirty=true};
+function peek(p){
+ let box=track.getBoundingClientRect(),r=clamp(p);
+ $('peek').hidden=false;text('peek',chapters[keyOf(r)][2]+' · '+ageLabel(clock(r)));
+ let half=$('peek').offsetWidth/2;
+ $('peek').style.left=clamp(r*box.width,half,box.width-half)+'px';
+}
+slider.onpointerdown=e=>{hover=true;skip=null;slider.setPointerCapture(e.pointerId)};
+slider.oninput=()=>{seek(+slider.value/1e5);if(hover)peek(st.T)};
+slider.onpointermove=e=>{const b=track.getBoundingClientRect();peek((e.clientX-b.left)/b.width)};
+slider.onpointerleave=()=>{if(!hover)$('peek').hidden=true};
+slider.onlostpointercapture=()=>{hover=false;$('peek').hidden=true;last=performance.now()};
+const points=new Map();
+function distance(){const [a,b]=[...points.values()];return Math.hypot(b.x-a.x,b.y-a.y)}
+canvas.onpointerdown=e=>{orbiting=false;points.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+ const prev=points.get(e.pointerId);if(!prev)return;orbiting=true;
+ if(points.size===2){
+  const d=distance();points.set(e.pointerId,e);st.zoom=clamp(st.zoom*distance()/Math.max(.001,d),.66,4);
+ }else{
+  const f=innerHeight*st.zoom;
+  st.pan[0]=clamp(st.pan[0]+(e.x-prev.x)*4/f,-20,20);st.pan[1]=clamp(st.pan[1]+(e.y-prev.y)*3.2/f,-3.4,3.4);
+  points.set(e.pointerId,e);
+ }
+ dirty=true;
 };
-})();
-</script>
+canvas.onlostpointercapture=e=>points.delete(e.pointerId);
+canvas.ondblclick=home;
+canvas.onwheel=e=>{e.preventDefault();st.zoom=clamp(st.zoom*Math.exp(-.0012*e.deltaY),.66,4);dirty=true};
+window.onkeydown=e=>{
+ if(info.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+ if(e.key==='Escape')hide(false);
+ if(e.code==='KeyH')hide(!main.inert);
+ if(e.code==='KeyR')home();
+ if(e.code==='KeyF'&&document.fullscreenEnabled)$('full').click();
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();seek(st.T+(e.code==='ArrowLeft'?-1:1)/120)}
+ if(e.key==='Home'||e.key==='End'){e.preventDefault();seek(e.key==='Home'?0:1);if(st.T===1)setPlay(false)}
+ if(/^[1-7]$/.test(e.key))jump(marks[+e.key-1][0]);
+};
+window.onresize=()=>{dirty=true};
+canvas.onwebglcontextlost=e=>{e.preventDefault();setPlay(false);$('error').hidden=false;text('error','图形上下文中断，恢复后将重新载入。')};
+canvas.onwebglcontextrestored=()=>location.reload();
+document.onvisibilitychange=()=>{last=performance.now()};
+function frame(now){
+ requestAnimationFrame(frame);
+ if(document.hidden)return;
+ const dt=(now-last)/1000;
+ if(!dirty&&dt<1/(st.quality===0?24:45)-.001)return;
+ last=now;
+ if(skip){
+  const u=clamp((now-skip.start)/skip.time);
+  st.T=mix(skip.from,skip.to,smooth(0,1,u));if(u===1)skip=null;dirty=true;
+ }else if(st.playing&&!hover){
+  st.T=clamp(st.T+clamp(dt,0,.125)*st.speed/120);
+  if(st.T===1)setPlay(false);
+  dirty=true;
+ }
+ if(dirty)draw();
+}
+
+updateMarks();
+const anchors={today:0,approach:.18,passage:.308,tails:.385,return:.56,merge:.91,remnant:1};
+const hash=location.hash.slice(1);
+if(hash==='flyby'){scenario(1);seek(.47)}
+else if(Object.hasOwn(anchors,hash))seek(anchors[hash]);
+window.__PAIR__={canvas,gl,st,clock,orbits,paths,camera,scenario,
+ setT(p){seek(p);setPlay(false);if(marks!==timelines[st.scenario])updateMarks();return draw()},
+ sample(n=12){
+  const d=new Float32Array(n*6);
+  gl.bindBuffer(gl.COPY_READ_BUFFER,sim.cur.buffer);gl.getBufferSubData(gl.COPY_READ_BUFFER,0,d);gl.bindBuffer(gl.COPY_READ_BUFFER,null);
+  return Array.from(d);
+ }};
+draw();setPlay(!reduced&&st.T<1);requestAnimationFrame(frame);
+
+
+}catch(e){console.error(e);let node=$('error')||document.body;node.hidden=false;node.textContent=e.message;throw e}
+</script></body></html>

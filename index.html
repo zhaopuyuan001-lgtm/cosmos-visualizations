@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080c12">
-<meta name="description" content="23 个可以动手操作的天文与物理演示。比较轨道、光路和时间，了解观测记录和物理模型各自能说明什么。">
+<meta name="description" content="24 个可以动手操作的天文与物理演示。比较轨道、光路和时间，了解观测记录和物理模型各自能说明什么。">
 <title>宇宙可视化 · A Computed Universe</title>
 <link rel="icon" href="atlas/orbit.svg">
 <link rel="stylesheet" href="atlas/home.css">
@@ -57,8 +57,17 @@
   <div id="home">
     <section class="showcase" aria-label="精选演示" aria-roledescription="轮播">
       <canvas id="stars" aria-hidden="true"></canvas>
-      <div class="featured active" data-number="23" aria-hidden="false">
-        <div class="scene"><img src="gaia/cover.webp" alt="" fetchpriority="high"></div>
+      <div class="featured active" data-number="24" aria-hidden="false">
+        <div class="scene"><img src="aurora/cover.webp" alt="" fetchpriority="high"></div>
+        <div class="wrap"><div class="intro">
+          <div class="eyebrow"><span>精选演示</span><i></i>太阳系与轨道</div>
+          <h2>太阳风暴与极光</h2>
+          <p>观察太阳抛出的物质如何扰动地球磁层，了解高层大气中不同颜色极光的成因。</p>
+          <div class="actions"><a class="start" href="aurora/index.html"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>开始演示</a><button class="secondary guide" data-work="24" aria-haspopup="dialog"><svg class="icon book-open" aria-hidden="true"><use href="#i-book-open"/></svg>观察指南</button></div>
+        </div></div>
+      </div>
+      <div class="featured" data-number="23" aria-hidden="true" inert>
+        <div class="scene"><img src="gaia/cover.webp" alt="" fetchpriority="low"></div>
         <div class="wrap"><div class="intro">
           <div class="eyebrow"><span>精选演示</span><i></i>星系与宇宙</div>
           <h2>Gaia 矮星系</h2>
@@ -113,8 +122,8 @@
       </div>
       <div class="wrap paging">
         <div class="progress"><span id="current">01</span>
-          <div class="ticks"><button aria-label="查看 Gaia 矮星系" aria-pressed="true"></button><button aria-label="查看引力透镜" aria-pressed="false"></button><button aria-label="查看土星环的轨道共振" aria-pressed="false"></button><button aria-label="查看恒星与行星系统的形成" aria-pressed="false"></button><button aria-label="查看黑洞吸积盘成像" aria-pressed="false"></button><button aria-label="查看地月系统的潮汐演化" aria-pressed="false"></button></div>
-          <span>06</span></div>
+          <div class="ticks"><button aria-label="查看太阳风暴与极光" aria-pressed="true"></button><button aria-label="查看 Gaia 矮星系" aria-pressed="false"></button><button aria-label="查看引力透镜" aria-pressed="false"></button><button aria-label="查看土星环的轨道共振" aria-pressed="false"></button><button aria-label="查看恒星与行星系统的形成" aria-pressed="false"></button><button aria-label="查看黑洞吸积盘成像" aria-pressed="false"></button><button aria-label="查看地月系统的潮汐演化" aria-pressed="false"></button></div>
+          <span>07</span></div>
         <div class="arrows"><button id="prev" aria-label="上一个精选演示"><svg class="icon chevron-left" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button id="next" aria-label="下一个精选演示"><svg class="icon chevron-right" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
         <span class="sr" id="announcement" aria-live="polite"></span>
       </div>
@@ -122,7 +131,7 @@
     <section class="wrap" id="catalog" aria-label="演示目录">
       <div class="toolbar">
         <div class="filters" role="group" aria-label="主题筛选">
-          <button aria-pressed="true" data-group="">全部 <span>23</span></button>
+          <button aria-pressed="true" data-group="">全部 <span>24</span></button>
           <button aria-pressed="false" data-group="太阳系与轨道">太阳系与轨道</button><button aria-pressed="false" data-group="恒星演化">恒星演化</button><button aria-pressed="false" data-group="黑洞与相对论">黑洞与相对论</button><button aria-pressed="false" data-group="星系与宇宙">星系与宇宙</button><button aria-pressed="false" data-group="粒子物理">粒子物理</button>
         </div>
         <div class="tools">
@@ -141,6 +150,18 @@
           <summary>观察指南</summary>
           <div class="notes"><p>拖到 14.8 亿年前，记下地月距离和一天的长度，再与今天对照。古代距离由岩层记录推算，演示根据角动量近似守恒计算日长。两个记录点之间的变化由模型补出。</p>
             <h4>分段查看</h4><div class="chapters"><a href="tides/index.html#wumishan">14.8 亿年前<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="tides/index.html#elatina">6.2 亿年前<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="tides/index.html#today">现代<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="tides/index.html#eclipse">日全食<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+          </div>
+        </details>
+      </article>
+      <article id="work-24" data-topic="太阳系与轨道" data-tags="太阳风 日冕物质抛射 CME 空间天气 地球磁场 磁层 磁重联 地磁暴 太阳风动压 Bz 极光带 北极光 南极光 光谱 氧 氮 NASA OMNI aurora">
+        <a class="entry" href="aurora/index.html">
+          <div class="poster"><img src="aurora/cover.webp" alt="" loading="lazy" decoding="async" width="960" height="540"><span class="no">24</span><span class="playmark"><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></span></div>
+          <div class="caption"><h3>太阳风暴与极光</h3><p>查看地磁暴记录，切换谱线比较极光的颜色。</p></div>
+        </a>
+        <details>
+          <summary>观察指南</summary>
+          <div class="notes"><p>调高日冕物质的抛射速度，比较抵达地球轨道所需的时间。再分别改变太阳风动压和行星际磁场的南北分量 Bz，观察向阳侧磁层边界的位置。参数实验与 2024 年 5 月地磁暴的逐分钟观测记录相互独立。切换极光谱线，分辨原子氧发出的红光、绿光和氮分子离子发出的蓝紫光。</p>
+            <h4>分段查看</h4><div class="chapters"><a href="aurora/index.html#eruption">太阳爆发<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="aurora/index.html#transit">日地传播<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="aurora/index.html#pressure">磁层受压<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="aurora/index.html#reconnection">磁重联<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="aurora/index.html#storm">2024 年 5 月地磁暴<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="aurora/index.html#oval">极光带<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="aurora/index.html#aurora">地面极光<svg class="icon arrow-right" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
           </div>
         </details>
       </article>

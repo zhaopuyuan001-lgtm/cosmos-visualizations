@@ -129,3 +129,23 @@ WebGL 2 的变换反馈按固定步长推进示踪粒子，三个画质档分别
 [观测数据](gaia/DATA.md)来自 ESA/Gaia/DPAC、[Andrae 等的金属丰度目录](https://doi.org/10.3847/1538-4365/acd53e)和 [Belokurov 汇编的教学数据集](https://doi.org/10.5281/zenodo.23627795)。按距离和测量质量筛选后抽取 20,000 颗贫金属星。图中按绕行速度分组，比较径向速度的离散程度。分组不能确定单颗恒星的起源。模拟粒子与观测记录没有逐一对应关系。
 
 在仓库根目录运行 `node gaia/verify.mjs` 检查轨道、步长收敛和内嵌星表，运行 `python3 gaia/verify_web.py` 检查 Chrome 下的桌面与触屏交互。独立复算需 NumPy、PyArrow 和 Astropy，方法见 [DATA.md](gaia/DATA.md)。
+
+## 第二十四作 · 太阳风暴与极光
+
+[单文件演示](aurora/index.html)用一条两分钟的进度条串联[太阳爆发](aurora/index.html#eruption)、[日地传播](aurora/index.html#transit)、[磁层受压](aurora/index.html#pressure)、[磁重联](aurora/index.html#reconnection)、[地磁暴记录](aurora/index.html#storm)、[极光带](aurora/index.html#oval)和[地面极光](aurora/index.html#aurora)。各段采用不同的时间和空间比例。观测记录与前段参数实验相互独立。
+
+### 抛射物的传播与磁层顶位置
+
+从 20 个太阳半径到 1 au，采用[恒定背景太阳风的阻力模型](https://doi.org/10.3389/fspas.2021.639986)。设背景速度为 w，初始速度差 Δv = v₀ − w，固定 γ = 1.5 × 10⁻⁸ km⁻¹。速度为 v(t) = w + Δv / (1 + γ |Δv| t)，日心距离为 r(t) = r₀ + wt + sgn(Δv) ln(1 + γ |Δv| t) / γ。用二分法求抵达 1 au 的时刻。默认 v₀ = 1,500 km/s、w = 400 km/s，计算段用时约 38.8 小时，末速度约 733 km/s。前沿中央的位置由模型给出。侧向形状、亮度和太阳附近的加速阶段为示意，未拟合具体抛射事件。
+
+磁层顶采用 [Shue 等（1998）](https://doi.org/10.1029/98JA01103)的经验模型。P 为太阳风动压（nPa），Bz 为行星际磁场在地心太阳磁层坐标系中的南北分量（nT）。向阳侧距离 r₀ = [10.22 + 1.29 tanh(0.184(Bz + 8.14))] P^(−1/6.6)，单位为地球半径。形状参数 α = (0.58 − 0.007 Bz)(1 + 0.024 ln P)，边界为 r(θ) = r₀ [2 / (1 + cos θ)]^α。默认实验从 P = 2、Bz = +3 变为 P = 15、Bz = −14，向阳侧边界从 10.32 变到 6.10 个地球半径。内部磁力线在偶极场基础上向夜侧延伸，用来说明磁尾结构和电子沉降方向。场线、磁重联与极光亮度没有通过三维磁流体方程求解。
+
+### 观测记录与光谱
+
+采用 NASA SPDF 的 [OMNI 分钟数据](https://doi.org/10.48322/45bb-8792)，时间范围为 2024 年 5 月 10 日 12:00 至 11 日 12:00 UTC。太阳风和磁场来自 Wind，时间已平移至地球弓激波的向阳端。[SYM-H](https://doi.org/10.14989/267216) 和 [AE](https://doi.org/10.17593/15031-54800) 由京都大学地磁世界数据中心提供，分别为暂定值和速报值。图中保留缺测区间。该段用于非商业科普，版本、出处和重建步骤见 [DATA.md](aurora/DATA.md)。
+
+极光视图展示原子氧 557.7 与 630.0 nm 发射线，以及氮分子离子 427.8 nm 发射带。可切换发光成分，比较太空和地面视角。地面视图沿视线积分多层极光帘，颜色、强度、形态与地形为程序生成的示意，未根据指数反演某一地点或时刻的极光。参见 [NASA 极光资料](https://science.nasa.gov/sun/auroras/)和[多波段极光成像研究](https://doi.org/10.1029/2018JA025229)。地球纹理来自 NASA Earth Observatory 的 [Blue Marble](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/) 与 [Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/)。
+
+### 复核
+
+运行 `node aurora/verify.mjs` 校验传播解、边界及内嵌观测表。运行 `python3 aurora/verify_web.py` 使用 Playwright 和 Chrome 检查屏幕布局、渲染、参数实验、观测曲线与光谱开关。无 WebGL 2 时使用内嵌的示意帧，参数改变数值和曲线，环视与分色功能仅在实时渲染时可用。

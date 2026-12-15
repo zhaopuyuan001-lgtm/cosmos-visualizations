@@ -1,6 +1,6 @@
 # 宇宙可视化 · A Computed Universe
 
-23 个天文与物理交互演示。可以拖动时间轴、改变观察角度，也可以在实验中调整参数，比较结果。
+24 个天文与物理交互演示。可以拖动时间轴、改变观察角度，也可以在实验中调整参数，比较结果。
 
 **[打开演示首页](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/)**　·　[全部作品](#全部作品)　·　[模型、数据与核验](METHODS.md)　·　[离线运行](#离线运行)
 
@@ -29,6 +29,7 @@
 | 编号 | 在线演示 | 观察任务 |
 | :--: | :-- | :-- |
 | 18 | [地月系统的潮汐演化](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/tides/index.html) | 比较 14.8 亿年前和今天的地月距离与日长。 |
+| 24 | [太阳风暴与极光](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/aurora/index.html) | 改变太阳风动压，观察磁层边界的移动，再对照 2024 年 5 月地磁暴的逐分钟记录。 |
 | 10 | [土星环的轨道共振](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/saturn-rings/index.html) | 开启或关闭土卫一的引力，比较 B 环外缘附近粒子的振幅。 |
 | 15 | [旅行者探测器的引力助推](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/voyager/index.html) | 选择一次飞掠，比较探测器接近和离开木星时相对太阳的速度。 |
 | 17 | [三体问题的周期解与混沌](https://zhaopuyuan001-lgtm.github.io/cosmos-visualizations/trisolaris/index.html) | 给一组初始条件加上微小变化，看两条轨道从什么时候开始分开。 |
